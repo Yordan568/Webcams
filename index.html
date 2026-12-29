@@ -102,6 +102,10 @@
   .p1 { --p:#ffa033; } .p2 { --p:#3fd98b; }
   #zonas .a3, #zonas .a4 { box-shadow:inset 0 0 0 1px #0d2530; }
   #zonas [aria-pressed=true] { outline:3px solid #fff; outline-offset:0; }
+  #zonas .fuera { background:none; border:1px dashed var(--line); color:#86a3ab; font-weight:400; }
+  #zonas .frente { padding:0 4px; border-radius:4px; background:#f0f6f7; color:#0d2530; font-weight:700; }
+  #zonas .a3 .frente, #zonas .a4 .frente { background:#0d2530; color:#f0f6f7; }
+  .claves .kf::before { border:0; background:#f0f6f7; } .claves .k0::before { border:1px dashed #86a3ab; }
   .claves { display:flex; flex-wrap:wrap; gap:4px 14px; margin:0 14px 14px; padding:0; list-style:none; font-size:13px; color:var(--soft); }
   .claves li::before { content:""; display:inline-block; width:12px; height:12px; margin-right:6px; border-radius:3px; vertical-align:-1px; border:3px solid var(--p); }
   .a0 { background:#1d404c; } .a1 { background:#28596a; } .a2 { background:#33758a; } #zonas .a3 { background:#5bb8cc; color:#0d2530; } #zonas .a4 { background:#b5e8f2; color:#0d2530; }
@@ -205,10 +209,10 @@
 <section id="vOlas" hidden>
   <p class="nota">Promedio de varias fuentes, zona por zona. Toca un día para ver el detalle.</p>
   <div id="zonas"></div>
-  <ul class="claves" aria-label="Color del borde según el periodo"><li class="k1">De 6 a 8 s</li><li class="k2">Más de 8 s</li></ul>
+  <ul class="claves" aria-label="Qué significa cada marca"><li class="k1">De 6 a 8 s</li><li class="k2">Más de 8 s</li><li class="kf">Entra de frente</li><li class="k0">Apagado: viene de tierra</li></ul>
   <div id="zona" class="panel" hidden></div>
   <div id="boyas" class="panel"><h2>Boyas en tiempo real</h2><p>Hay cinco activas frente a esta costa: Tarragona, Valencia, Cabo de Palos, Cartagena y Cabo de Gata. En Alicante no hay boya, pero sí seis puntos con el oleaje calculado cada hora a partir de la boya exterior. Todo se ve en <a href="https://portus.puertos.es/" target="_blank" rel="noopener">Puertos del Estado</a>.</p></div>
-  <p class="nota">Cada casilla es la hora de luz con más olas: altura en metros, segundos entre olas (periodo medio) y de dónde vienen. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. A partir del tercer día es orientativo.</p>
+  <p class="nota">Cada casilla es la hora de luz con más olas de las que entran en la costa: altura en metros, segundos entre olas (periodo medio) y de dónde vienen. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. Si entran o no se calcula con la orientación general de cada zona: una cala puede mirar a otro lado. A partir del tercer día es orientativo.</p>
 </section>
 <section id="vMapa" hidden>
   <div id="avance" class="panel"><p>Cargando viento y olas…</p></div>
@@ -673,6 +677,12 @@ function tipoViento(d, cam) {
 const vientoTxt = (d, cam) => !num(d.viento) ? "sin dato"
   : Math.round(d.viento) + " km/h" + (num(d.dir) ? " " + RUMBOS[Math.round(d.dir / 45) % 8] : "") + (tipoViento(d, cam) ? ", " + tipoViento(d, cam) : "");
 
+// Cómo llegan las olas a la costa: 2 de frente, 1 de lado, 0 desde tierra (apenas entran); null si no se sabe
+function entrada(d, cam) {
+  if (!num(d.dirOlas) || !num(cam.mira)) return null;
+  const giro = desvio(d.dirOlas, cam.mira);
+  return giro <= 45 ? 2 : giro <= (cam.abre || 90) ? 1 : 0;
+}
 // Color de cada deporte a una hora: 0 no, 1 justo, 2 bien; null si faltan datos
 const NOTAS = ["no", "justo", "bien"];
 function nota(s, d, cam) {
@@ -685,7 +695,7 @@ function nota(s, d, cam) {
     if (!num(d.olas) || !num(d.periodo)) return null;
     n = d.olas < s.olas ? 0 : nivel(Math.round(d.olas * d.periodo * 10) / 10, s.fuerza);
     // Olas demasiado grandes, o que vienen del lado de tierra y apenas llegan a la playa
-    if (d.olas > s.olasMax || num(d.dirOlas) && num(cam.mira) && desvio(d.dirOlas, cam.mira) > 100) n = Math.min(n, 1);
+    if (d.olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, 1);
   }
   if (d.viento > (tipoViento(d, cam) === "de tierra" ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
   return n;
@@ -958,7 +968,8 @@ const FUENTES = [
   { nombre: "NOAA (EE. UU.)", modelos: ["ncep_gfswave016", "ncep_gfswave025"] },
   { nombre: "DWD (alemán)", modelos: ["ewam", "gwam"] },
 ];
-// Puntos en mar abierto, a pocos kilómetros de la costa; "mira" es hacia dónde da la costa, aproximado
+// Puntos en mar abierto, a pocos kilómetros de la costa; "mira" es hacia dónde da la costa, aproximado;
+// "abre" son los grados a cada lado por los que entran olas (90 si no se pone): más en un cabo con playas a los dos lados
 const ZONAS = [
   { nombre: "Castellón", lat: 39.93, lon: .12, mira: 115 },
   { nombre: "Valencia", lat: 39.42, lon: -.2, mira: 90 },
@@ -967,7 +978,7 @@ const ZONAS = [
   { nombre: "Cabo de Huertas", lat: 38.34, lon: -.39, mira: 120 },
   { nombre: "Santa Pola y Torrevieja", lat: 38.08, lon: -.5, mira: 100 },
   { nombre: "La Manga", lat: 37.68, lon: -.62, mira: 80 },
-  { nombre: "Cabo de Gata", lat: 36.68, lon: -2.12, mira: 170 },
+  { nombre: "Cabo de Gata", lat: 36.68, lon: -2.12, mira: 170, abre: 115 },
 ];
 const CAMPOS = { olas: "wave_height", periodo: "wave_period", dirOlas: "wave_direction", fondo: "swell_wave_height", segFondo: "swell_wave_period", dirFondo: "swell_wave_direction" };
 const SOLO_OLAS = "wave_height,wave_period,wave_direction", OCHO = "&forecast_days=8&cell_selection=sea";
@@ -1017,8 +1028,10 @@ function horasZona({ viento, agua, olas }, i) {
   });
 }
 let zonas = null, zonaElegida = null, pedidoZonas = 0;
+// La hora con más olas de las que entran en la costa; si ese día no entra ninguna, la de más olas
 const picoDia = (z, dia) => {
-  const todas = delDia(z, dia).filter(d => num(d.olas)), luz = todas.filter(esLuz), h = luz.length ? luz : todas;
+  const todas = delDia(z, dia).filter(d => num(d.olas)), luz = todas.filter(esLuz), de = luz.length ? luz : todas;
+  const entran = de.filter(d => entrada(d, z.cam) !== 0), h = entran.length ? entran : de;
   return h.length ? h.reduce((a, b) => b.olas > a.olas ? b : a) : null;
 };
 // Segundos entre olas para el borde de la tabla: sin borde por debajo del primero, naranja hasta el segundo, verde por encima
@@ -1036,15 +1049,17 @@ function pintarZonas() {
       const b = document.createElement("button"), pico = picoDia(z, diaDe(n)), alto = pico && Math.round(pico.olas * 10) / 10;
       b.type = "button"; b.textContent = pico ? alto.toFixed(1).replace(".", ",") : "–"; b.disabled = !pico;
       if (pico) b.className = "a" + [.5, 1, 1.5, 2].filter(x => alto >= x).length;
+      const entra = pico && entrada(pico, z.cam);
+      if (entra === 0) b.className = "fuera";
       // Borde según los segundos entre olas a esa hora
       const seg = pico && num(pico.periodo) ? Math.round(pico.periodo * 10) / 10 : null;
       if (seg !== null) {
         const x = document.createElement("small");
         x.textContent = seg.toFixed(1).replace(".", ","); b.append(x);
-        if (seg >= PERIODO.naranja) b.classList.add(seg <= PERIODO.verde ? "p1" : "p2");
+        if (seg >= PERIODO.naranja && entra !== 0) b.classList.add(seg <= PERIODO.verde ? "p1" : "p2");
       }
-      if (pico && num(pico.dirOlas)) { const x = document.createElement("small"); x.textContent = punto(pico.dirOlas); b.append(x); }
-      b.setAttribute("aria-label", `${z.cam.nombre}, ${n ? DIA.format(Date.now() + n * 86400000) : "hoy"}: ${pico ? oleaje(pico.olas, pico.periodo, pico.dirOlas) : "sin datos"}`);
+      if (pico && num(pico.dirOlas)) { const x = document.createElement("small"); x.textContent = punto(pico.dirOlas); if (entra === 2) x.className = "frente"; b.append(x); }
+      b.setAttribute("aria-label", `${z.cam.nombre}, ${n ? DIA.format(Date.now() + n * 86400000) : "hoy"}: ${pico ? oleaje(pico.olas, pico.periodo, pico.dirOlas) + ["; apenas entra", "", "; entra de frente"][entra ?? 1] : "sin datos"}`);
       b.setAttribute("aria-pressed", zonaElegida?.z === z && zonaElegida.n === n);
       b.onclick = () => {
         zonaElegida = { z, n };
@@ -1078,7 +1093,9 @@ function pintarZona() {
       num(d.olas) && num(d.periodo) && `Energía ${(.49 * d.olas ** 2 * d.periodo).toFixed(1).replace(".", ",")} kW/m`].filter(Boolean).join(". ") + ".";
     const acuerdo = document.createElement("p"), abre = Math.max(...altos) - Math.min(...altos);
     acuerdo.textContent = altos.length < 2 ? "Solo hay una fuente a esta hora." : abre <= Math.max(.35, d.olas * .3) ? "Las fuentes coinciden bastante." : `Las fuentes no coinciden: entre ${metros(Math.min(...altos))} y ${metros(Math.max(...altos))}.`;
-    return [linea, tabla, acuerdo];
+    const llega = document.createElement("p"), e = entrada(d, z.cam);
+    llega.textContent = ["Las olas vienen del lado de tierra: a la playa apenas llegan.", "Las olas entran de lado.", "Las olas entran de frente."][e] || "";
+    return e === null ? [linea, tabla, acuerdo] : [llega, linea, tabla, acuerdo];
   });
 }
 async function abrirZonas() {
