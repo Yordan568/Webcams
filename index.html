@@ -106,6 +106,8 @@
   #zonas .fuera { background:none; border:1px dashed var(--line); color:#86a3ab; font-weight:400; }
   #zonas .frente { padding:0 4px; border-radius:4px; background:#f0f6f7; color:#0d2530; font-weight:700; }
   #zonas .a3 .frente, #zonas .a4 .frente { background:#0d2530; color:#f0f6f7; }
+  #zonas td .tierra { border-style:dashed; background-clip:padding-box; box-shadow:none; }
+  .claves .kt::before { border:2px dashed #3fd98b; }
   .claves .kf::before { border:0; background:#f0f6f7; } .claves .k0::before { border:1px dashed #86a3ab; }
   .claves { display:flex; flex-wrap:wrap; gap:4px 14px; margin:0 14px 14px; padding:0; list-style:none; font-size:13px; color:var(--soft); }
   .claves li::before { content:""; display:inline-block; width:12px; height:12px; margin-right:6px; border-radius:3px; vertical-align:-1px; border:3px solid var(--p); }
@@ -233,10 +235,10 @@
   <p class="nota">Promedio de varias fuentes, zona por zona. Toca un día para ver el detalle.</p>
   <div id="zonas"></div>
   <ul class="claves" data-de="olas" aria-label="Qué significa cada marca"><li class="k1">De 6 a 8 s</li><li class="k2">Más de 8 s</li><li class="kf">Entra de frente</li><li class="k0">Apagado: viene de tierra</li></ul>
-  <ul class="claves" data-de="viento" aria-label="Qué significa cada marca"><li class="k1">Wingfoil justo</li><li class="k2">Wingfoil bien</li><li class="k0">Apagado: viento de tierra</li></ul>
+  <ul class="claves" data-de="viento" aria-label="Qué significa cada marca"><li class="k1">Wingfoil justo</li><li class="k2">Wingfoil bien</li><li class="kt">A trazos: de tierra, busca otra costa</li></ul>
   <div id="zona" class="panel" hidden></div>
   <div id="boyas" class="panel"><h2>Boyas en tiempo real</h2><p>Hay cinco activas frente a esta costa: Tarragona, Valencia, Cabo de Palos, Cartagena y Cabo de Gata. En Alicante no hay boya, pero sí seis puntos con el oleaje calculado cada hora a partir de la boya exterior. Todo se ve en <a href="https://portus.puertos.es/" target="_blank" rel="noopener">Puertos del Estado</a>.</p></div>
-  <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para wingfoil: viento medio y rachas en nudos, y de dónde viene. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
+  <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para wingfoil: viento medio y rachas en nudos, y de dónde viene. Si viene de tierra, al tocar el día salen playas cercanas que miran a otro lado. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
   <p class="nota" data-de="olas">Cada casilla es la hora de luz con más olas de las que entran en la costa: altura en metros, segundos entre olas (periodo medio), de dónde vienen y su energía en kilojulios (kJ), que junta altura y periodo. Como guía, unos 100 kJ es lo mínimo en muchos sitios y desde 200 las olas empiezan a tener fuerza; aquí salen algo más bajos que en otras webs, que suelen usar el periodo de pico. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. Si entran o no se calcula con la orientación general de cada zona: una cala puede mirar a otro lado. A partir del tercer día es orientativo.</p>
 </section>
 <section id="vMapa" hidden>
@@ -468,9 +470,9 @@ const CAMARAS = [
    fuerza = metros x segundos entre olas: 0,5 m cada 5 s son 2,5. Alturas en metros.
    "justo" es el mínimo para el amarillo y "bien", para el verde. Lo que pasa de un máximo se queda en amarillo. */
 const DEPORTES = [
-  { nombre: "Wingfoil", viento: { justo: 8, bien: 10 }, vientoMax: 30, vientoTierra: 0 }, // límites de Jorge: de 8 a 10 solo con la tabla grande, más de 30 con cuidado; de tierra, nunca verde: te aleja de la costa
-  { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 2.5, bien: 4.2 }, vientoMax: 13, vientoTierra: 22 },
-  { nombre: "Surf foil", olas: .4, olasMax: 1.5, fuerza: { justo: 2, bien: 3 }, vientoMax: 11, vientoTierra: 16 },
+  { nombre: "Wingfoil", viento: { justo: 8, bien: 10 }, vientoMax: 30, vientoTierra: 0 }, // límites de Jorge: de 8 a 10 solo con la tabla grande, más de 30 con cuidado; una playa con viento de tierra no sale verde: se busca otra cercana que mire a otro lado
+  { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 4.2, bien: 6 }, vientoMax: 13, vientoTierra: 22 },
+  { nombre: "SUP foil", olas: .4, olasMax: 1.5, fuerza: { justo: 2, bien: 3 }, vientoMax: 11, vientoTierra: 16 },
 ];
 
 for (const c of CAMARAS) if (c.youtube) {
@@ -720,6 +722,7 @@ function tipoViento(d, cam) {
   const giro = desvio(d.dir, cam.mira);
   return giro <= 60 ? "de mar" : giro >= 120 ? "de tierra" : "lateral";
 }
+const enFrase = nombre => nombre[0].toLowerCase() + nombre.slice(1).replace("UP", "up"); // "wingfoil", "sup foil"
 const nudos = v => Math.round(v) + (Math.round(v) === 1 ? " nudo" : " nudos");
 const vientoTxt = (d, cam) => !num(d.viento) ? "sin dato"
   : nudos(d.viento) + (num(d.dir) ? " " + RUMBOS[Math.round(d.dir / 45) % 8] : "") + (tipoViento(d, cam) ? ", " + tipoViento(d, cam) : "");
@@ -744,7 +747,8 @@ function nota(s, d, cam) {
     // Olas demasiado grandes, o que vienen del lado de tierra y apenas llegan a la playa
     if (d.olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, 1);
   }
-  if (d.viento > (tipoViento(d, cam) === "de tierra" ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
+  // En una zona entera el viento de tierra no resta para el wingfoil: se busca una playa cercana que mire a otro lado
+  if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && ZONAS.includes(cam)) ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
   return n;
 }
 function notas(d, cam) {
@@ -816,7 +820,7 @@ const diaDe = n => FECHA.format(Date.now() + n * 86400000);
 const esLuz = d => { const h = +HORA.format(d.t * 1000).slice(0, 2); return h >= 8 && h < 20; }; // de 8 a 20
 const delDia = (t, dia) => (t.horas || []).filter(d => FECHA.format(d.t * 1000) === dia);
 // El deporte se recuerda; el día empieza en hoy, o en mañana si ya no quedan horas de luz
-let diaAvance = null, deporte = DEPORTES.find(s => s.nombre === leer("deporte", "")) || DEPORTES[0];
+let diaAvance = null, deporte = DEPORTES.find(s => s.nombre === leer("deporte", "").replace("Surf foil", "SUP foil")) || DEPORTES[0];
 const fuerza = (s, d) => s.viento ? d.viento : d.olas * d.periodo;
 // La mejor franja de luz de un día: las horas seguidas con el mejor color, la más larga
 function franja(s, t, dia) {
@@ -856,7 +860,7 @@ function pintarAvance() {
   const avance = $("avance"), resumen = $("resumen");
   if (!hayDatos) return;
   diaAvance ??= tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1;
-  $("ordenDeporte").textContent = "Para " + deporte.nombre.toLowerCase();
+  $("ordenDeporte").textContent = "Para " + enFrase(deporte.nombre);
   const filas = document.createElement("div"), vistos = new Set(), todas = mejores(diaAvance, tarjetas);
   const texto = t => { const p = document.createElement("p"); p.textContent = t; return p; };
   const linea = (t, grados) => { const l = document.createElement("span"); l.append(t); if (num(grados)) l.append(flecha(grados)); return l; };
@@ -877,7 +881,7 @@ function pintarAvance() {
     filas.append(b);
   }
   const m = todas[0];
-  if (!con.length) filas.append(texto(m ? `Ninguna playa para ${deporte.nombre.toLowerCase()}. La que más se acerca es ${m.t.cam.nombre}, con ${deporte.viento ? "viento de " + vientoTxt(m.d, m.t.cam) : "olas de " + olasTxt(m.d)}.`
+  if (!con.length) filas.append(texto(m ? `Ninguna playa para ${enFrase(deporte.nombre)}. La que más se acerca es ${m.t.cam.nombre}, con ${deporte.viento ? "viento de " + vientoTxt(m.d, m.t.cam) : "olas de " + olasTxt(m.d)}.`
     : diaAvance ? "Sin datos para ese día." : "Sin datos, o ya no quedan horas de luz hoy."));
   avance.replaceChildren(...mandos(() => avance), pintarMapa(), varias, filas);
   const f = todas[0], dia = ["hoy", "mañana", "pasado mañana"][diaAvance];
@@ -1098,8 +1102,8 @@ const mayor = (h, valor) => h.length ? h.reduce((a, b) => valor(b) > valor(a) ? 
 const WINGFOIL = DEPORTES.find(s => s.viento), deTierra = (d, cam) => tipoViento(d, cam) === "de tierra";
 function picoDia(z, dia) {
   if (modo === "viento") {
-    // La mejor hora para wingfoil: primero sin viento de tierra, luego por color y luego por fuerza
-    return mayor(horasLuz(z, dia, "viento"), d => (deTierra(d, z.cam) ? 0 : 1000) + nota(WINGFOIL, d, z.cam) * 100 + Math.min(99, d.viento));
+    // La mejor hora para wingfoil: por color y luego por fuerza
+    return mayor(horasLuz(z, dia, "viento"), d => nota(WINGFOIL, d, z.cam) * 100 + Math.min(99, d.viento));
   }
   // La hora con más olas de las que entran en la costa; si ese día no entra ninguna, la de más olas
   return mayor(horasLuz(z, dia, "olas"), d => (entrada(d, z.cam) === 0 ? 0 : 100) + d.olas);
@@ -1120,9 +1124,9 @@ const casilla = {
       voz: oleaje(d.olas, d.periodo, d.dirOlas) + (num(d.periodo) ? `, ${energia(d)} kilojulios` : "") + ["; apenas entra", "", "; entra de frente"][entra ?? 1] };
   },
   viento(d, cam) {
-    const n = nota(WINGFOIL, d, cam), fuera = deTierra(d, cam);
+    const n = nota(WINGFOIL, d, cam);
     return { lineas: [Math.round(d.viento), num(d.racha) ? Math.round(d.racha) : "–", num(d.dir) ? punto(d.dir) : "–"],
-      clase: fuera ? "fuera" : "a" + [6, 10, 15, 20].filter(x => d.viento >= x).length + ["", " p1", " p2"][n],
+      clase: "a" + [6, 10, 15, 20].filter(x => d.viento >= x).length + ["", " p1", " p2"][n] + (n && deTierra(d, cam) ? " tierra" : ""),
       voz: `${vientoTxt(d, cam)}${num(d.racha) ? ", rachas de " + nudos(d.racha) : ""}; wingfoil ${NOTAS[n]}` };
   },
 };
@@ -1164,6 +1168,13 @@ function verModo(m) {
 }
 for (const b of $("modos").children) b.onclick = () => verModo(b.dataset.m);
 verModo(modo);
+// Con viento de tierra: playas de la lista a menos de 60 km donde ese mismo viento entra de mar o de lado
+const lejos = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) * 111;
+function otraCosta(d, cam) {
+  const sitios = CAMARAS.filter(c => lejos(c, cam) < 60 && desvio(d.dir, c.mira) < 105).sort((a, b) => lejos(a, cam) - lejos(b, cam));
+  const nombres = [...new Map(sitios.map(c => [c.zona, `${c.nombre}${c.zona === c.nombre ? "" : ` (${c.zona})`}`])).values()].slice(0, 3);
+  return "Viento de tierra en esta costa. " + (nombres.length ? `Con este viento, mira mejor hacia: ${nombres.join(", ")}.` : "Ninguna playa de la lista a menos de 60 km mira a otro lado.");
+}
 function pintarZona() {
   const { z, n } = zonaElegida, datos = delDia(z, diaDe(n)).slice(0, 24), titulo = document.createElement("h2");
   titulo.textContent = `${z.cam.nombre}, ${n ? DIA.format(Date.now() + n * 86400000) + " " + +diaDe(n).slice(8) : "hoy"}`;
@@ -1187,7 +1198,7 @@ function pintarZona() {
     const min = Math.min(...valores), max = Math.max(...valores), cerca = max - min <= (aire ? Math.max(4, d.viento * .3) : Math.max(.35, d.olas * .3));
     const acuerdo = !valores.length ? "Sin datos a esta hora." : valores.length < 2 ? "Solo hay una fuente a esta hora." : cerca ? "Las fuentes coinciden bastante."
       : `Las fuentes no coinciden: entre ${aire ? Math.round(min) : metros(min)} y ${aire ? nudos(max) : metros(max)}.`;
-    const llega = aire ? deTierra(d, z.cam) ? "Viento de tierra: te aleja de la costa." : ""
+    const llega = aire ? deTierra(d, z.cam) ? otraCosta(d, z.cam) : ""
       : ["Las olas vienen del lado de tierra: a la playa apenas llegan.", "Las olas entran de lado.", "Las olas entran de frente."][entrada(d, z.cam)];
     return [...[llega, linea && linea + "."].filter(Boolean).map(parrafo), tabla, parrafo(acuerdo)];
   }, modo === "viento");
@@ -1212,8 +1223,9 @@ const MIN_SESIONES = 10; // con menos sesiones de un deporte no se tocan sus lí
 const BASE = JSON.parse(JSON.stringify(DEPORTES));
 const esSesion = s => s && typeof s === "object" && s.id && typeof s.sitio === "string" && num(s.t) && [0, 1, 2].includes(s.r)
   && BASE.some(d => d.nombre === s.deporte) && s.cam && typeof s.cam.nombre === "string" && num(s.cam.lat) && num(s.cam.lon);
-// Las primeras sesiones y copias (diciembre de 2026) decían "Windfoil"
-const alDia = s => s?.deporte === "Windfoil" ? { ...s, deporte: "Wingfoil" } : s;
+// Nombres de las primeras sesiones y copias (diciembre de 2026)
+const ANTIGUOS = { Windfoil: "Wingfoil", "Surf foil": "SUP foil" };
+const alDia = s => ANTIGUOS[s?.deporte] ? { ...s, deporte: ANTIGUOS[s.deporte] } : s;
 const leerDiario = () => [].concat(leer("diario", [])).map(alDia).filter(esSesion);
 let diario = leerDiario();
 const LUGARES = [...tarjetas.map(t => [clave(t.cam), t.cam]), ...ZONAS.map(z => ["zona|" + z.nombre, z])];
@@ -1256,9 +1268,9 @@ function aprender() {
 }
 const decimal = v => String(Math.round(v * 100) / 100).replace(".", ",");
 function cambios(s, b) {
-  const lista = [], mira = (texto, a, c, dice) => { if (Math.abs(a - c) > 1e-6) lista.push(`${texto} ${dice(a)} (antes ${decimal(dice === seis ? c / 6 : c)})`); };
-  const nud = v => decimal(v) + " nudos", mts = v => decimal(v) + " m", seis = v => `${decimal(v / 6)} m cada 6 s`;
-  const mio = s.viento || s.fuerza, suyo = b.viento || b.fuerza, dice = b.viento ? nud : seis;
+  const lista = [], mira = (texto, a, c, dice) => { if (Math.abs(a - c) > 1e-6) lista.push(`${texto} ${dice(a)} (antes ${decimal(dice === kj ? Math.round(1.96 * c ** 2) : c)})`); };
+  const nud = v => decimal(v) + " nudos", mts = v => decimal(v) + " m", kj = v => `${Math.round(1.96 * v ** 2)} kJ`;
+  const mio = s.viento || s.fuerza, suyo = b.viento || b.fuerza, dice = b.viento ? nud : kj;
   mira("Justo desde", mio.justo, suyo.justo, dice); mira("Bien desde", mio.bien, suyo.bien, dice);
   if (b.olas) { mira("Olas mínimas de", s.olas, b.olas, mts); mira("Olas máximas de", s.olasMax, b.olasMax, mts); }
   mira("Demasiado viento desde", s.vientoMax, b.vientoMax, nud);
@@ -1272,7 +1284,7 @@ function patrones() {
     const rango = (f, dice) => { const v = g.map(f).filter(num), a = dice(Math.min(...v)), b = dice(Math.max(...v)); return a === b ? a : `${a} a ${b}`; };
     const rumbos = c => { const u = RUMBOS.filter(x => g.some(s => num(s.h[c]) && punto(s.h[c]) === x)); return u.length > 1 ? u.slice(0, -1).join(", ") + " o " + u.at(-1) : u[0]; };
     const aire = g[0].deporte === WINGFOIL.nombre, entero = v => String(Math.round(v));
-    return `${g[0].cam.nombre}, ${g[0].deporte.toLowerCase()}: tus ${g.length} sesiones buenas fueron con ` + (aire ? `${rango(s => s.h.viento, entero)} nudos del ${rumbos("dir")}.`
+    return `${g[0].cam.nombre}, ${enFrase(g[0].deporte)}: tus ${g.length} sesiones buenas fueron con ` + (aire ? `${rango(s => s.h.viento, entero)} nudos del ${rumbos("dir")}.`
       : `olas de ${rango(s => s.h.olas, coma)} m, cada ${rango(s => s.h.periodo, entero)} s, del ${rumbos("dirOlas")}.`);
   });
 }
