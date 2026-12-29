@@ -95,8 +95,8 @@
   #zonas th { font-size:12px; font-weight:400; line-height:1.2; color:var(--soft); }
   #zonas th:first-child { width:25%; padding:0 4px; text-align:left; font-size:13px; color:var(--text); }
   #zonas td { padding:0; }
-  #zonas td button { width:100%; min-width:0; flex-direction:column; border-radius:6px; font-size:13px; font-weight:600; line-height:1.15; }
-  #zonas small { font-size:min(10.5px,2.9vw); white-space:nowrap; font-weight:400; }
+  #zonas td button { width:100%; min-width:0; flex-direction:column; border-radius:6px; font-size:13px; font-weight:600; line-height:1.15; padding:3px 0; }
+  #zonas small { font-size:11px; font-weight:400; }
   .p1, .p2 { border:3px solid var(--p); }
   .k1 { --p:#ffa033; } .k2 { --p:#3fd98b; }
   .p1 { --p:#ffa033; } .p2 { --p:#3fd98b; }
@@ -208,7 +208,7 @@
   <ul class="claves" aria-label="Color del borde según el periodo"><li class="k1">De 6 a 8 s</li><li class="k2">Más de 8 s</li></ul>
   <div id="zona" class="panel" hidden></div>
   <div id="boyas" class="panel"><h2>Boyas en tiempo real</h2><p>Hay cinco activas frente a esta costa: Tarragona, Valencia, Cabo de Palos, Cartagena y Cabo de Gata. En Alicante no hay boya, pero sí seis puntos con el oleaje calculado cada hora a partir de la boya exterior. Todo se ve en <a href="https://portus.puertos.es/" target="_blank" rel="noopener">Puertos del Estado</a>.</p></div>
-  <p class="nota">Cada casilla es la hora de luz con más olas: altura y segundos entre olas (periodo medio). Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. A partir del tercer día es orientativo.</p>
+  <p class="nota">Cada casilla es la hora de luz con más olas: altura en metros, segundos entre olas (periodo medio) y de dónde vienen. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. A partir del tercer día es orientativo.</p>
 </section>
 <section id="vMapa" hidden>
   <div id="avance" class="panel"><p>Cargando viento y olas…</p></div>
@@ -1027,7 +1027,7 @@ const DIA_CORTO = new Intl.DateTimeFormat("es-ES", { weekday: "short", timeZone:
 function pintarZonas() {
   const tabla = document.createElement("table"), cab = tabla.insertRow(), dias = [0, 1, 2, 3, 4, 5, 6];
   const th = (fila, texto, scope) => { const c = document.createElement("th"); c.scope = scope; c.append(...texto); fila.append(c); };
-  th(cab, ["Olas, en m"], "col");
+  th(cab, ["Metros", document.createElement("br"), "Segundos", document.createElement("br"), "Dirección"], "col");
   for (const n of dias) th(cab, n ? [DIA_CORTO.format(Date.now() + n * 86400000).replace(".", ""), document.createElement("br"), String(+diaDe(n).slice(8))] : ["hoy"], "col");
   for (const z of zonas) {
     const fila = tabla.insertRow();
@@ -1040,10 +1040,11 @@ function pintarZonas() {
       const seg = pico && num(pico.periodo) ? Math.round(pico.periodo * 10) / 10 : null;
       if (seg !== null) {
         const x = document.createElement("small");
-        x.textContent = seg.toFixed(1).replace(".", ",") + " s"; b.append(x);
+        x.textContent = seg.toFixed(1).replace(".", ","); b.append(x);
         if (seg >= PERIODO.naranja) b.classList.add(seg <= PERIODO.verde ? "p1" : "p2");
       }
-      b.setAttribute("aria-label", `${z.cam.nombre}, ${n ? DIA.format(Date.now() + n * 86400000) : "hoy"}: ${pico ? metros(pico.olas) + (seg !== null ? ` cada ${b.lastChild.textContent}` : "") : "sin datos"}`);
+      if (pico && num(pico.dirOlas)) { const x = document.createElement("small"); x.textContent = punto(pico.dirOlas); b.append(x); }
+      b.setAttribute("aria-label", `${z.cam.nombre}, ${n ? DIA.format(Date.now() + n * 86400000) : "hoy"}: ${pico ? oleaje(pico.olas, pico.periodo, pico.dirOlas) : "sin datos"}`);
       b.setAttribute("aria-pressed", zonaElegida?.z === z && zonaElegida.n === n);
       b.onclick = () => {
         zonaElegida = { z, n };
