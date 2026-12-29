@@ -66,8 +66,9 @@
   .acciones { display:flex; }
   .pie { flex-wrap:wrap; }
   .mar { order:1; flex-basis:100%; display:grid; grid-template-columns:1fr auto; justify-items:start; gap:1px 10px; padding:2px 0 8px; font-size:14px; color:var(--soft); text-align:left; }
-  .mar::after { content:"Previsión ›"; grid-area:1/2/3/3; padding-right:8px; font-size:13px; }
-  .mar span { white-space:nowrap; }
+  .mar::after { content:"Previsión ›"; grid-area:1/2; padding-right:8px; font-size:13px; }
+  .mar span { grid-column:1/-1; white-space:nowrap; }
+  .mar span:first-child { grid-area:1/1; }
   .flecha { display:inline-block; margin-left:6px; font-style:normal; font-weight:700; color:var(--accent); }
   .mar b { color:var(--text); font-weight:600; }
   #prevision { width:min(100vw,520px); max-width:none; max-height:90dvh; margin:auto auto 0; padding:16px 16px max(16px,env(safe-area-inset-bottom));
@@ -88,7 +89,7 @@
   #dias [aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#0d2530; font-weight:600; }
   #prevision p { margin:2px 0 0; color:var(--soft); font-size:13px; }
   #prevision .cerrar { padding:0 14px; border:1px solid var(--line); }
-  #lectura { min-height:48px; margin:10px 0 0; font-size:17px; font-weight:600; }
+  #lectura { min-height:48px; margin:10px 0 0; font-size:16px; font-weight:600; }
   #lectura span { display:block; color:var(--soft); font-size:14px; font-weight:400; }
   .grafico h3 { display:flex; justify-content:space-between; margin:12px 0 0; font-size:14px; font-weight:600; }
   .grafico h3 span { color:var(--soft); font-weight:400; }
@@ -111,7 +112,7 @@
     .dos .texto { flex:none; padding:6px 6px 0; }
     .dos h2 { font-size:15px; }
     .dos .mar { order:0; flex:1 0 auto; grid-template-columns:1fr; align-content:start; padding:4px 6px 0; }
-    .dos .mar span { white-space:normal; }
+    .dos .mar span { grid-area:auto; white-space:normal; }
     .dos .mar::after { grid-area:auto; }
     .dos .acciones { justify-content:space-between; }
   }
@@ -559,14 +560,20 @@ const FECHA = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" });
 const num = Number.isFinite;
 const metros = v => num(v) ? v.toFixed(1).replace(".", ",") + " m" : "sin dato";
 // Dirección del oleaje: de dónde vienen las olas. La flecha apunta hacia donde van
-const vienen = d => num(d.olas) && num(d.dirOlas) ? "del " + RUMBOS[Math.round(d.dirOlas / 45) % 8] : "";
-function flecha(d) {
+const punto = g => RUMBOS[Math.round(g / 45) % 8];
+const vienen = d => num(d.olas) && num(d.dirOlas) ? "del " + punto(d.dirOlas) : "";
+function flecha(grados) {
   const f = document.createElement("i");
   f.className = "flecha"; f.textContent = "↑"; f.setAttribute("aria-hidden", "true");
-  f.style.transform = `rotate(${d.dirOlas + 180}deg)`;
+  f.style.transform = `rotate(${grados + 180}deg)`;
   return f;
 }
-const olasTxt = d => metros(d.olas) + (num(d.olas) && num(d.periodo) ? ` cada ${Math.round(d.periodo)} s` : "") + (vienen(d) ? ", " + vienen(d) : "");
+const oleaje = (alto, seg, dir) => metros(alto) + (num(alto) && num(seg) ? ` cada ${Math.round(seg)} s` : "") + (num(alto) && num(dir) ? ", del " + punto(dir) : "");
+const olasTxt = d => oleaje(d.olas, d.periodo, d.dirOlas);
+// Mar de fondo: olas que llegan de lejos, sin contar las que levanta el viento de la zona
+const hayFondo = d => d.fondo >= .05;
+const fondoTxt = d => !num(d.fondo) ? "sin dato" : hayFondo(d) ? oleaje(d.fondo, d.segFondo, d.dirFondo) : "casi nada";
+const corto = (alto, seg, dir) => metros(alto) + (alto >= .05 && num(seg) ? `, ${Math.round(seg)} s` : "") + (alto >= .05 && num(dir) ? " " + punto(dir) : "");
 // El viento se nombra por el lugar del que viene: si viene de donde mira la playa, es de mar
 function tipoViento(d, cam) {
   if (!num(d.dir) || !num(cam.mira) || !(d.viento >= 5)) return "";
@@ -586,12 +593,12 @@ async function pedir(host, vars) {
 }
 const MEDIA_HORA = 1800000, sitios = CAMARAS.map(c => c.lat + "," + c.lon).join(";");
 async function consultar() {
-  const g = leer("tiempo2", null);
+  const g = leer("tiempo3", null);
   if (g && g.sitios === sitios && Date.now() - g.cuando < MEDIA_HORA) return g;
   const [viento, olas] = await Promise.all([pedir("api.open-meteo.com/v1/forecast", "wind_speed_10m,wind_direction_10m"),
-    pedir("marine-api.open-meteo.com/v1/marine", "wave_height,wave_period,wave_direction")]);
+    pedir("marine-api.open-meteo.com/v1/marine", "wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction")]);
   const nuevo = { cuando: Date.now(), sitios, viento, olas };
-  if (viento.length && olas.length) guardar("tiempo2", nuevo);
+  if (viento.length && olas.length) guardar("tiempo3", nuevo);
   return nuevo;
 }
 async function tiempo() {
@@ -602,19 +609,21 @@ async function tiempo() {
   tarjetas.forEach((t, i) => {
     const v = viento[i], o = olas[i], enOlas = new Map(o?.time.map((h, n) => [h, n]));
     const horas = ((v || o)?.time || []).map((h, n) => ({ t: h, viento: v?.wind_speed_10m[n], dir: v?.wind_direction_10m[n],
-      olas: o?.wave_height[enOlas.get(h)], periodo: o?.wave_period[enOlas.get(h)], dirOlas: o?.wave_direction[enOlas.get(h)] }));
+      olas: o?.wave_height[enOlas.get(h)], periodo: o?.wave_period[enOlas.get(h)], dirOlas: o?.wave_direction[enOlas.get(h)],
+      fondo: o?.swell_wave_height?.[enOlas.get(h)], segFondo: o?.swell_wave_period?.[enOlas.get(h)], dirFondo: o?.swell_wave_direction?.[enOlas.get(h)] }));
     t.horas = horas.filter(d => d.t > ahora - 3600);
     const d = t.horas[0] || {}, datos = [];
     if (num(d.viento)) datos.push(["Viento", vientoTxt(d, t.cam)]);
-    if (num(d.olas)) datos.push(["Olas", olasTxt(d)]);
+    if (num(d.olas)) datos.push(["Olas", olasTxt(d), d.dirOlas]);
+    if (num(d.fondo)) datos.push(["Mar de fondo", fondoTxt(d), hayFondo(d) ? d.dirFondo : null]);
     if (datos.length) hay = hayDatos = true;
     t.viento = num(d.viento) ? d.viento : -1;
     t.olas = num(d.olas) ? d.olas : -1;
     t.mar.hidden = !datos.length;
-    t.mar.replaceChildren(...datos.map(([nombre, valor]) => {
+    t.mar.replaceChildren(...datos.map(([nombre, valor, grados]) => {
       const s = document.createElement("span"), b = document.createElement("b");
       b.textContent = valor; s.append(nombre + " ", b);
-      if (nombre === "Olas" && vienen(d)) s.append(flecha(d));
+      if (num(grados)) s.append(flecha(grados));
       return s;
     }));
   });
@@ -695,14 +704,17 @@ function pintarPrevision(t, dia) {
   const elegir = i => {
     const d = datos[i], cuando = document.createElement("span");
     cuando.textContent = (i || dia ? DIA.format(d.t * 1000) + " a las " : "Ahora, ") + HORA.format(d.t * 1000);
-    lectura.replaceChildren(cuando, `Olas ${olasTxt(d)}`, ...(vienen(d) ? [flecha(d)] : []), document.createElement("br"), `Viento ${vientoTxt(d, t.cam)}`);
+    lectura.replaceChildren(cuando, `Olas ${olasTxt(d)}`, ...(vienen(d) ? [flecha(d.dirOlas)] : []), document.createElement("br"),
+      `Mar de fondo ${fondoTxt(d)}`, ...(hayFondo(d) && num(d.dirFondo) ? [flecha(d.dirFondo)] : []), document.createElement("br"), `Viento ${vientoTxt(d, t.cam)}`);
     for (const b of cuerpo.querySelectorAll("path[data-i]")) b.classList.toggle("sel", +b.dataset.i === i);
   };
   const tabla = document.createElement("details");
-  tabla.innerHTML = `<summary>Ver en tabla</summary><table><tr><th>Hora</th><th>Olas</th><th>Viento</th></tr>${
-    datos.map(d => `<tr><td>${HORA.format(d.t * 1000)}</td><td>${olasTxt(d)}</td><td>${vientoTxt(d, t.cam)}</td></tr>`).join("")}</table>`;
+  tabla.innerHTML = `<summary>Ver en tabla</summary><table><tr><th>Hora</th><th>Olas</th><th>Fondo</th><th>Viento</th></tr>${
+    datos.map(d => `<tr><td>${HORA.format(d.t * 1000)}</td><td>${corto(d.olas, d.periodo, d.dirOlas)}</td><td>${corto(d.fondo, d.segFondo, d.dirFondo)}</td><td>${vientoTxt(d, t.cam)}</td></tr>`).join("")}</table>`;
   const partes = [dias, lectura];
   if (datos.some(d => num(d.olas))) partes.push(grafico("Olas", datos, "olas", d => metros(d.olas), .5, t.horas));
+  // Misma escala que las olas, para compararlas
+  if (t.horas.some(hayFondo)) partes.push(grafico("Mar de fondo", datos, "fondo", d => metros(d.fondo), Math.max(.5, ...t.horas.map(d => d.olas || 0)), t.horas));
   if (datos.some(d => num(d.viento))) partes.push(grafico("Viento", datos, "viento", d => Math.round(d.viento) + " km/h", 20, t.horas));
   cuerpo.replaceChildren(...partes, tabla);
   for (const g of cuerpo.querySelectorAll(".grafico svg")) {
