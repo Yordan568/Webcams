@@ -68,6 +68,7 @@
   .mar { order:1; flex-basis:100%; display:grid; grid-template-columns:1fr auto; justify-items:start; gap:1px 10px; padding:2px 0 8px; font-size:14px; color:var(--soft); text-align:left; }
   .mar::after { content:"Previsión ›"; grid-area:1/2/3/3; padding-right:8px; font-size:13px; }
   .mar span { white-space:nowrap; }
+  .flecha { display:inline-block; margin-left:6px; font-style:normal; font-weight:700; color:var(--accent); }
   .mar b { color:var(--text); font-weight:600; }
   #prevision { width:min(100vw,520px); max-width:none; max-height:90dvh; margin:auto auto 0; padding:16px 16px max(16px,env(safe-area-inset-bottom));
          border:0; border-radius:18px 18px 0 0; background:var(--card); color:var(--text); overflow-y:auto; }
@@ -557,7 +558,15 @@ const DIA = new Intl.DateTimeFormat("es-ES", { weekday: "long", timeZone: "Europ
 const FECHA = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" });
 const num = Number.isFinite;
 const metros = v => num(v) ? v.toFixed(1).replace(".", ",") + " m" : "sin dato";
-const olasTxt = d => metros(d.olas) + (num(d.olas) && num(d.periodo) ? ` cada ${Math.round(d.periodo)} s` : "");
+// Dirección del oleaje: de dónde vienen las olas. La flecha apunta hacia donde van
+const vienen = d => num(d.olas) && num(d.dirOlas) ? "del " + RUMBOS[Math.round(d.dirOlas / 45) % 8] : "";
+function flecha(d) {
+  const f = document.createElement("i");
+  f.className = "flecha"; f.textContent = "↑"; f.setAttribute("aria-hidden", "true");
+  f.style.transform = `rotate(${d.dirOlas + 180}deg)`;
+  return f;
+}
+const olasTxt = d => metros(d.olas) + (num(d.olas) && num(d.periodo) ? ` cada ${Math.round(d.periodo)} s` : "") + (vienen(d) ? ", " + vienen(d) : "");
 // El viento se nombra por el lugar del que viene: si viene de donde mira la playa, es de mar
 function tipoViento(d, cam) {
   if (!num(d.dir) || !num(cam.mira) || !(d.viento >= 5)) return "";
@@ -577,12 +586,12 @@ async function pedir(host, vars) {
 }
 const MEDIA_HORA = 1800000, sitios = CAMARAS.map(c => c.lat + "," + c.lon).join(";");
 async function consultar() {
-  const g = leer("tiempo", null);
+  const g = leer("tiempo2", null);
   if (g && g.sitios === sitios && Date.now() - g.cuando < MEDIA_HORA) return g;
   const [viento, olas] = await Promise.all([pedir("api.open-meteo.com/v1/forecast", "wind_speed_10m,wind_direction_10m"),
-    pedir("marine-api.open-meteo.com/v1/marine", "wave_height,wave_period")]);
+    pedir("marine-api.open-meteo.com/v1/marine", "wave_height,wave_period,wave_direction")]);
   const nuevo = { cuando: Date.now(), sitios, viento, olas };
-  if (viento.length && olas.length) guardar("tiempo", nuevo);
+  if (viento.length && olas.length) guardar("tiempo2", nuevo);
   return nuevo;
 }
 async function tiempo() {
@@ -593,7 +602,7 @@ async function tiempo() {
   tarjetas.forEach((t, i) => {
     const v = viento[i], o = olas[i], enOlas = new Map(o?.time.map((h, n) => [h, n]));
     const horas = ((v || o)?.time || []).map((h, n) => ({ t: h, viento: v?.wind_speed_10m[n], dir: v?.wind_direction_10m[n],
-      olas: o?.wave_height[enOlas.get(h)], periodo: o?.wave_period[enOlas.get(h)] }));
+      olas: o?.wave_height[enOlas.get(h)], periodo: o?.wave_period[enOlas.get(h)], dirOlas: o?.wave_direction[enOlas.get(h)] }));
     t.horas = horas.filter(d => d.t > ahora - 3600);
     const d = t.horas[0] || {}, datos = [];
     if (num(d.viento)) datos.push(["Viento", vientoTxt(d, t.cam)]);
@@ -604,7 +613,9 @@ async function tiempo() {
     t.mar.hidden = !datos.length;
     t.mar.replaceChildren(...datos.map(([nombre, valor]) => {
       const s = document.createElement("span"), b = document.createElement("b");
-      b.textContent = valor; s.append(nombre + " ", b); return s;
+      b.textContent = valor; s.append(nombre + " ", b);
+      if (nombre === "Olas" && vienen(d)) s.append(flecha(d));
+      return s;
     }));
   });
   // Solo se reordena al llegar los primeros datos: más tarde movería las cámaras mientras las miras
@@ -640,7 +651,7 @@ function pintarAvance() {
       nom.textContent = t.cam.nombre; nom.style.color = alt.style.color = "inherit"; nom.style.fontSize = alt.style.fontSize = "14px";
       alt.textContent = metros(d.olas); alt.style.whiteSpace = "nowrap";
       linea.append(nom, alt);
-      det.textContent = HORA.format(d.t * 1000) + (tipoViento(d, t.cam) ? ", viento " + tipoViento(d, t.cam) : "");
+      det.textContent = HORA.format(d.t * 1000) + (vienen(d) ? ", olas " + vienen(d) : "") + (tipoViento(d, t.cam) ? ", viento " + tipoViento(d, t.cam) : "");
       b.type = "button"; b.append(linea, det); b.onclick = () => abrirPrevision(t, n);
       col.append(b);
     }
@@ -684,7 +695,7 @@ function pintarPrevision(t, dia) {
   const elegir = i => {
     const d = datos[i], cuando = document.createElement("span");
     cuando.textContent = (i || dia ? DIA.format(d.t * 1000) + " a las " : "Ahora, ") + HORA.format(d.t * 1000);
-    lectura.replaceChildren(cuando, `Olas ${olasTxt(d)}`, document.createElement("br"), `Viento ${vientoTxt(d, t.cam)}`);
+    lectura.replaceChildren(cuando, `Olas ${olasTxt(d)}`, ...(vienen(d) ? [flecha(d)] : []), document.createElement("br"), `Viento ${vientoTxt(d, t.cam)}`);
     for (const b of cuerpo.querySelectorAll("path[data-i]")) b.classList.toggle("sel", +b.dataset.i === i);
   };
   const tabla = document.createElement("details");
