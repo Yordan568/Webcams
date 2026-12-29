@@ -143,6 +143,7 @@
   .fila { display:block; width:100%; padding:8px 0; border-radius:0; text-align:left; line-height:1.4; }
   .fila + .fila { border-top:1px solid var(--line); }
   .fila b, .fila span { display:block; }
+  .fila b small { margin-left:8px; padding:1px 8px; border:1px solid var(--line); border-radius:10px; font-size:12px; font-weight:400; color:var(--soft); white-space:nowrap; }
   .fila b { font-size:15px; font-weight:600; }
   .fila span { color:var(--soft); }
   .panel p { margin:8px 0 2px; font-size:14px; }
@@ -238,7 +239,7 @@
   <ul class="claves" data-de="viento" aria-label="Qué significa cada marca"><li class="k1">Wingfoil justo</li><li class="k2">Wingfoil bien</li><li class="kt">A trazos: de tierra, busca otra costa</li></ul>
   <div id="zona" class="panel" hidden></div>
   <div id="boyas" class="panel"><h2>Boyas en tiempo real</h2><p>Hay cinco activas frente a esta costa: Tarragona, Valencia, Cabo de Palos, Cartagena y Cabo de Gata. En Alicante no hay boya, pero sí seis puntos con el oleaje calculado cada hora a partir de la boya exterior. Todo se ve en <a href="https://portus.puertos.es/" target="_blank" rel="noopener">Puertos del Estado</a>.</p></div>
-  <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para wingfoil: viento medio y rachas en nudos, y de dónde viene. Si viene de tierra, al tocar el día salen playas cercanas que miran a otro lado. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
+  <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para wingfoil: viento medio y rachas en nudos, y de dónde viene. Si viene de tierra, al tocar el día salen spots cercanos donde ese viento funciona. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
   <p class="nota" data-de="olas">Cada casilla es la hora de luz con más olas de las que entran en la costa: altura en metros, segundos entre olas (periodo medio), de dónde vienen y su energía en kilojulios (kJ), que junta altura y periodo. Como guía, unos 100 kJ es lo mínimo en muchos sitios y desde 200 las olas empiezan a tener fuerza; aquí salen algo más bajos que en otras webs, que suelen usar el periodo de pico. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. Si entran o no se calcula con la orientación general de cada zona: una cala puede mirar a otro lado. A partir del tercer día es orientativo.</p>
 </section>
 <section id="vMapa" hidden>
@@ -248,7 +249,7 @@
   <div id="dParecidos" class="panel" hidden></div>
   <form id="dForma" class="panel"><h2>Apuntar una sesión</h2>
     <p>El viento y las olas de esa hora se guardan solos.</p>
-    <div class="campos"><label>Playa<select id="dSitio"></select></label>
+    <div class="campos"><label>Spot<select id="dSitio"></select></label>
       <label>Día<input id="dDia" type="date" required></label><label>Hora<select id="dHora"></select></label></div>
     <p class="pregunta">Deporte</p><div id="dDeporte" class="deportes"></div>
     <p class="pregunta">¿Cómo estuvo?</p><div id="dNota" class="opciones"></div>
@@ -264,7 +265,7 @@
     <input id="dArchivo" type="file" accept=".json,application/json" hidden>
     <p id="dCopia" role="status"></p></div>
 </section>
-<footer><span id="hora">Cargando viento y olas…</span> Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Viento de tierra o de mar: según la orientación aproximada de cada playa. Los colores son una estimación hecha con la previsión. Mapa: Natural Earth. Fotos de archivo de Arenal-Bol, Villa Gadea y Muchavista: Turisme Comunitat Valenciana.</footer>
+<footer><span id="hora">Cargando viento y olas…</span> Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Viento de tierra o de mar: según la orientación aproximada de cada playa. Los colores son una estimación hecha con la previsión. Spots para probar: datos de <a href="https://web.kite-and-windsurfing-guide.com/de/europa/spanien/costa-blanca-alicante.html" target="_blank" rel="noopener">Kite and Windsurfing Guide</a>; confirma allí mismo las normas de cada playa. Mapa: Natural Earth. Fotos de archivo de Arenal-Bol, Villa Gadea y Muchavista: Turisme Comunitat Valenciana.</footer>
 <dialog id="prevision" class="hoja" aria-labelledby="prevNombre">
   <header><div style="flex:1"><h2 id="prevNombre"></h2><p>Previsión para la zona, no medición</p></div>
     <button class="cerrar" type="button">Cerrar</button></header>
@@ -469,6 +470,26 @@ const CAMARAS = [
    viento y vientoMax en nudos (de mar o lateral); vientoTierra: máximo si sopla de tierra.
    fuerza = metros x segundos entre olas: 0,5 m cada 5 s son 2,5. Alturas en metros.
    "justo" es el mínimo para el amarillo y "bien", para el verde. Lo que pasa de un máximo se queda en amarillo. */
+/* ===== SPOTS: los sitios a los que se va, tengan webcam o no. Para añadir uno, copia una línea =====
+   mira: hacia dónde da la costa, en grados. deportes: los que se hacen allí; en wingfoil, entre qué vientos funciona,
+   en grados y en el sentido del reloj ([45, 135] es de noreste a sureste). nuevo: para probar. sabe: lo que conviene saber.
+   La situación es aproximada; vale para la previsión, no para llegar */
+const SPOTS = [
+  { nombre: "Sidi", zona: "Playa de San Juan", lat: 38.372, lon: -.408, mira: 90, deportes: { Wingfoil: [20, 190], Surf: 1, "SUP foil": 1 }, sabe: "Junto al cabo." },
+  { nombre: "Champis", zona: "El Campello", lat: 38.418, lon: -.388, mira: 115, deportes: { Wingfoil: [30, 200], Surf: 1, "SUP foil": 1 }, sabe: "En la punta. Entrada de piedra con erizos." },
+  { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.411, lon: -.396, mira: 120, deportes: { Wingfoil: [45, 135] }, sabe: "Para levante con olas altas." },
+  { nombre: "Les Deveses", zona: "Dénia", lat: 38.886, lon: -.03, mira: 35, deportes: { Wingfoil: [20, 160] }, sabe: "Térmicos de primavera y verano, que pueden soplar más de lo previsto." },
+  { nombre: "Santa Pola", zona: "Playa Lisa", lat: 38.182, lon: -.585, mira: 180, deportes: { Wingfoil: [80, 250] }, sabe: "Funciona mejor con viento del sur." },
+  { nombre: "La Marina", zona: "Elche", lat: 38.13, lon: -.63, mira: 95, deportes: { Wingfoil: [45, 215] }, sabe: "Con levante puede haber rompiente fuerte en la orilla." },
+  { nombre: "Punta dels Molins", zona: "Dénia", lat: 38.855, lon: .05, mira: 30, deportes: { Wingfoil: [265, 45] }, nuevo: 1, sabe: "Para poniente y noroeste de invierno." },
+  { nombre: "El Arenal de Xàbia", zona: "Xàbia", lat: 38.768, lon: .19, mira: 95, deportes: { Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe bien con olas del este." },
+  { nombre: "Playa de Altea", zona: "Altea", lat: 38.6, lon: -.04, mira: 115, deportes: { Wingfoil: [45, 150] }, nuevo: 1, sabe: "Levante de lado. Playa de piedra." },
+  { nombre: "Playa Paraíso", zona: "Villajoyosa", lat: 38.49, lon: -.26, mira: 145, deportes: { Wingfoil: [60, 215], Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Levante o sur de lado; olas con sur." },
+  { nombre: "Cabo de Huertas, cara sur", zona: "Alicante", lat: 38.35, lon: -.42, mira: 185, deportes: { Wingfoil: [200, 280] }, nuevo: 1, sabe: "Para poniente fuerte, pero racheado y con rocas y poco fondo." },
+  { nombre: "El Carabassí", zona: "Elche", lat: 38.225, lon: -.51, mira: 90, deportes: { Wingfoil: [30, 210] }, nuevo: 1, sabe: "Levante, o sur de tarde en verano. Hay que andar hasta el agua." },
+  { nombre: "Guardamar", zona: "Guardamar", lat: 38.09, lon: -.64, mira: 90, deportes: { Wingfoil: [45, 200] }, nuevo: 1, sabe: "Sur térmico o levante. Con levante fuerte, corriente hacia el sur." },
+  { nombre: "Los Narejos", zona: "Mar Menor", lat: 37.76, lon: -.85, mira: 100, deportes: { Wingfoil: [0, 225] }, nuevo: 1, sabe: "Agua plana y casi todo el año. Con poniente o noroeste, no." },
+];
 const DEPORTES = [
   { nombre: "Wingfoil", viento: { justo: 8, bien: 10 }, vientoMax: 30, vientoTierra: 0 }, // límites de Jorge: de 8 a 10 solo con la tabla grande, más de 30 con cuidado; una playa con viento de tierra no sale verde: se busca otra cercana que mire a otro lado
   { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 4.2, bien: 6 }, vientoMax: 13, vientoTierra: 22 },
@@ -735,11 +756,16 @@ function entrada(d, cam) {
 }
 // Color de cada deporte a una hora: 0 no, 1 justo, 2 bien; null si faltan datos
 const NOTAS = ["no", "justo", "bien"];
+// El viento de un spot sirve si viene de su arco, que va en el sentido del reloj y puede pasar por el norte
+const enArco = (g, [a, b]) => (g - a + 360) % 360 <= (b - a + 360) % 360;
 function nota(s, d, cam) {
   const nivel = (v, { justo, bien }) => v >= bien ? 2 : v >= justo ? 1 : 0;
   let n;
+  const arco = s.viento && cam.deportes?.[s.nombre];
+  if (cam.deportes && !cam.deportes[s.nombre]) return null; // ese deporte no se hace allí
   if (s.viento) {
     if (!num(d.viento)) return null;
+    if (arco && num(d.dir) && !enArco(d.dir, arco)) return 0;
     n = nivel(d.viento, s.viento);
   } else {
     if (!num(d.olas) || !num(d.periodo)) return null;
@@ -748,7 +774,7 @@ function nota(s, d, cam) {
     if (d.olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, 1);
   }
   // En una zona entera el viento de tierra no resta para el wingfoil: se busca una playa cercana que mire a otro lado
-  if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && ZONAS.includes(cam)) ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
+  if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && (arco || ZONAS.includes(cam))) ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
   return n;
 }
 function notas(d, cam) {
@@ -771,28 +797,34 @@ async function pedir(host, vars, puntos = CAMARAS, extra = "&forecast_days=4") {
     return r.ok ? [].concat(await r.json()).map(x => x.hourly || null) : [];
   } catch { return []; }
 }
-const MEDIA_HORA = 1800000, sitios = CAMARAS.map(c => c.lat + "," + c.lon).join(";");
+const MEDIA_HORA = 1800000, sitios = [...CAMARAS, ...SPOTS].map(c => c.lat + "," + c.lon).join(";");
 async function consultar() {
-  const g = leer("tiempo4", null);
+  const g = leer("tiempo5", null);
   if (g && g.sitios === sitios && Date.now() - g.cuando < MEDIA_HORA) return g;
-  const [viento, olas] = await Promise.all([pedir("api.open-meteo.com/v1/forecast", "wind_speed_10m,wind_direction_10m", CAMARAS, "&forecast_days=4&wind_speed_unit=kn"),
-    pedir("marine-api.open-meteo.com/v1/marine", "wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction")]);
+  const DIAS = "&forecast_days=4", MAR = "wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction";
+  const aire = (puntos, extra) => pedir("api.open-meteo.com/v1/forecast", "wind_speed_10m,wind_direction_10m", puntos, DIAS + "&wind_speed_unit=kn" + extra);
+  // En los spots se usa el viento sobre el agua, no el de tierra adentro
+  const [v1, v2, o1, o2] = await Promise.all([aire(CAMARAS, ""), aire(SPOTS, "&cell_selection=sea"), ...[CAMARAS, SPOTS].map(p => pedir("marine-api.open-meteo.com/v1/marine", MAR, p, DIAS))]);
+  const viento = v1.length ? [...v1, ...v2] : [], olas = o1.length ? [...o1, ...o2] : [];
   const nuevo = { cuando: Date.now(), sitios, viento, olas };
-  if (viento.length && olas.length) guardar("tiempo4", nuevo);
+  if (v1.length && v2.length && o1.length && o2.length) guardar("tiempo5", nuevo);
   return nuevo;
 }
 async function tiempo() {
   pedido = Date.now();
   const { cuando, viento, olas } = await consultar();
-  if (!viento.length || !olas.length) pedido -= MEDIA_HORA - 300000; // si falta algo, se vuelve a pedir en 5 minutos
+  if (viento.length < CAMARAS.length + SPOTS.length || olas.length < CAMARAS.length + SPOTS.length) pedido -= MEDIA_HORA - 300000; // si falta algo, se vuelve a pedir en 5 minutos
   let hay = false;
   const primera = !hayDatos, ahora = Date.now() / 1000;
-  tarjetas.forEach((t, i) => {
+  const leerHoras = i => {
     const v = viento[i], o = olas[i], enOlas = new Map(o?.time.map((h, n) => [h, n]));
-    const horas = ((v || o)?.time || []).map((h, n) => ({ t: h, viento: v?.wind_speed_10m[n], dir: v?.wind_direction_10m[n],
+    return ((v || o)?.time || []).map((h, n) => ({ t: h, viento: v?.wind_speed_10m[n], dir: v?.wind_direction_10m[n],
       olas: o?.wave_height[enOlas.get(h)], periodo: o?.wave_period[enOlas.get(h)], dirOlas: o?.wave_direction[enOlas.get(h)],
-      fondo: o?.swell_wave_height?.[enOlas.get(h)], segFondo: o?.swell_wave_period?.[enOlas.get(h)], dirFondo: o?.swell_wave_direction?.[enOlas.get(h)] }));
-    t.horas = horas.filter(d => d.t > ahora - 3600);
+      fondo: o?.swell_wave_height?.[enOlas.get(h)], segFondo: o?.swell_wave_period?.[enOlas.get(h)], dirFondo: o?.swell_wave_direction?.[enOlas.get(h)] })).filter(d => d.t > ahora - 3600);
+  };
+  SITIOS.forEach((t, i) => { t.horas = leerHoras(CAMARAS.length + i); });
+  tarjetas.forEach((t, i) => {
+    t.horas = leerHoras(i);
     const d = t.horas[0] || {}, datos = [];
     if (num(d.viento)) datos.push(["Viento", vientoTxt(d, t.cam)]);
     if (num(d.olas)) datos.push(["Olas", olasTxt(d), d.dirOlas]);
@@ -821,6 +853,10 @@ const esLuz = d => { const h = +HORA.format(d.t * 1000).slice(0, 2); return h >=
 const delDia = (t, dia) => (t.horas || []).filter(d => FECHA.format(d.t * 1000) === dia);
 // El deporte se recuerda; el día empieza en hoy, o en mañana si ya no quedan horas de luz
 let diaAvance = null, deporte = DEPORTES.find(s => s.nombre === leer("deporte", "").replace("Surf foil", "SUP foil")) || DEPORTES[0];
+// Dónde ir: entre los spots o entre las playas con webcam. Se recuerda
+const SITIOS = SPOTS.map(cam => ({ cam, horas: [] }));
+let conjunto = leer("donde", "spots") === "webcams" ? "webcams" : "spots";
+const lugares = () => conjunto === "spots" ? SITIOS : tarjetas;
 const fuerza = (s, d) => s.viento ? d.viento : d.olas * d.periodo;
 // La mejor franja de luz de un día: las horas seguidas con el mejor color, la más larga
 function franja(s, t, dia) {
@@ -832,7 +868,7 @@ function franja(s, t, dia) {
   // La hora más fuerte de la franja es la que se enseña
   return { t, n, horas: mejor.length, desde: mejor[0].t, hasta: mejor.at(-1).t + 3600, d: mejor.reduce((a, b) => fuerza(s, b) > fuerza(s, a) ? b : a) };
 }
-const puntos = f => f ? f.n * 1e4 + (f.n ? f.horas * 100 : 0) + Math.min(99, fuerza(deporte, f.d)) : -1;
+const puntos = f => f ? f.n * 1e4 + (f.n ? f.horas * 100 : 0) + Math.min(99, fuerza(deporte, f.d)) - (f.t.cam.nuevo ? .5 : 0) : -1;
 const mejores = (n, cuales) => cuales.map(t => franja(deporte, t, diaDe(n))).filter(Boolean).sort((a, b) => puntos(b) - puntos(a));
 const hora = t => HORA.format(t * 1000), tramoTxt = f => `de ${hora(f.desde)} a ${hora(f.hasta)}`;
 // Botones de deporte y de día
@@ -843,52 +879,62 @@ function mandos(caja) {
   DEPORTES.forEach((s, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = s.nombre; b.setAttribute("aria-pressed", s === deporte);
-    poner(b, ".deportes", i, () => { deporte = s; guardar("deporte", s.nombre); });
+    poner(b, ".deportes:not(.donde)", i, () => { deporte = s; guardar("deporte", s.nombre); });
     fila.append(b);
   });
   ["Hoy", "Mañana", "Pasado"].forEach((dia, n) => {
-    const b = document.createElement("button"), x = document.createElement("span"), m = mejores(n, tarjetas)[0], i = document.createElement("i");
+    const b = document.createElement("button"), x = document.createElement("span"), m = mejores(n, lugares())[0], i = document.createElement("i");
     b.type = "button"; b.setAttribute("aria-pressed", n === diaAvance);
     if (m) { i.className = "n" + m.n; i.textContent = NOTAS[m.n]; x.append(i); } else x.textContent = "sin datos";
     b.append(dia, x);
     poner(b, ".pestanas", n, () => { diaAvance = n; });
     pestanas.append(b);
   });
-  return [fila, pestanas];
+  const donde = document.createElement("div");
+  donde.className = "deportes donde";
+  [["spots", "Spots"], ["webcams", "Webcams"]].forEach(([id, texto], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = texto; b.setAttribute("aria-pressed", id === conjunto);
+    poner(b, ".donde", i, () => { conjunto = id; guardar("donde", id); });
+    donde.append(b);
+  });
+  return [donde, fila, pestanas];
 }
 function pintarAvance() {
   const avance = $("avance"), resumen = $("resumen");
   if (!hayDatos) return;
   diaAvance ??= tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1;
   $("ordenDeporte").textContent = "Para " + enFrase(deporte.nombre);
-  const filas = document.createElement("div"), vistos = new Set(), todas = mejores(diaAvance, tarjetas);
+  const filas = document.createElement("div"), vistos = new Set(), enSpots = conjunto === "spots", todas = mejores(diaAvance, lugares());
   const texto = t => { const p = document.createElement("p"); p.textContent = t; return p; };
   const linea = (t, grados) => { const l = document.createElement("span"); l.append(t); if (num(grados)) l.append(flecha(grados)); return l; };
-  // Una por municipio
-  const con = todas.filter(f => f.n > 0 && !vistos.has(f.t.cam.zona) && vistos.add(f.t.cam.zona)).slice(0, 3);
+  // De las webcams, una por municipio
+  const con = todas.filter(f => f.n > 0 && (enSpots || !vistos.has(f.t.cam.zona) && vistos.add(f.t.cam.zona))).slice(0, enSpots ? 5 : 3);
   for (const f of con) {
     const { t, d } = f, b = document.createElement("button"), nombre = document.createElement("b"), color = document.createElement("span"), x = document.createElement("span");
-    nombre.append(t.cam.nombre);
+    nombre.append(t.cam.nombre + (enSpots ? ", " + t.cam.zona : ""));
+    if (t.cam.nuevo) nombre.append(Object.assign(document.createElement("small"), { textContent: "Para probar" }));
     color.className = "notas"; x.className = "n" + f.n; x.textContent = `${NOTAS[f.n][0].toUpperCase() + NOTAS[f.n].slice(1)} ${tramoTxt(f)}`; color.append(x);
     b.type = "button"; b.className = "fila"; b.append(nombre, color);
     const lineas = [];
     if (num(d.olas)) lineas.push(linea("Olas " + olasTxt(d), d.dirOlas));
     if (num(d.fondo)) lineas.push(linea("Mar de fondo " + fondoTxt(d), hayFondo(d) ? d.dirFondo : null));
     if (num(d.viento)) lineas[deporte.viento ? "unshift" : "push"](linea("Viento " + vientoTxt(d, t.cam)));
+    if (t.cam.sabe) lineas.push(linea(t.cam.sabe));
     b.append(...lineas);
     const dia = diaAvance;
     b.onclick = () => abrirPrevision(t, dia, d.t);
     filas.append(b);
   }
   const m = todas[0];
-  if (!con.length) filas.append(texto(m ? `Ninguna playa para ${enFrase(deporte.nombre)}. La que más se acerca es ${m.t.cam.nombre}, con ${deporte.viento ? "viento de " + vientoTxt(m.d, m.t.cam) : "olas de " + olasTxt(m.d)}.`
+  if (!con.length) filas.append(texto(m ? `${enSpots ? "Ningún spot" : "Ninguna playa"} para ${enFrase(deporte.nombre)}. ${enSpots ? "El" : "La"} que más se acerca es ${m.t.cam.nombre}, con ${deporte.viento ? "viento de " + vientoTxt(m.d, m.t.cam) : "olas de " + olasTxt(m.d)}.`
     : diaAvance ? "Sin datos para ese día." : "Sin datos, o ya no quedan horas de luz hoy."));
   avance.replaceChildren(...mandos(() => avance), pintarMapa(), varias, filas);
   const f = todas[0], dia = ["hoy", "mañana", "pasado mañana"][diaAvance];
   resumen.hidden = !f;
   if (f) {
     resumen.className = "n" + f.n;
-    resumen.textContent = `${deporte.nombre} ${dia}: ` + (f.n ? `${NOTAS[f.n]} en ${f.t.cam.nombre}, ${tramoTxt(f)}` : "ninguna playa") + " ›";
+    resumen.textContent = `${deporte.nombre} ${dia}: ` + (f.n ? `${NOTAS[f.n]} en ${f.t.cam.nombre}, ${tramoTxt(f)}` : enSpots ? "ningún spot" : "ninguna playa") + " ›";
   }
   for (const t of tarjetas) t.deporte = puntos(franja(deporte, t, diaDe(diaAvance)));
   if (orden === "deporte") ordenar();
@@ -902,9 +948,11 @@ const varias = document.createElement("div"), mapa = document.createElement("div
 varias.id = "mapaVarias"; varias.setAttribute("aria-live", "polite"); mapa.id = "mapaCuerpo";
 $("resumen").onclick = () => ir("mapa");
 function pintarMapa() {
-  const visibles = tarjetas.map(t => ({ t, f: franja(deporte, t, diaDe(diaAvance)) })).sort((a, b) => (a.f?.n ?? -1) - (b.f?.n ?? -1)); // las mejores, encima
-  varias.replaceChildren("Toca una cámara para ir a ella.");
-  mapa.innerHTML = `<svg viewBox="0 0 343 430" role="img" aria-label="Mapa de la costa con las cámaras"><path d="${TIERRA}"/>${
+  const enSpots = conjunto === "spots", pista = enSpots ? "Toca un spot para ver su previsión." : "Toca una cámara para ir a ella.";
+  const tocar = t => enSpots ? abrirPrevision(t, diaAvance) : irA(t);
+  const visibles = lugares().filter(t => !t.cam.deportes || t.cam.deportes[deporte.nombre]).map(t => ({ t, f: franja(deporte, t, diaDe(diaAvance)) })).sort((a, b) => (a.f?.n ?? -1) - (b.f?.n ?? -1)); // las mejores, encima
+  varias.replaceChildren(pista);
+  mapa.innerHTML = `<svg viewBox="0 0 343 430" role="img" aria-label="Mapa de la costa con ${enSpots ? "los spots" : "las cámaras"}"><path d="${TIERRA}"/>${
     CIUDADES.map(([n, lat, lon]) => { const [x, y] = enMapa({ lat, lon }); return `<text x="${x - 12}" y="${y + 4}" text-anchor="end">${n}</text>`; }).join("")}${
     visibles.map(({ t, f }) => { const [x, y] = enMapa(t.cam); return `<circle class="${f ? "n" + f.n : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f?.n ? 7 : 5}"/>`; }).join("")}</svg>`;
   const dibujo = mapa.firstElementChild;
@@ -912,15 +960,15 @@ function pintarMapa() {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(dibujo.getScreenCTM().inverse());
     const lejos = ({ t }) => { const [x, y] = enMapa(t.cam); return Math.hypot(x - p.x, y - p.y); };
     const cerca = visibles.filter(v => lejos(v) < 20).sort((a, b) => costa(a.t.cam) - costa(b.t.cam));
-    if (cerca.length === 1) return irA(cerca[0].t);
+    if (cerca.length === 1) return tocar(cerca[0].t);
     // Si hay varias juntas, se elige por el nombre
     varias.replaceChildren(...cerca.map(({ t, f }) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = f ? "n" + f.n : ""; b.textContent = t.cam.nombre + (f ? ", " + NOTAS[f.n] : "");
-      b.onclick = () => irA(t);
+      b.onclick = () => tocar(t);
       return b;
     }));
-    if (!cerca.length) varias.textContent = "Toca una cámara para ir a ella.";
+    if (!cerca.length) varias.textContent = pista;
     varias.scrollIntoView({ block: "nearest" });
   };
   return mapa;
@@ -998,11 +1046,18 @@ function pintarPrevision(t, dia, cuando) {
   });
   if (!datos.length) return cuerpo.replaceChildren(dias, "Sin datos para ese día.");
   // Al abrir un día se marca la mejor hora para el deporte elegido; en las 24 horas, la de ahora
-  detalle(cuerpo, [dias], datos, t.horas, t.cam, (d, i) => i || dia ? DIA.format(d.t * 1000) + " a las " : "Ahora, ",
+  const antes = [dias];
+  if (t.cam.sabe) {
+    const p = document.createElement("p"), a = document.createElement("a");
+    p.style.marginTop = "10px"; p.append(t.cam.sabe + " ");
+    if (t.cam.nuevo) { a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t.cam.nombre + " " + t.cam.zona); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver en Google Maps"; a.style.color = "var(--accent)"; p.append(a); }
+    antes.push(p);
+  }
+  detalle(cuerpo, antes, datos, t.horas, t.cam, (d, i) => i || dia ? DIA.format(d.t * 1000) + " a las " : "Ahora, ",
     cuando ?? (dia ? franja(deporte, t, diaDe(dia))?.d.t : null));
   const b = document.createElement("button");
   b.type = "button"; b.className = "borde"; b.style.marginTop = "10px"; b.textContent = "Apuntar una sesión aquí";
-  b.onclick = () => { prevision.close(); ir("diario"); $("dSitio").value = clave(t.cam); };
+  b.onclick = () => { prevision.close(); ir("diario"); $("dSitio").value = t.cam.deportes ? "spot|" + t.cam.nombre : clave(t.cam); };
   cuerpo.append(b);
 }
 function abrirPrevision(t, dia, cuando) {
@@ -1168,12 +1223,11 @@ function verModo(m) {
 }
 for (const b of $("modos").children) b.onclick = () => verModo(b.dataset.m);
 verModo(modo);
-// Con viento de tierra: playas de la lista a menos de 60 km donde ese mismo viento entra de mar o de lado
+// Con viento de tierra: spots a menos de 80 km donde ese mismo viento sí funciona, primero los de siempre
 const lejos = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) * 111;
 function otraCosta(d, cam) {
-  const sitios = CAMARAS.filter(c => lejos(c, cam) < 60 && desvio(d.dir, c.mira) < 105).sort((a, b) => lejos(a, cam) - lejos(b, cam));
-  const nombres = [...new Map(sitios.map(c => [c.zona, `${c.nombre}${c.zona === c.nombre ? "" : ` (${c.zona})`}`])).values()].slice(0, 3);
-  return "Viento de tierra en esta costa. " + (nombres.length ? `Con este viento, mira mejor hacia: ${nombres.join(", ")}.` : "Ninguna playa de la lista a menos de 60 km mira a otro lado.");
+  const sitios = SPOTS.filter(c => c.deportes.Wingfoil && lejos(c, cam) < 80 && enArco(d.dir, c.deportes.Wingfoil)).sort((a, b) => (a.nuevo || 0) - (b.nuevo || 0) || lejos(a, cam) - lejos(b, cam)).slice(0, 3);
+  return "Viento de tierra en esta costa. " + (sitios.length ? `Con este viento, mejor: ${sitios.map(c => `${c.nombre} (${c.zona})`).join(", ")}.` : "Ningún spot de la lista a menos de 80 km funciona con él.");
 }
 function pintarZona() {
   const { z, n } = zonaElegida, datos = delDia(z, diaDe(n)).slice(0, 24), titulo = document.createElement("h2");
@@ -1228,8 +1282,8 @@ const ANTIGUOS = { Windfoil: "Wingfoil", "Surf foil": "SUP foil" };
 const alDia = s => ANTIGUOS[s?.deporte] ? { ...s, deporte: ANTIGUOS[s.deporte] } : s;
 const leerDiario = () => [].concat(leer("diario", [])).map(alDia).filter(esSesion);
 let diario = leerDiario();
-const LUGARES = [...tarjetas.map(t => [clave(t.cam), t.cam]), ...ZONAS.map(z => ["zona|" + z.nombre, z])];
-const horasDe = sitio => sitio.startsWith("zona|") ? zonas?.find(z => "zona|" + z.cam.nombre === sitio)?.horas : tarjetas.find(t => clave(t.cam) === sitio)?.horas;
+const LUGARES = [...SPOTS.map(c => ["spot|" + c.nombre, c]), ...tarjetas.map(t => [clave(t.cam), t.cam]), ...ZONAS.map(z => ["zona|" + z.nombre, z])];
+const horasDe = sitio => sitio.startsWith("spot|") ? SITIOS.find(t => "spot|" + t.cam.nombre === sitio)?.horas : sitio.startsWith("zona|") ? zonas?.find(z => "zona|" + z.cam.nombre === sitio)?.horas : tarjetas.find(t => clave(t.cam) === sitio)?.horas;
 const completa = s => num(s.h?.viento) && num(s.h?.olas);
 const crear = (tipo, texto = "", clase = "") => { const e = document.createElement(tipo); e.textContent = texto; e.className = clase; return e; };
 const fechaCorta = t => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", ...(Date.now() / 1000 - t > 15552e3 ? { year: "numeric" } : {}), timeZone: "Europe/Madrid" }).format(t * 1000);
@@ -1333,7 +1387,7 @@ function pintarParecidos() {
 
 // Viento y olas previstos para la hora de una sesión. Si no hay conexión, queda pendiente y se vuelve a intentar
 async function completar(s) {
-  const dia = new Date(s.t * 1000).toISOString().slice(0, 10), extra = `&start_date=${dia}&end_date=${dia}` + (s.sitio.startsWith("zona|") ? "&cell_selection=sea" : "");
+  const dia = new Date(s.t * 1000).toISOString().slice(0, 10), extra = `&start_date=${dia}&end_date=${dia}` + (/^(zona|spot)\|/.test(s.sitio) ? "&cell_selection=sea" : "");
   const [[v], [o]] = await Promise.all([num(s.h?.viento) ? [] : pedir("api.open-meteo.com/v1/forecast", "wind_speed_10m,wind_direction_10m,wind_gusts_10m", [s.cam], extra + "&wind_speed_unit=kn"),
     num(s.h?.olas) ? [] : pedir("marine-api.open-meteo.com/v1/marine", Object.values(CAMPOS).join(), [s.cam], extra)]);
   const h = { ...s.h }, poner = (x, campos) => { const i = x ? x.time.indexOf(s.t) : -1; if (i >= 0) for (const [c, n] of Object.entries(campos)) if (num(x[n]?.[i])) h[c] = x[n][i]; };
@@ -1418,8 +1472,9 @@ function segundos(dia, h) {
 }
 {
   const grupos = new Map();
-  for (const [id, cam] of [...LUGARES.slice(0, tarjetas.length)].sort((a, b) => costa(a[1]) - costa(b[1])).concat(LUGARES.slice(tarjetas.length))) {
-    const g = cam.provincia || "Zonas de la previsión";
+  const deCosta = LUGARES.filter(l => l[1].provincia).sort((a, b) => costa(a[1]) - costa(b[1]));
+  for (const [id, cam] of [...LUGARES.filter(l => l[1].deportes), ...deCosta, ...LUGARES.filter(l => ZONAS.includes(l[1]))]) {
+    const g = cam.deportes ? cam.nuevo ? "Spots para probar" : "Mis spots" : cam.provincia ? "Webcams de " + cam.provincia : "Zonas de la previsión";
     if (!grupos.has(g)) { const o = document.createElement("optgroup"); o.label = g; grupos.set(g, o); }
     grupos.get(g).append(new Option(cam.nombre + (cam.zona && cam.zona !== cam.nombre ? ", " + cam.zona : ""), id));
   }
@@ -1433,7 +1488,7 @@ function fechaInicial() {
   $("dDia").value = diaDe(h < 7 ? -1 : 0); $("dHora").value = h < 7 ? 17 : Math.min(21, h);
 }
 {
-  const ultimo = [...diario].sort((a, b) => b.id.localeCompare(a.id))[0]?.sitio || favoritas[0];
+  const ultimo = [...diario].sort((a, b) => b.id.localeCompare(a.id))[0]?.sitio;
   if (LUGARES.some(l => l[0] === ultimo)) $("dSitio").value = ultimo;
 }
 let diarioAbierto = false;
