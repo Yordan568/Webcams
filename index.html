@@ -233,10 +233,10 @@
   <p class="nota">Promedio de varias fuentes, zona por zona. Toca un día para ver el detalle.</p>
   <div id="zonas"></div>
   <ul class="claves" data-de="olas" aria-label="Qué significa cada marca"><li class="k1">De 6 a 8 s</li><li class="k2">Más de 8 s</li><li class="kf">Entra de frente</li><li class="k0">Apagado: viene de tierra</li></ul>
-  <ul class="claves" data-de="viento" aria-label="Qué significa cada marca"><li class="k1">Windfoil justo</li><li class="k2">Windfoil bien</li><li class="k0">Apagado: viento de tierra</li></ul>
+  <ul class="claves" data-de="viento" aria-label="Qué significa cada marca"><li class="k1">Wingfoil justo</li><li class="k2">Wingfoil bien</li><li class="k0">Apagado: viento de tierra</li></ul>
   <div id="zona" class="panel" hidden></div>
   <div id="boyas" class="panel"><h2>Boyas en tiempo real</h2><p>Hay cinco activas frente a esta costa: Tarragona, Valencia, Cabo de Palos, Cartagena y Cabo de Gata. En Alicante no hay boya, pero sí seis puntos con el oleaje calculado cada hora a partir de la boya exterior. Todo se ve en <a href="https://portus.puertos.es/" target="_blank" rel="noopener">Puertos del Estado</a>.</p></div>
-  <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para windfoil: viento medio y rachas en nudos, y de dónde viene. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
+  <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para wingfoil: viento medio y rachas en nudos, y de dónde viene. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
   <p class="nota" data-de="olas">Cada casilla es la hora de luz con más olas de las que entran en la costa: altura en metros, segundos entre olas (periodo medio) y de dónde vienen. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. Si entran o no se calcula con la orientación general de cada zona: una cala puede mirar a otro lado. A partir del tercer día es orientativo.</p>
 </section>
 <section id="vMapa" hidden>
@@ -468,7 +468,7 @@ const CAMARAS = [
    fuerza = metros x segundos entre olas: 0,5 m cada 5 s son 2,5. Alturas en metros.
    "justo" es el mínimo para el amarillo y "bien", para el verde. Lo que pasa de un máximo se queda en amarillo. */
 const DEPORTES = [
-  { nombre: "Windfoil", viento: { justo: 9, bien: 12 }, vientoMax: 22, vientoTierra: 0 }, // de tierra, nunca verde: te aleja de la costa
+  { nombre: "Wingfoil", viento: { justo: 12, bien: 15 }, vientoMax: 25, vientoTierra: 0 }, // de tierra, nunca verde: te aleja de la costa
   { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 2.5, bien: 4.2 }, vientoMax: 13, vientoTierra: 22 },
   { nombre: "Surf foil", olas: .4, olasMax: 1.5, fuerza: { justo: 2, bien: 3 }, vientoMax: 11, vientoTierra: 16 },
 ];
@@ -1095,11 +1095,11 @@ let modo = leer("tabla", "olas") === "viento" ? "viento" : "olas"; // qué ense�
 let zonas = null, zonaElegida = null, pedidoZonas = 0;
 const horasLuz = (z, dia, campo) => { const todas = delDia(z, dia).filter(d => num(d[campo])), luz = todas.filter(esLuz); return luz.length ? luz : todas; };
 const mayor = (h, valor) => h.length ? h.reduce((a, b) => valor(b) > valor(a) ? b : a) : null;
-const WINDFOIL = DEPORTES.find(s => s.viento), deTierra = (d, cam) => tipoViento(d, cam) === "de tierra";
+const WINGFOIL = DEPORTES.find(s => s.viento), deTierra = (d, cam) => tipoViento(d, cam) === "de tierra";
 function picoDia(z, dia) {
   if (modo === "viento") {
-    // La mejor hora para windfoil: primero sin viento de tierra, luego por color y luego por fuerza
-    return mayor(horasLuz(z, dia, "viento"), d => (deTierra(d, z.cam) ? 0 : 1000) + nota(WINDFOIL, d, z.cam) * 100 + Math.min(99, d.viento));
+    // La mejor hora para wingfoil: primero sin viento de tierra, luego por color y luego por fuerza
+    return mayor(horasLuz(z, dia, "viento"), d => (deTierra(d, z.cam) ? 0 : 1000) + nota(WINGFOIL, d, z.cam) * 100 + Math.min(99, d.viento));
   }
   // La hora con más olas de las que entran en la costa; si ese día no entra ninguna, la de más olas
   return mayor(horasLuz(z, dia, "olas"), d => (entrada(d, z.cam) === 0 ? 0 : 100) + d.olas);
@@ -1118,10 +1118,10 @@ const casilla = {
       voz: oleaje(d.olas, d.periodo, d.dirOlas) + ["; apenas entra", "", "; entra de frente"][entra ?? 1] };
   },
   viento(d, cam) {
-    const n = nota(WINDFOIL, d, cam), fuera = deTierra(d, cam);
+    const n = nota(WINGFOIL, d, cam), fuera = deTierra(d, cam);
     return { lineas: [Math.round(d.viento), num(d.racha) ? Math.round(d.racha) : "–", num(d.dir) ? punto(d.dir) : "–"],
       clase: fuera ? "fuera" : "a" + [6, 10, 15, 20].filter(x => d.viento >= x).length + ["", " p1", " p2"][n],
-      voz: `${vientoTxt(d, cam)}${num(d.racha) ? ", rachas de " + nudos(d.racha) : ""}; windfoil ${NOTAS[n]}` };
+      voz: `${vientoTxt(d, cam)}${num(d.racha) ? ", rachas de " + nudos(d.racha) : ""}; wingfoil ${NOTAS[n]}` };
   },
 };
 const CABECERA = { olas: ["Metros", "Segundos", "Dirección"], viento: ["Nudos", "Rachas", "Dirección"] };
@@ -1211,7 +1211,9 @@ const MIN_SESIONES = 10; // con menos sesiones de un deporte no se tocan sus lí
 const BASE = JSON.parse(JSON.stringify(DEPORTES));
 const esSesion = s => s && typeof s === "object" && s.id && typeof s.sitio === "string" && num(s.t) && [0, 1, 2].includes(s.r)
   && BASE.some(d => d.nombre === s.deporte) && s.cam && typeof s.cam.nombre === "string" && num(s.cam.lat) && num(s.cam.lon);
-const leerDiario = () => [].concat(leer("diario", [])).filter(esSesion);
+// Las primeras sesiones y copias (diciembre de 2026) decían "Windfoil"
+const alDia = s => s?.deporte === "Windfoil" ? { ...s, deporte: "Wingfoil" } : s;
+const leerDiario = () => [].concat(leer("diario", [])).map(alDia).filter(esSesion);
 let diario = leerDiario();
 const LUGARES = [...tarjetas.map(t => [clave(t.cam), t.cam]), ...ZONAS.map(z => ["zona|" + z.nombre, z])];
 const horasDe = sitio => sitio.startsWith("zona|") ? zonas?.find(z => "zona|" + z.cam.nombre === sitio)?.horas : tarjetas.find(t => clave(t.cam) === sitio)?.horas;
@@ -1268,7 +1270,7 @@ function patrones() {
   return [...grupos.values()].filter(g => g.length >= 3).map(g => {
     const rango = (f, dice) => { const v = g.map(f).filter(num), a = dice(Math.min(...v)), b = dice(Math.max(...v)); return a === b ? a : `${a} a ${b}`; };
     const rumbos = c => { const u = RUMBOS.filter(x => g.some(s => num(s.h[c]) && punto(s.h[c]) === x)); return u.length > 1 ? u.slice(0, -1).join(", ") + " o " + u.at(-1) : u[0]; };
-    const aire = g[0].deporte === WINDFOIL.nombre, entero = v => String(Math.round(v));
+    const aire = g[0].deporte === WINGFOIL.nombre, entero = v => String(Math.round(v));
     return `${g[0].cam.nombre}, ${g[0].deporte.toLowerCase()}: tus ${g.length} sesiones buenas fueron con ` + (aire ? `${rango(s => s.h.viento, entero)} nudos del ${rumbos("dir")}.`
       : `olas de ${rango(s => s.h.olas, coma)} m, cada ${rango(s => s.h.periodo, entero)} s, del ${rumbos("dirOlas")}.`);
   });
@@ -1289,7 +1291,7 @@ function parecidos() {
     for (const d of horasDe(s.sitio) || []) {
       const dia = FECHA.format(d.t * 1000);
       if (d.t <= ahora || dia === suyo || !esLuz(d)) continue;
-      const x = parecido(d, s.h, s.deporte === WINDFOIL.nombre);
+      const x = parecido(d, s.h, s.deporte === WINGFOIL.nombre);
       if (x !== null) dias.set(dia, [...(dias.get(dia) || []), { x, d }]);
     }
     for (const [dia, hs] of dias) {
@@ -1311,7 +1313,7 @@ function pintarParecidos() {
   caja.replaceChildren(crear("h2", "Se parecen a tus días buenos"), ...lista.slice(0, 4).map(({ s, dia, d }) => {
     const f = crear("div", "", "sesion"), x = document.createElement("div");
     x.append(crear("b", `${mayus(nombreDia(dia))}, ${s.cam.nombre}`), crear("span", `${s.deporte} sobre las ${hora(d.t)}, como el ${fechaCorta(s.t)}`, "soft"),
-      crear("span", s.deporte === WINDFOIL.nombre ? "Viento " + vientoTxt(d, s.cam) : "Olas " + olasTxt(d), "soft"));
+      crear("span", s.deporte === WINGFOIL.nombre ? "Viento " + vientoTxt(d, s.cam) : "Olas " + olasTxt(d), "soft"));
     f.append(x); return f;
   }));
 }
@@ -1457,7 +1459,7 @@ $("dArchivo").onchange = async e => {
   try {
     const x = JSON.parse(await f.text());
     if (x.tipo !== "diario-mis-webcams" || !Array.isArray(x.sesiones)) throw 0;
-    const nuevas = x.sesiones.filter(s => esSesion(s) && !diario.some(y => y.id === s.id)), antes = diario;
+    const nuevas = x.sesiones.map(alDia).filter(s => esSesion(s) && !diario.some(y => y.id === s.id)), antes = diario;
     diario = [...diario, ...nuevas];
     if (!guardarDiario()) { diario = antes; throw 0; }
     const favs = (Array.isArray(x.favoritas) ? x.favoritas : []).filter(k => typeof k === "string" && !favoritas.includes(k));
