@@ -26,12 +26,13 @@
 
   /* Los filtros se quedan fijos arriba al bajar */
   #barra { position:sticky; top:0; z-index:2; display:flex; gap:8px; padding:6px 0 8px 12px; background:var(--bg); }
-  #orden { flex:none; font:inherit; font-size:14px; min-height:44px; padding:0 8px; color:var(--text); background:var(--bg);
+  #orden { flex:none; font:inherit; font-size:14px; min-height:44px; padding:0 4px 0 8px; color:var(--text); background:var(--bg);
          border:1px solid var(--accent); border-radius:22px; cursor:pointer; }
   #filtros { flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-right:12px; }
   #filtros::-webkit-scrollbar { display:none; }
-  #filtros button { flex:none; padding:0 14px; gap:7px; background:var(--card); border:1px solid var(--line); border-radius:22px; }
+  #filtros button { flex:none; padding:0 12px; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:22px; }
   #filtros span { color:var(--soft); }
+  #filtros svg { width:16px; height:16px; fill:currentColor; }
   #filtros [aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#0d2530; font-weight:600; }
   #filtros [aria-pressed=true] span { color:inherit; }
 
@@ -77,13 +78,18 @@
   #prevision header { padding:0; align-items:flex-start; }
   #avance { margin:4px 12px 14px; padding:12px; background:var(--card); border-radius:14px; }
   #avance h2 { font-size:16px; }
-  #avance > div { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px; }
-  #avance h3 { margin:0; font-size:13px; font-weight:400; color:var(--soft); }
-  #avance button { display:block; width:100%; padding:5px 0; border-top:1px solid var(--line); border-radius:0; text-align:left; }
-  #avance h3 + button { margin-top:6px; }
-  #avance b { display:flex; justify-content:space-between; gap:8px; font-weight:600; }
-  #avance button span { color:var(--soft); font-size:13px; }
-  #avance p { margin:6px 0 0; font-size:14px; }
+  #vacio { margin:24px 20px; text-align:center; color:var(--soft); }
+  .pestanas { display:flex; gap:8px; margin:10px 0 4px; }
+  .pestanas button { flex:1; flex-direction:column; border:1px solid var(--line); line-height:1.25; }
+  .pestanas span { font-size:12px; font-weight:400; color:var(--soft); }
+  .pestanas [aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#0d2530; font-weight:600; }
+  .pestanas [aria-pressed=true] span { color:inherit; }
+  .fila { display:block; width:100%; padding:8px 0; border-radius:0; text-align:left; line-height:1.4; }
+  .fila + .fila { border-top:1px solid var(--line); }
+  .fila b, .fila span { display:block; }
+  .fila b { font-size:15px; font-weight:600; }
+  .fila span { color:var(--soft); }
+  #avance p { margin:8px 0 2px; font-size:14px; }
   #dias { display:flex; gap:8px; margin-top:12px; }
   #dias button { flex:1; border:1px solid var(--line); border-radius:22px; }
   #dias [aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#0d2530; font-weight:600; }
@@ -139,6 +145,7 @@
   <nav id="filtros" aria-label="Filtrar cámaras"></nav>
 </div>
 <section id="avance" aria-labelledby="avTitulo" hidden><h2 id="avTitulo">Dónde habrá olas</h2><div></div></section>
+<p id="vacio" hidden>Aún no tienes favoritas. Toca la estrella de una cámara y la verás aquí.</p>
 <main id="lista"></main>
 <footer><span id="hora">Cargando viento y olas…</span> Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Viento de tierra o de mar: según la orientación aproximada de cada playa. Fotos de archivo de Arenal-Bol, Villa Gadea y Muchavista: Turisme Comunitat Valenciana.</footer>
 <dialog id="prevision" aria-labelledby="prevNombre">
@@ -514,15 +521,17 @@ const tarjetas = CAMARAS.map(cam => {
 /* ----- Filtros: Todas, Favoritas y una por provincia ----- */
 let filtro = leer("filtro", "todas");
 const pasa = (cam, f) => f === "todas" || (f === "favoritas" ? favoritas.includes(clave(cam)) : f === "provincia:" + cam.provincia);
+const favoritasVisibles = () => CAMARAS.some(c => pasa(c, "favoritas"));
 function filtrar() {
   const provincias = [...new Set(CAMARAS.map(c => c.provincia))];
   const opciones = [["todas", "Todas"], ["favoritas", "Favoritas"], ...provincias.map(p => ["provincia:" + p, p])]
-    .map(([id, texto]) => ({ id, texto, n: CAMARAS.filter(c => pasa(c, id)).length })).filter(o => o.n);
+    .map(([id, texto]) => ({ id, texto, n: CAMARAS.filter(c => pasa(c, id)).length })).filter(o => o.n || o.id === "favoritas");
   if (!opciones.some(o => o.id === filtro)) filtro = "todas";
   const x = filtros.scrollLeft;
   filtros.replaceChildren(...opciones.map(o => {
     const b = document.createElement("button"), n = document.createElement("span");
-    b.type = "button"; n.textContent = o.n; b.append(o.texto, n);
+    b.type = "button"; n.textContent = o.n || ""; if (o.id === "favoritas") b.innerHTML = ICONO.estrella;
+    b.append(o.texto, ...(o.n ? [n] : []));
     b.setAttribute("aria-pressed", o.id === filtro);
     b.onclick = () => {
       filtro = o.id; guardar("filtro", filtro); filtrar();
@@ -538,6 +547,7 @@ function filtrar() {
     t.art.hidden = !pasa(t.cam, filtro);
     t.estrella.setAttribute("aria-pressed", favoritas.includes(clave(t.cam)));
   }
+  $("vacio").hidden = filtro !== "favoritas" || favoritasVisibles();
   lista.dispatchEvent(new Event("filtro"));
 }
 filtrar();
@@ -638,39 +648,47 @@ const OLAS_MINIMO = .5; // metros: por debajo se considera mar tranquila
 const diaDe = n => FECHA.format(Date.now() + n * 86400000);
 const esLuz = d => { const h = +HORA.format(d.t * 1000).slice(0, 2); return h >= 8 && h < 20; }; // de 8 a 20
 const delDia = (t, dia) => (t.horas || []).filter(d => FECHA.format(d.t * 1000) === dia);
+let diaAvance = null;
 function pintarAvance() {
   const visibles = tarjetas.filter(t => pasa(t.cam, filtro));
-  const dias = [1, 2].map(n => {
+  const dias = [0, 1, 2].map(n => {
     const dia = diaDe(n), vistos = new Set();
     const mejores = visibles.map(t => {
       const luz = delDia(t, dia).filter(d => esLuz(d) && num(d.olas));
       return luz.length ? { t, d: luz.reduce((a, b) => b.olas > a.olas ? b : a) } : null;
     }).filter(Boolean).sort((a, b) => b.d.olas - a.d.olas)
       .filter(({ t }) => !vistos.has(t.cam.zona) && vistos.add(t.cam.zona)); // una por municipio
-    return { n, dia, mejores };
+    return { n, mejores };
   });
   $("avance").hidden = !dias.some(d => d.mejores.length);
-  $("avance").lastElementChild.replaceChildren(...dias.map(({ n, dia, mejores }) => {
-    const col = document.createElement("div"), h = document.createElement("h3");
-    h.textContent = (n === 1 ? "Mañana, " : "Pasado, ") + DIA.format(Date.now() + n * 86400000);
-    col.append(h);
-    const con = mejores.filter(m => m.d.olas >= OLAS_MINIMO).slice(0, 3);
-    for (const { t, d } of con) {
-      const b = document.createElement("button"), linea = document.createElement("b"), nom = document.createElement("span"), alt = document.createElement("span"), det = document.createElement("span");
-      nom.textContent = t.cam.nombre; nom.style.color = alt.style.color = "inherit"; nom.style.fontSize = alt.style.fontSize = "14px";
-      alt.textContent = metros(d.olas); alt.style.whiteSpace = "nowrap";
-      linea.append(nom, alt);
-      det.textContent = HORA.format(d.t * 1000) + (vienen(d) ? ", olas " + vienen(d) : "") + (tipoViento(d, t.cam) ? ", viento " + tipoViento(d, t.cam) : "");
-      b.type = "button"; b.append(linea, det); b.onclick = () => abrirPrevision(t, n);
-      col.append(b);
-    }
-    if (!con.length) {
-      const p = document.createElement("p"), m = mejores[0];
-      p.textContent = m ? `Mar tranquila. Lo más alto, ${metros(m.d.olas)} en ${m.t.cam.nombre}.` : "Sin datos.";
-      col.append(p);
-    }
-    return col;
-  }));
+  // De noche ya no quedan horas de luz hoy, así que se empieza por mañana
+  if (diaAvance === null && hayDatos && visibles.length) diaAvance = dias[0].mejores.length ? 0 : 1;
+  const elegido = dias[diaAvance ?? 0], pestanas = document.createElement("div"), filas = document.createElement("div");
+  pestanas.className = "pestanas";
+  dias.forEach(({ n, mejores }) => {
+    const b = document.createElement("button"), alto = document.createElement("span");
+    b.type = "button"; b.setAttribute("aria-pressed", n === elegido.n);
+    alto.textContent = mejores.length ? "hasta " + metros(mejores[0].d.olas) : "sin datos";
+    b.append(["Hoy", "Mañana", "Pasado"][n], alto);
+    b.onclick = () => { diaAvance = n; pintarAvance(); $("avance").querySelectorAll(".pestanas button")[n].focus(); };
+    pestanas.append(b);
+  });
+  const texto = t => { const p = document.createElement("p"); p.textContent = t; return p; };
+  const linea = (t, grados) => { const l = document.createElement("span"); l.append(t); if (num(grados)) l.append(flecha(grados)); return l; };
+  const con = elegido.mejores.filter(m => m.d.olas >= OLAS_MINIMO).slice(0, 3);
+  for (const { t, d } of con) {
+    const b = document.createElement("button"), nombre = document.createElement("b"), tipo = tipoViento(d, t.cam);
+    nombre.append(`${t.cam.nombre}, ${HORA.format(d.t * 1000)}`);
+    b.type = "button"; b.className = "fila";
+    b.append(nombre, linea("Olas " + olasTxt(d), d.dirOlas), linea("Mar de fondo " + fondoTxt(d), hayFondo(d) ? d.dirFondo : null));
+    if (tipo) b.append(linea("Viento " + vientoTxt(d, t.cam)));
+    b.onclick = () => abrirPrevision(t, elegido.n);
+    filas.append(b);
+  }
+  const m = elegido.mejores[0];
+  if (!con.length) filas.append(texto(m ? `Mar tranquila. Lo más alto: ${olasTxt(m.d)}, en ${m.t.cam.nombre} a las ${HORA.format(m.d.t * 1000)}.`
+    : elegido.n ? "Sin datos para ese día." : "Hoy ya no quedan horas de luz."));
+  $("avance").lastElementChild.replaceChildren(pestanas, filas);
 }
 lista.addEventListener("filtro", () => { if (hayDatos) pintarAvance(); });
 
