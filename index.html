@@ -67,9 +67,15 @@
   .acciones { display:flex; }
   .pie { flex-wrap:wrap; }
   .mar { order:1; flex-basis:100%; display:grid; grid-template-columns:1fr auto; justify-items:start; gap:1px 10px; padding:2px 0 8px; font-size:14px; color:var(--soft); text-align:left; }
-  .mar::after { content:"Previsión ›"; grid-area:1/2; padding-right:8px; font-size:13px; }
+  .mar::after { content:"Previsión ›"; grid-area:2/2; padding-right:8px; font-size:13px; }
   .mar span { grid-column:1/-1; white-space:nowrap; }
-  .mar span:first-child { grid-area:1/1; }
+  .mar .notas { grid-area:1/1/2/3; }
+  .mar .notas + span { grid-area:2/1; }
+  .notas, #lectura .notas, .fila .notas { display:flex; flex-wrap:wrap; gap:4px 10px; margin:1px 0 4px; font-size:13px; font-weight:600; color:var(--text); }
+  .notas span, #lectura .notas span, .fila .notas span { display:inline; font:inherit; color:inherit; white-space:nowrap; }
+  .notas span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:50%; background:var(--c); }
+  .n0 { --c:#f0776c; } .n1 { --c:#ffd27a; } .n2 { --c:#5fe0a0; }
+  .tira rect { fill:var(--c); }
   .flecha { display:inline-block; margin-left:6px; font-style:normal; font-weight:700; color:var(--accent); }
   .mar b { color:var(--text); font-weight:600; }
   #prevision { width:min(100vw,520px); max-width:none; max-height:90dvh; margin:auto auto 0; padding:16px 16px max(16px,env(safe-area-inset-bottom));
@@ -119,6 +125,7 @@
     .dos h2 { font-size:15px; }
     .dos .mar { order:0; flex:1 0 auto; grid-template-columns:1fr; align-content:start; padding:4px 6px 0; }
     .dos .mar span { grid-area:auto; white-space:normal; }
+    .dos .mar .notas { flex-direction:column; }
     .dos .mar::after { grid-area:auto; }
     .dos .acciones { justify-content:space-between; }
   }
@@ -147,7 +154,7 @@
 <section id="avance" aria-labelledby="avTitulo" hidden><h2 id="avTitulo">Dónde habrá olas</h2><div></div></section>
 <p id="vacio" hidden>Aún no tienes favoritas. Toca la estrella de una cámara y la verás aquí.</p>
 <main id="lista"></main>
-<footer><span id="hora">Cargando viento y olas…</span> Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Viento de tierra o de mar: según la orientación aproximada de cada playa. Fotos de archivo de Arenal-Bol, Villa Gadea y Muchavista: Turisme Comunitat Valenciana.</footer>
+<footer><span id="hora">Cargando viento y olas…</span> Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Viento de tierra o de mar: según la orientación aproximada de cada playa. Los colores son una estimación hecha con la previsión. Fotos de archivo de Arenal-Bol, Villa Gadea y Muchavista: Turisme Comunitat Valenciana.</footer>
 <dialog id="prevision" aria-labelledby="prevNombre">
   <header><div style="flex:1"><h2 id="prevNombre"></h2><p>Previsión para la zona, no medición</p></div>
     <button class="cerrar" type="button">Cerrar</button></header>
@@ -346,6 +353,16 @@ const CAMARAS = [
     insertar: `<a href="https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/castellon/oropesa-del-mar.html" target="_blank"><img src="https://embed.skylinewebcams.com/img/2815.jpg" alt="【EN VIVO】 Cámara web en Oropesa del Mar | SkylineWebcams"></a>`,
     lat: 40.1, lon: 0.15, mira: 110
   }
+];
+
+/* ----- Límites del color de cada deporte: cámbialos aquí y cambia toda la página -----
+   viento y vientoMax en km/h (de mar o lateral); vientoTierra: máximo si sopla de tierra.
+   fuerza = metros x segundos entre olas: 0,5 m cada 5 s son 2,5. Alturas en metros.
+   "justo" es el mínimo para el amarillo y "bien", para el verde. Lo que pasa de un máximo se queda en amarillo. */
+const DEPORTES = [
+  { nombre: "Windfoil", viento: { justo: 17, bien: 22 }, vientoMax: 40, vientoTierra: 0 }, // de tierra, nunca verde: te aleja de la costa
+  { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 2.5, bien: 4.2 }, vientoMax: 25, vientoTierra: 40 },
+  { nombre: "Surf foil", olas: .4, olasMax: 1.5, fuerza: { justo: 2, bien: 3 }, vientoMax: 20, vientoTierra: 30 },
 ];
 
 for (const c of CAMARAS) if (c.youtube) {
@@ -584,14 +601,44 @@ const olasTxt = d => oleaje(d.olas, d.periodo, d.dirOlas);
 const hayFondo = d => d.fondo >= .05;
 const fondoTxt = d => !num(d.fondo) ? "sin dato" : hayFondo(d) ? oleaje(d.fondo, d.segFondo, d.dirFondo) : "casi nada";
 const corto = (alto, seg, dir) => metros(alto) + (alto >= .05 && num(seg) ? `, ${Math.round(seg)} s` : "") + (alto >= .05 && num(dir) ? " " + punto(dir) : "");
+const desvio = (a, b) => Math.abs((a - b + 540) % 360 - 180); // grados entre dos direcciones, de 0 a 180
 // El viento se nombra por el lugar del que viene: si viene de donde mira la playa, es de mar
 function tipoViento(d, cam) {
   if (!num(d.dir) || !num(cam.mira) || !(d.viento >= 5)) return "";
-  const giro = Math.abs((d.dir - cam.mira + 540) % 360 - 180);
+  const giro = desvio(d.dir, cam.mira);
   return giro <= 60 ? "de mar" : giro >= 120 ? "de tierra" : "lateral";
 }
 const vientoTxt = (d, cam) => !num(d.viento) ? "sin dato"
   : Math.round(d.viento) + " km/h" + (num(d.dir) ? " " + RUMBOS[Math.round(d.dir / 45) % 8] : "") + (tipoViento(d, cam) ? ", " + tipoViento(d, cam) : "");
+
+// Color de cada deporte a una hora: 0 no, 1 justo, 2 bien; null si faltan datos
+const NOTAS = ["no", "justo", "bien"];
+function nota(s, d, cam) {
+  const nivel = (v, { justo, bien }) => v >= bien ? 2 : v >= justo ? 1 : 0;
+  let n;
+  if (s.viento) {
+    if (!num(d.viento)) return null;
+    n = nivel(d.viento, s.viento);
+  } else {
+    if (!num(d.olas) || !num(d.periodo)) return null;
+    n = d.olas < s.olas ? 0 : nivel(Math.round(d.olas * d.periodo * 10) / 10, s.fuerza);
+    // Olas demasiado grandes, o que vienen del lado de tierra y apenas llegan a la playa
+    if (d.olas > s.olasMax || num(d.dirOlas) && num(cam.mira) && desvio(d.dirOlas, cam.mira) > 100) n = Math.min(n, 1);
+  }
+  if (d.viento > (tipoViento(d, cam) === "de tierra" ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
+  return n;
+}
+function notas(d, cam) {
+  const caja = document.createElement("span");
+  caja.className = "notas";
+  for (const s of DEPORTES) {
+    const n = nota(s, d, cam), x = document.createElement("span");
+    if (n === null) continue;
+    x.className = "n" + n; x.textContent = s.nombre + " " + NOTAS[n];
+    caja.append(x);
+  }
+  return caja;
+}
 
 // Una sola consulta con las horas de hoy y los tres días siguientes; se reutiliza durante media hora
 async function pedir(host, vars) {
@@ -630,7 +677,7 @@ async function tiempo() {
     t.viento = num(d.viento) ? d.viento : -1;
     t.olas = num(d.olas) ? d.olas : -1;
     t.mar.hidden = !datos.length;
-    t.mar.replaceChildren(...datos.map(([nombre, valor, grados]) => {
+    t.mar.replaceChildren(notas(d, t.cam), ...datos.map(([nombre, valor, grados]) => {
       const s = document.createElement("span"), b = document.createElement("b");
       b.textContent = valor; s.append(nombre + " ", b);
       if (num(grados)) s.append(flecha(grados));
@@ -682,6 +729,7 @@ function pintarAvance() {
     b.type = "button"; b.className = "fila";
     b.append(nombre, linea("Olas " + olasTxt(d), d.dirOlas), linea("Mar de fondo " + fondoTxt(d), hayFondo(d) ? d.dirFondo : null));
     if (tipo) b.append(linea("Viento " + vientoTxt(d, t.cam)));
+    b.append(notas(d, t.cam));
     b.onclick = () => abrirPrevision(t, elegido.n);
     filas.append(b);
   }
@@ -708,6 +756,15 @@ function grafico(titulo, datos, campo, texto, minimo, todos) {
     <svg viewBox="0 0 ${W} ${ALTO + 20}" role="img" aria-label="${titulo} hora a hora">${barras}<line x1="0" x2="${W}" y1="${ALTO}" y2="${ALTO}"/>${eje}</svg>`;
   return caja;
 }
+// Una tira por deporte: el color y el alto de cada hora dicen si es no, justo o bien. Las horas de noche van apagadas
+function tira(s, datos, cam) {
+  const caja = document.createElement("div"), ns = datos.map(d => nota(s, d, cam)), cuenta = v => datos.filter((d, i) => ns[i] === v && esLuz(d)).length;
+  const bien = cuenta(2), justo = cuenta(1), texto = [bien && bien + " h bien", justo && justo + " h justo"].filter(Boolean).join(", ") || "Ninguna hora";
+  caja.className = "grafico tira";
+  caja.innerHTML = `<h3>${s.nombre}<span>${texto} de día</span></h3><svg viewBox="0 0 336 18" role="img" aria-label="${s.nombre}: ${texto} de día">${
+    ns.map((n, i) => n === null ? "" : `<rect class="n${n}" x="${i * 14 + 1}" y="${[13, 7, 1][n]}" width="12" height="${[4, 10, 16][n]}" rx="2"${esLuz(datos[i]) ? "" : ' opacity=".35"'}/>`).join("")}</svg>`;
+  return caja;
+}
 function pintarPrevision(t, dia) {
   const datos = (dia ? delDia(t, diaDe(dia)) : t.horas).slice(0, 24);
   const dias = document.createElement("div"), lectura = document.createElement("div");
@@ -723,13 +780,13 @@ function pintarPrevision(t, dia) {
     const d = datos[i], cuando = document.createElement("span");
     cuando.textContent = (i || dia ? DIA.format(d.t * 1000) + " a las " : "Ahora, ") + HORA.format(d.t * 1000);
     lectura.replaceChildren(cuando, `Olas ${olasTxt(d)}`, ...(vienen(d) ? [flecha(d.dirOlas)] : []), document.createElement("br"),
-      `Mar de fondo ${fondoTxt(d)}`, ...(hayFondo(d) && num(d.dirFondo) ? [flecha(d.dirFondo)] : []), document.createElement("br"), `Viento ${vientoTxt(d, t.cam)}`);
+      `Mar de fondo ${fondoTxt(d)}`, ...(hayFondo(d) && num(d.dirFondo) ? [flecha(d.dirFondo)] : []), document.createElement("br"), `Viento ${vientoTxt(d, t.cam)}`, notas(d, t.cam));
     for (const b of cuerpo.querySelectorAll("path[data-i]")) b.classList.toggle("sel", +b.dataset.i === i);
   };
   const tabla = document.createElement("details");
   tabla.innerHTML = `<summary>Ver en tabla</summary><table><tr><th>Hora</th><th>Olas</th><th>Fondo</th><th>Viento</th></tr>${
     datos.map(d => `<tr><td>${HORA.format(d.t * 1000)}</td><td>${corto(d.olas, d.periodo, d.dirOlas)}</td><td>${corto(d.fondo, d.segFondo, d.dirFondo)}</td><td>${vientoTxt(d, t.cam)}</td></tr>`).join("")}</table>`;
-  const partes = [dias, lectura];
+  const partes = [dias, lectura, ...DEPORTES.filter(s => datos.some(d => nota(s, d, t.cam) !== null)).map(s => tira(s, datos, t.cam))];
   if (datos.some(d => num(d.olas))) partes.push(grafico("Olas", datos, "olas", d => metros(d.olas), .5, t.horas));
   // Misma escala que las olas, para compararlas
   if (t.horas.some(hayFondo)) partes.push(grafico("Mar de fondo", datos, "fondo", d => metros(d.fondo), Math.max(.5, ...t.horas.map(d => d.olas || 0)), t.horas));
