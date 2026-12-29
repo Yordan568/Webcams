@@ -237,7 +237,7 @@
   <div id="zona" class="panel" hidden></div>
   <div id="boyas" class="panel"><h2>Boyas en tiempo real</h2><p>Hay cinco activas frente a esta costa: Tarragona, Valencia, Cabo de Palos, Cartagena y Cabo de Gata. En Alicante no hay boya, pero sí seis puntos con el oleaje calculado cada hora a partir de la boya exterior. Todo se ve en <a href="https://portus.puertos.es/" target="_blank" rel="noopener">Puertos del Estado</a>.</p></div>
   <p class="nota" data-de="viento">Cada casilla es la mejor hora de luz para wingfoil: viento medio y rachas en nudos, y de dónde viene. Es la previsión en mar abierto, a pocos kilómetros de la costa. A partir del tercer día es orientativo.</p>
-  <p class="nota" data-de="olas">Cada casilla es la hora de luz con más olas de las que entran en la costa: altura en metros, segundos entre olas (periodo medio) y de dónde vienen. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. Si entran o no se calcula con la orientación general de cada zona: una cala puede mirar a otro lado. A partir del tercer día es orientativo.</p>
+  <p class="nota" data-de="olas">Cada casilla es la hora de luz con más olas de las que entran en la costa: altura en metros, segundos entre olas (periodo medio), de dónde vienen y su energía en kilojulios (kJ), que junta altura y periodo. Como guía, unos 100 kJ es lo mínimo en muchos sitios y desde 200 las olas empiezan a tener fuerza; aquí salen algo más bajos que en otras webs, que suelen usar el periodo de pico. Es mar abierto, a pocos kilómetros de la costa: en la playa suele llegar menos. Si entran o no se calcula con la orientación general de cada zona: una cala puede mirar a otro lado. A partir del tercer día es orientativo.</p>
 </section>
 <section id="vMapa" hidden>
   <div id="avance" class="panel"><p>Cargando viento y olas…</p></div>
@@ -468,7 +468,7 @@ const CAMARAS = [
    fuerza = metros x segundos entre olas: 0,5 m cada 5 s son 2,5. Alturas en metros.
    "justo" es el mínimo para el amarillo y "bien", para el verde. Lo que pasa de un máximo se queda en amarillo. */
 const DEPORTES = [
-  { nombre: "Wingfoil", viento: { justo: 12, bien: 15 }, vientoMax: 25, vientoTierra: 0 }, // de tierra, nunca verde: te aleja de la costa
+  { nombre: "Wingfoil", viento: { justo: 8, bien: 10 }, vientoMax: 30, vientoTierra: 0 }, // límites de Jorge: de 8 a 10 solo con la tabla grande, más de 30 con cuidado; de tierra, nunca verde: te aleja de la costa
   { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 2.5, bien: 4.2 }, vientoMax: 13, vientoTierra: 22 },
   { nombre: "Surf foil", olas: .4, olasMax: 1.5, fuerza: { justo: 2, bien: 3 }, vientoMax: 11, vientoTierra: 16 },
 ];
@@ -1109,13 +1109,15 @@ const PERIODO = { naranja: 6, verde: 8 };
 const DIA_CORTO = new Intl.DateTimeFormat("es-ES", { weekday: "short", timeZone: "Europe/Madrid" });
 // Contenido de una casilla: líneas, clases y texto para lectores de pantalla
 const coma = v => v.toFixed(1).replace(".", ",");
+// Energía de una ola por metro de costa, en kilojulios: altura al cuadrado por periodo al cuadrado (1/8 · 1025 · 9,81 · H² por su longitud, 1,56 · T²)
+const energia = d => { const e = 1.96 * d.olas ** 2 * d.periodo ** 2; return e < 100 ? Math.round(e) : Math.round(e / 10) * 10; };
 const casilla = {
   olas(d, cam) {
     const alto = Math.round(d.olas * 10) / 10, seg = num(d.periodo) ? Math.round(d.periodo * 10) / 10 : null, entra = entrada(d, cam);
     const borde = seg >= PERIODO.naranja ? seg <= PERIODO.verde ? " p1" : " p2" : "";
-    return { lineas: [coma(alto), seg === null ? "–" : coma(seg), num(d.dirOlas) ? punto(d.dirOlas) : "–"], frente: entra === 2,
+    return { lineas: [coma(alto), seg === null ? "–" : coma(seg), num(d.dirOlas) ? punto(d.dirOlas) : "–", num(d.periodo) ? energia(d) : "–"], frente: entra === 2,
       clase: entra === 0 ? "fuera" : "a" + [.5, 1, 1.5, 2].filter(x => alto >= x).length + borde,
-      voz: oleaje(d.olas, d.periodo, d.dirOlas) + ["; apenas entra", "", "; entra de frente"][entra ?? 1] };
+      voz: oleaje(d.olas, d.periodo, d.dirOlas) + (num(d.periodo) ? `, ${energia(d)} kilojulios` : "") + ["; apenas entra", "", "; entra de frente"][entra ?? 1] };
   },
   viento(d, cam) {
     const n = nota(WINGFOIL, d, cam), fuera = deTierra(d, cam);
@@ -1124,7 +1126,7 @@ const casilla = {
       voz: `${vientoTxt(d, cam)}${num(d.racha) ? ", rachas de " + nudos(d.racha) : ""}; wingfoil ${NOTAS[n]}` };
   },
 };
-const CABECERA = { olas: ["Metros", "Segundos", "Dirección"], viento: ["Nudos", "Rachas", "Dirección"] };
+const CABECERA = { olas: ["Metros", "Segundos", "Dirección", "kJ"], viento: ["Nudos", "Rachas", "Dirección"] };
 function pintarZonas() {
   const tabla = document.createElement("table"), cab = tabla.insertRow(), dias = [0, 1, 2, 3, 4, 5, 6];
   const th = (fila, texto, scope) => { const c = document.createElement("th"); c.scope = scope; c.append(...texto); fila.append(c); };
@@ -1138,7 +1140,7 @@ function pintarZonas() {
       b.type = "button"; b.disabled = !pico; b.className = c ? c.clase : ""; b.textContent = c ? c.lineas[0] : "–";
       if (c) for (const [i, texto] of c.lineas.slice(1).entries()) {
         const x = document.createElement("small");
-        x.textContent = texto; if (i && c.frente) x.className = "frente";
+        x.textContent = texto; if (i === 1 && c.frente) x.className = "frente";
         b.append(x);
       }
       b.setAttribute("aria-label", `${z.cam.nombre}, ${n ? DIA.format(Date.now() + n * 86400000) : "hoy"}: ${c ? c.voz : "sin datos"}`);
@@ -1180,9 +1182,8 @@ function pintarZona() {
     tabla.innerHTML = "<tr>" + ["Fuente", ...(aire ? ["Nudos", "Rachas", "Del"] : ["Olas", "Cada", "Del", "Fondo"])].map(t => `<th>${t}</th>`).join("") + "</tr>";
     if (lista.length) fila("Promedio", d, "media");
     for (const f of lista) fila(f.nombre, f, "");
-    // Energía de la ola por metro de costa: media unidad por altura al cuadrado y por periodo
     const linea = [num(d.racha) && `Rachas de ${nudos(d.racha)}`, num(d.agua) && `Agua a ${Math.round(d.agua)} °C`,
-      num(d.olas) && num(d.periodo) && `Energía ${coma(.49 * d.olas ** 2 * d.periodo)} kW/m`].filter(Boolean).join(". ");
+      num(d.olas) && num(d.periodo) && `Energía de ${energia(d)} kJ`].filter(Boolean).join(". ");
     const min = Math.min(...valores), max = Math.max(...valores), cerca = max - min <= (aire ? Math.max(4, d.viento * .3) : Math.max(.35, d.olas * .3));
     const acuerdo = !valores.length ? "Sin datos a esta hora." : valores.length < 2 ? "Solo hay una fuente a esta hora." : cerca ? "Las fuentes coinciden bastante."
       : `Las fuentes no coinciden: entre ${aire ? Math.round(min) : metros(min)} y ${aire ? nudos(max) : metros(max)}.`;
