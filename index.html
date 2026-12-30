@@ -614,9 +614,15 @@ const SPOTS = [
   { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, resguardo: .4, deportes: { Wingfoil: [45, 135], Surf: 1, "SUP foil": 1 }, ideal: [45, 110], sabe: "Resguardada: se entra sin pasar mucha rompiente. La mejor con levante y olas. Para surf, solo algún día al año." },
   { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [300, 160] }, sabe: "En verano, térmicos que pueden soplar más de lo previsto. En invierno entra bien el noroeste." },
   { nombre: "Paquebote", zona: "Dénia", lat: 38.8645, lon: .0236, mira: 35, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [20, 75], surfCon: [150, 235], sabe: "En Les Marines, junto al espigón. Para olas del noreste; el garbí las deja limpias." },
-  { nombre: "Oliva", zona: "Aigua Morta", lat: 38.8985, lon: -.0546, mira: 45, deportes: { Wingfoil: [20, 190] }, ideal: [130, 190], sabe: "De verano, con el térmico. Con sur entra algo más de ola que en Les Deveses." },
+  { nombre: "Oliva", zona: "Aigua Blanca", lat: 38.9162, lon: -.0766, mira: 45, deportes: { Wingfoil: [20, 190] }, ideal: [130, 190], sabe: "Junto al xiringuito L'Ambata. De verano, con el térmico. Con sur entra algo más de ola que en Les Deveses." },
   { nombre: "Santa Pola", zona: "Playa Lisa", lat: 38.1889, lon: -.5878, mira: 180, sinOlas: 1, deportes: { Wingfoil: [50, 310] }, sabe: "Vale todo menos el norte, y nunca hay olas. Para cuando cerca del cabo no sopla." },
-  { nombre: "La Marina", zona: "Elche", lat: 38.1309, lon: -.6383, mira: 95, deportes: { Wingfoil: [45, 215] }, ideal: [150, 215], sabe: "Con sur se forma más ola. Con levante puede haber rompiente fuerte en la orilla." },
+  { nombre: "La Marina", zona: "Elche", lat: 38.1309, lon: -.6383, mira: 95, deportes: { Wingfoil: [45, 225] }, ideal: [150, 225], sabe: "Con sur se forma algo más de ola que en Santa Pola. Con levante puede haber rompiente fuerte en la orilla." },
+  { nombre: "Calpe", zona: "Arenal-Bol", lat: 38.6415, lon: .051, mira: 170, abre: 60, deportes: { Wingfoil: [100, 260], Surf: 1, "SUP foil": 1 }, ideal: [150, 230], olaIdeal: [150, 230], sabe: "Con componente sur: wing, y surf si hay mar de fondo." },
+  { nombre: "La Mata", zona: "Torrevieja", lat: 38.0235, lon: -.6526, mira: 95, deportes: { Wingfoil: [30, 170], Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe en una barra de arena. Con levante, viento cruzado de mar." },
+  { nombre: "La Zenia", zona: "Orihuela Costa", lat: 37.9238, lon: -.722, mira: 105, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [65, 135], nuevo: 1, sabe: "Playa pequeña, arena y roca. La izquierda, junto a la punta norte." },
+  { nombre: "Cullera", zona: "El Dosel, junto al Faro", lat: 39.1885, lon: -.2222, mira: 65, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [35, 100], nuevo: 1, sabe: "Para olas de levante y noreste." },
+  { nombre: "Cabo de Palos", zona: "Playa de Levante", lat: 37.634, lon: -.7012, mira: 45, deportes: { Wingfoil: [330, 130], Surf: 1, "SUP foil": 1 }, olaIdeal: [20, 100], nuevo: 1, sabe: "Arena y roca. Olas de levante; con viento norte, más limpias." },
+  { nombre: "Calblanque", zona: "Cartagena", lat: 37.5979, lon: -.7593, mira: 170, deportes: { Wingfoil: [90, 250], Surf: 1, "SUP foil": 1 }, olaIdeal: [110, 180], nuevo: 1, sabe: "Olas del sureste. Es parque natural: mira antes las normas." },
   { nombre: "Punta dels Molins", zona: "Dénia", lat: 38.8608, lon: .0464, mira: 30, deportes: { Wingfoil: [265, 45] }, nuevo: 1, sabe: "Para poniente y noroeste de invierno." },
   { nombre: "El Arenal de Xàbia", zona: "Xàbia", lat: 38.7719, lon: .1919, mira: 95, deportes: { Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe bien con olas del este." },
   { nombre: "Playa de Altea", zona: "Altea", lat: 38.6028, lon: -.0419, mira: 115, deportes: { Wingfoil: [45, 150] }, nuevo: 1, sabe: "Levante de lado. Playa de piedra." },
@@ -998,7 +1004,7 @@ async function tiempo() {
   pintarSpots(); pintarComparar();
   { let n = null; try { n = sessionStorage.getItem("abreSpot"); sessionStorage.removeItem("abreSpot"); } catch {} const t = n && SITIOS.find(t => t.cam.nombre === n); if (t && vista === "spots") abrirSpot(t); }
   if (primera && orden !== "costa") ordenar();
-  $("hora").textContent = hay ? `Viento y olas: previsión para la zona, consultada a las ${HORA.format(cuando)}.` : "Viento y olas no disponibles ahora.";
+  $("hora").textContent = hay ? `Viento y olas: previsión para la zona, consultada a las ${HORA.format(Math.min(cuando, r.cuando || cuando))}.` : "Viento y olas no disponibles ahora.";
 }
 
 /* ----- Dónde ir: las mejores playas para el deporte elegido, con el mapa. En la portada solo sale un resumen ----- */
@@ -1363,7 +1369,7 @@ const HORAS_MAPA = 120; // cinco días
 function prepararReja() {
   const costeros = [...SITIOS, ...(zonas || []), ...RELLENO].filter(t => t.horas.length), lejos = MEDI.filter(t => t.horas.length && !costeros.some(c => Math.hypot(c.cam.lat - t.cam.lat, (c.cam.lon - t.cam.lon) * .78) < .6));
   const ps = [...costeros, ...lejos].map(t => ({ t, x: mundoX(t.cam.lon), y: mundoY(t.cam.lat), v: new Float32Array(7) }));
-  reja.puntos = ps; reja.lista = ps.length > 0;
+  reja.puntos = ps; reja.lista = ps.length > 0; reja.hayViento = ps.some(p => p.t.horas.some(d => num(d.viento)));
   if (!ps.length) return;
   const N = REJA.ancho * REJA.alto, K = Math.min(6, ps.length), quien = new Uint8Array(N * K), cuanto = new Float32Array(N * K);
   for (let j = 0, n = 0; j < REJA.alto; j++) for (let i = 0; i < REJA.ancho; i++, n++) {
@@ -1874,7 +1880,7 @@ function ponerCifras() {
     }
   }
   cifras.forEach((c, i) => {
-    const p = sitios[i], v = p && enReja(...p); c.el.classList.toggle("oculta", !v); if (!v) return; c.m.setLngLat([lonDe(p[0]), latDe(p[1])]); const olas = capa === "olas";
+    const p = sitios[i], v = p && enReja(...p); const si = v && (capa === "olas" || reja.hayViento); c.el.classList.toggle("oculta", !si); if (!si) return; c.m.setLngLat([lonDe(p[0]), latDe(p[1])]); const olas = capa === "olas";
     const g = Math.round(Math.atan2(olas ? v.uy : v.vy, olas ? v.ux : v.vx) / RAD + 90), texto = olas ? `${coma(v.olas)} m · ${Math.round(v.periodo)} s` : Math.round(v.viento) + " kn", k = g + texto; if (c.k === k) return; c.k = k;
     c.el.innerHTML = `<svg viewBox="-8 -8 16 16"><path transform="rotate(${g})" d="M0 6V-6M-4 -2L0 -6.500L4 -2"/></svg>${texto}`;
   });
@@ -2284,10 +2290,10 @@ async function pedirViento(modelos, puntos, extra) {
   }
   return [];
 }
-// Todos los modelos para una lista de puntos. Con "clave" se guarda media hora en el navegador
+// Todos los modelos para una lista de puntos. Con "clave" se guarda una hora en el navegador
 async function pedirModelos(puntos, clave, extra) {
   const sitio = puntos.map(p => p.lat + "," + p.lon).join(";"), g = clave && leer(clave, null);
-  if (g && g.sitio === sitio && Date.now() - g.cuando < MEDIA_HORA) return g;
+  if (g && g.sitio === sitio && Date.now() - g.cuando < 2 * MEDIA_HORA) return g; // los modelos cambian cada 6 o 12 horas: con una hora sobra y no se agota el cupo diario
   const mar = "marine-api.open-meteo.com/v1/marine";
   const [viento, agua, ...olas] = await Promise.all([
     Promise.all(FUENTES.map(f => pedirViento(f.viento, puntos, extra))),
