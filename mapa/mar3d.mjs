@@ -2,7 +2,7 @@
    - Las olas son la suma de 14 olas simples (mar de fondo y mar de viento) que dan la altura y el periodo previstos.
    - El horizonte es el real: montes de Terrain Tiles y edificios de Overture / OpenStreetMap, calculado de antemano para cada spot (carpeta horizonte).
    - Brillo del sol y rizado según el viento: Cox y Munk (1954). Espuma: más desde unos 10 nudos (Monahan, 1980), algo realzada para que se vea. */
-const RAD = Math.PI / 180, N = 14, G = 9.81, AZ = 4096, FILAS = 15, ANILLOS = 210, GAJOS = 170, RASTRO = 20;
+const RAD = Math.PI / 180, N = 14, G = 9.81, AZ = 4096, FILAS = 15, ANILLOS = 210, GAJOS = 170, RASTRO = 20, HILOS = 1100;
 
 const OLAS = `
 uniform vec4 ola[${N}]; uniform vec2 olaF[${N}]; uniform float t;
@@ -81,22 +81,22 @@ void main() {
   { bool deLuna = sol.z < -.03; vec3 L = deLuna ? luna : sol, H = normalize(V + L); if (L.z > -.02) { vec2 z = -H.xy / max(H.z, .02) - s; float s2 = sig + .0016, P = exp(-dot(z, z) / (2. * s2)) / (6.2832 * s2); float f = .02 + .98 * pow(1. - max(0., dot(H, V)), 5.); vec3 cs = deLuna ? vec3(.6, .7, .85) * discoLuna * .05 : colorSol * .55; c += cs * min(12., P * f / (4. * max(.12, nv) * pow(max(H.z, .3), 4.))) * .24 * (1. - cubierto * .93) * smoothstep(-.02, .03, L.z); } }
   // Espuma: borreguillos en las crestas, con más viento, más
   vec4 e1 = texture(ruido, w.xy * .021 - aire * t * .012), e2 = texture(ruido, w.xy * .19), e3 = texture(ruido, w.yx * .83 + .4); float kn = viento * 1.944, cuanta = clamp((kn - 8.) / 20., 0., 1.), crestaV = cresta * .32 + e1.b * .95;
-  float filo = 1.36 - sqrt(cuanta) * .66, mancha = smoothstep(filo, filo + .16, crestaV) * step(.001, cuanta), encaje = smoothstep(.38, .78, e2.b * .55 + e3.b * .5 + mancha * .22); float esp = mancha * mix(encaje, .55, smoothstep(30., 160., D));
+  float filo = 1.36 - sqrt(cuanta) * .74, mancha = smoothstep(filo, filo + .16, crestaV) * step(.001, cuanta), encaje = smoothstep(.38, .78, e2.b * .55 + e3.b * .5 + mancha * .22); float esp = mancha * mix(encaje, .55, smoothstep(30., 160., D));
   vec2 lin = vec2(dot(w.xy, aire), dot(w.xy, vec2(-aire.y, aire.x))); float vetas = smoothstep(.62, .9, texture(ruido, vec2(lin.x * .012, lin.y * .16)).b) * smoothstep(17., 30., kn) * .4 * encaje; esp = max(esp, vetas);
   // Lo que toca el dedo: de día, espuma; de noche, el plancton que se enciende
   float toque = 0.; for (int i = 0; i < ${RASTRO}; i++) { vec4 h = rastro[i]; if (h.w <= 0.) continue; vec2 z = w.xy - h.xy; float R2 = h.z * h.z * (1. + (1. - h.w) * 2.2); toque += exp(-dot(z, z) / R2) * h.w * h.w; } toque = min(1.6, toque);
   float m1 = texture(ruido, mat2(.8, .6, -.6, .8) * w.xy * 1.37 + t * .03).b, m2 = texture(ruido, mat2(.45, -.89, .89, .45) * w.xy * .31).b, chispa = pow(m1, 5.) * 5. * (.3 + m2) + pow(texture(ruido, mat2(.2, .98, -.98, .2) * w.xy * 3.9 + t * .05).b, 9.) * 26.;
-  esp = max(esp, min(1., toque) * smoothstep(.35, .7, e3.b * .6 + e2.b * .4) * .75 * (1. - bio)); vec3 cEsp = (luzA * .8 + colorSol * dia * .25 * (1. - cubierto * .5)) * .95 + .01; c = mix(c, cEsp, clamp(esp, 0., .92));
+  esp = max(esp, min(1., toque) * smoothstep(.35, .7, e3.b * .6 + e2.b * .4) * .75 * (1. - bio)); vec3 cEsp = mix(vec3(dot(luzA, vec3(.33))), luzA, .45) * 1.25 + colorSol * dia * .4 * (1. - cubierto * .5) + .01; c = mix(c, cEsp, clamp(esp, 0., .92));
   c += vec3(.05, .62, .95) * bio * (toque * (.12 + m2 * .3 + min(2.6, chispa) * .6) + esp * .14);
   vec3 lejos = cielo(normalize(vec3(-V.xy, .012)), false); c = mix(c, lejos, (1. - exp(-D / 9000.)) * .75); sale = vec4(mirar(c), 1.);
 }`;
 
-// Rachas: hilos blancos a ras de agua, que corren con el viento
-const HILO_V = CABEZA + `in vec2 a; in vec4 z; out float al; out float lado; uniform mat4 M; uniform vec3 ojo; uniform vec2 aire; uniform float viento, t, ancho; uniform vec2 pantalla;
-void main() { float caja = 46., v = viento * 1.05; vec2 b = z.xy * caja + aire * v * t * (.85 + z.w * .3); b = mod(b - ojo.xy + caja * .5, caja) - caja * .5; float largo = .12 * v + .25; vec3 c = vec3(b, .12 + z.z * .8 + sin(t * 1.3 + z.w * 40.) * .06), f = c + vec3(aire * largo, sin(t * 2. + z.w * 30.) * .03);
-  vec4 A = M * vec4(c - vec3(0, 0, ojo.z), 1.), B = M * vec4(f - vec3(0, 0, ojo.z), 1.); vec4 q = mix(A, B, a.x); vec2 g = normalize((B.xy / max(B.w, .1) - A.xy / max(A.w, .1)) * pantalla + 1e-5); q.xy += vec2(-g.y, g.x) * a.y * ancho / pantalla * q.w; gl_Position = min(A.w, B.w) < .6 ? vec4(2, 2, 2, 1) : q; lado = a.y;
-  float r = length(b); al = step(z.w, clamp((v - 2.5) / 9., 0., 1.)) * smoothstep(caja * .5, caja * .3, r) * smoothstep(1.5, 5., r) * a.x * clamp(v / 16., .22, .7); }`;
-const HILO_F = CABEZA + `in float al, lado; out vec4 sale; uniform float noche; void main() { float k = al * (1. - abs(lado)) * mix(1., .45, noche); sale = vec4(vec3(k), k); }`;
+// Rachas: hilos blancos a ras de agua, que corren con el viento. A 5 nudos se ve uno de cada diez; a 15, cuatro de cada diez; desde 30, todos
+const HILO_V = CABEZA + `in vec2 a; in vec4 z; out float al; out float lado, largoDe; uniform mat4 M; uniform vec3 ojo; uniform vec2 aire; uniform float viento, t, ancho; uniform vec2 pantalla;
+void main() { float caja = fract(z.w * 3.77) < .5 ? 13. : 34., v = viento * 1.05; vec2 b = z.xy * caja + aire * v * t * (.85 + z.w * .3); b = mod(b - ojo.xy + caja * .5, caja) - caja * .5; float largo = (.16 * v + .2) * (caja < 20. ? .5 : 1.); vec3 c = vec3(b, .05 + z.z * z.z * (caja < 20. ? .55 : 1.2) + sin(t * 1.3 + z.w * 40.) * .06), f = c + vec3(aire * largo, sin(t * 2. + z.w * 30.) * .03);
+  vec4 A = M * vec4(c - vec3(0, 0, ojo.z), 1.), B = M * vec4(f - vec3(0, 0, ojo.z), 1.); vec4 q = mix(A, B, a.x); vec2 g = normalize((B.xy / max(B.w, .1) - A.xy / max(A.w, .1)) * pantalla + 1e-5); q.xy += vec2(-g.y, g.x) * a.y * ancho * clamp(9. / q.w, .45, 1.5) * (.35 + .65 * a.x) / pantalla * q.w; gl_Position = min(A.w, B.w) < .6 ? vec4(2, 2, 2, 1) : q; lado = a.y;
+  float r = length(b); al = step(fract(z.w * 7.31), .03 + pow(clamp(v / 16., 0., 1.), 1.7)) * smoothstep(caja * .5, caja * .3, r) * smoothstep(.9, 2.6, r) * clamp(.42 + v / 24., .45, 1.) * mix(.5, 1., z.x); largoDe = a.x; }`;
+const HILO_F = CABEZA + `in float al, lado, largoDe; out vec4 sale; uniform float noche; void main() { float y = abs(lado), claro = smoothstep(.75, .3, y), borde = smoothstep(1., .55, y) * .32, k = al * pow(largoDe, 1.2) * mix(1., .5, noche), a = max(claro, borde) * k; sale = vec4(mix(vec3(.02, .1, .16), vec3(1.), claro) * a, a); }`;
 const BICHO_V = CABEZA + `in vec2 a; out vec2 u; uniform mat4 M; uniform vec3 ojo, sitio, derecha; uniform vec4 caja; uniform float mece; void main() { vec2 q = vec2(mix(caja.x, caja.z, a.x * .5 + .5), mix(caja.y, caja.w, a.y * .5 + .5)); u = vec2(a.x * .5 + .5, .5 - a.y * .5); q = vec2(q.x * cos(mece) - q.y * sin(mece), q.x * sin(mece) + q.y * cos(mece)); gl_Position = M * vec4(sitio + derecha * q.x + vec3(0, 0, q.y) - ojo, 1.); }`;
 const BICHO_F = CABEZA + `in vec2 u; out vec4 sale; uniform sampler2D dibujo; uniform float luz, voltea; void main() { vec4 c = texture(dibujo, vec2(voltea > 0. ? u.x : 1. - u.x, u.y)); if (c.a < .02) discard; sale = vec4(c.rgb * luz, c.a); }`;
 
@@ -116,7 +116,7 @@ export function crearMar(lienzo) {
     for (let j = 0; j <= ANILLOS; j++) for (let i = 0; i <= GAJOS; i++) { d[k++] = i / GAJOS * 2 - 1; d[k++] = j / ANILLOS; }
     for (let j = 0; j < ANILLOS; j++) for (let i = 0; i < GAJOS; i++) { const a = j * (GAJOS + 1) + i, b = a + GAJOS + 1; ix[q++] = a; ix[q++] = a + 1; ix[q++] = b; ix[q++] = b; ix[q++] = a + 1; ix[q++] = b + 1; }
     malla = caja(d); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); indices = ix.length;
-    hilos = caja(new Float32Array([0, -1, 0, 1, 1, -1, 1, 1])); { const r = dado(7), z = new Float32Array(130 * 4).map(() => r()); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, z, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); } gl.bindVertexArray(null);
+    hilos = caja(new Float32Array([0, -1, 0, 1, 1, -1, 1, 1])); { const r = dado(7), z = new Float32Array(HILOS * 4).map(() => r()); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, z, gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); } gl.bindVertexArray(null);
     tex = {}; for (const n of ["pano", "ruido", "filas", "dibujo"]) tex[n] = gl.createTexture(); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     // Rizado que se repite sin costuras: muchas ondas cortas, más o menos a favor del viento. Rojo y verde, la pendiente; azul, la altura
     { const L = 256, r = dado(11), o = Array.from({ length: 46 }, () => { const k = 2 + Math.floor(r() ** 1.6 * 22), a = (r() - .5) * 2.4; return [Math.round(k * Math.cos(a)) || 1, Math.round(k * Math.sin(a)), r() * 6.283, 1 / k ** .95]; }), h = new Float32Array(L * L), gx = h.slice(), gy = h.slice(); let m = 0, mg = 0;
@@ -175,7 +175,7 @@ export function crearMar(lienzo) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (dibujoImg && mar.bicho) { const { p, u } = P.bicho, q = mar.bicho, s = q.corre ? Math.sin(reloj * .32) : 0, v = Math.cos(reloj * .32), x = Math.sin(q.az * RAD) * q.lejos + q.eje[0] * s * q.corre, y = Math.cos(q.az * RAD) * q.lejos + q.eje[1] * s * q.corre, l = Math.hypot(x, y), der = [y / l, -x / l, 0], sube = alto(x, y, q.corre ? 4 : 1.5), hacia = q.corre ? Math.sign((q.eje[0] * der[0] + q.eje[1] * der[1]) * v) || 1 : q.mira || 1;
       const inc = (alto(x + der[0], y + der[1], 3) - alto(x - der[0], y - der[1], 3)) / 2 * .6 + (q.corre ? hacia * .05 * Math.sin(reloj * 1.1) : 0); gl.useProgram(p); con("dibujo", 2, u.dibujo); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform3f(u.sitio, x, y, sube); gl.uniform3fv(u.derecha, der); gl.uniform4fv(u.caja, q.caja); gl.uniform1f(u.mece, inc); gl.uniform1f(u.luz, 1 - e.noche * .42 - e.cubierto * .12); gl.uniform1f(u.voltea, hacia); gl.bindVertexArray(cuadro); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); mar.dondeBicho = [Math.atan2(x, y) / RAD, l]; }
-    if (e.viento > 2.6) { const { p, u } = P.hilo; gl.useProgram(p); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform2fv(u.aire, aire); gl.uniform1f(u.viento, e.viento); gl.uniform1f(u.t, reloj); gl.uniform1f(u.ancho, 1.5 * H / lienzo.clientHeight); gl.uniform2f(u.pantalla, W, H); gl.uniform1f(u.noche, e.noche); gl.bindVertexArray(hilos); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 130); }
+    if (e.viento > 2.6) { const { p, u } = P.hilo; gl.useProgram(p); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform2fv(u.aire, aire); gl.uniform1f(u.viento, e.viento); gl.uniform1f(u.t, reloj); gl.uniform1f(u.ancho, (1.9 + 1.5 * Math.min(1, e.viento / 14)) * H / lienzo.clientHeight); gl.uniform2f(u.pantalla, W, H); gl.uniform1f(u.noche, e.noche); gl.bindVertexArray(hilos); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, HILOS); }
     gl.bindVertexArray(null);
   };
   lienzo.addEventListener("webglcontextlost", q => { q.preventDefault(); muerto = true; });

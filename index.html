@@ -3078,7 +3078,7 @@ function horaDe3(t, h) {
 async function abrirMar3d() {
   pedirCielo(); agua3.t ??= hoy?.t && SITIOS.includes(hoy.t) ? hoy.t : SITIOS[0];
   if (!agua3.mar) try {
-    agua3.modulo ??= import(CARPETA + "mar3d.mjs?v=1"); const m = await agua3.modulo; if (!agua3.mar) { agua3.mar = m.crearMar($("aLienzo")); agua3.mar.quieto = quieto.matches; agua3.leer = m.leerHorizonte; }
+    agua3.modulo ??= import(CARPETA + "mar3d.mjs?v=2"); const m = await agua3.modulo; if (!agua3.mar) { agua3.mar = m.crearMar($("aLienzo")); agua3.mar.quieto = quieto.matches; agua3.leer = m.leerHorizonte; }
   } catch { agua3.modulo = null; $("aCarga").textContent = "Este navegador no puede dibujar el mar en 3D, o se ha cortado la conexión. Prueba a recargar la página."; return; }
   pintarMar3d(true);
 }
