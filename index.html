@@ -123,8 +123,8 @@
   .deportes { display:flex; margin-top:10px; border:1px solid var(--line); border-radius:22px; }
   .deportes button { flex:1; border-radius:22px; }
   .deportes [aria-pressed=true] { background:var(--line); font-weight:600; }
-  #mapaCuerpo svg { display:block; width:100%; height:auto; margin-top:10px; border-radius:12px; background:#0d2530; stroke:none; touch-action:manipulation; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  #mapaCuerpo path { fill:#25505d; }
+  #lienzo svg { display:block; width:100%; height:auto; border-radius:12px; background:#0d2530; stroke:none; touch-action:manipulation; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #lienzo path { fill:#25505d; }
   #mapaCuerpo text { fill:var(--soft); font-size:11px; }
   #mapaCuerpo circle { fill:var(--c,var(--soft)); stroke:#0d2530; stroke-width:1.5; }
   #mapaVarias { min-height:52px; margin-top:8px; font-size:14px; color:var(--soft); }
@@ -161,6 +161,22 @@
   .opciones button { flex:1 1 auto; padding:0 12px; border:1px solid var(--line); border-radius:22px; white-space:nowrap; }
   .opciones [class^=n]::before { content:""; width:10px; height:10px; margin-right:7px; border-radius:50%; background:var(--c); box-shadow:0 0 0 1.5px #0d2530; }
   .opciones [aria-pressed=true] { background:#f0f6f7; border-color:#f0f6f7; color:#0d2530; font-weight:600; }
+  .cifras { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .cifras div { padding:10px 4px; border-radius:12px; background:var(--bg); text-align:center; font-size:12px; color:var(--soft); }
+  .cifras b { display:block; font-size:26px; line-height:1.15; color:var(--text); }
+  .meses { display:block; width:100%; height:auto; margin-top:12px; fill:var(--soft); stroke:none; font-size:11px; }
+  .meses path { fill:#5bb8cc; transform-origin:0 70px; animation:crecer .6s ease-out both; }
+  .meses text.n { fill:var(--text); font-weight:600; }
+  .meses line { stroke:var(--line); stroke-width:1; }
+  @keyframes crecer { from { transform:scaleY(0); } }
+  .datos { margin:10px 0 0; font-size:14px; line-height:1.45; }
+  .datos dt { margin-top:8px; font-size:13px; color:var(--soft); } .datos dd { margin:0; }
+  #lienzo { position:relative; margin-top:10px; border-radius:12px; overflow:hidden; }
+  #lienzo canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .reloj { display:flex; align-items:center; gap:10px; margin-top:6px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .reloj input { flex:1; min-width:0; height:44px; accent-color:var(--accent); }
+  .reloj output { min-width:42px; text-align:right; font-weight:600; }
+  @media (prefers-reduced-motion:reduce) { .meses path { animation:none; } }
   .principal { width:100%; margin-top:16px; border-radius:22px; background:var(--accent); color:#0d2530; font-weight:600; }
   .borde { padding:0 16px; border:1px solid var(--line); border-radius:22px; }
   .sesion { display:flex; align-items:flex-start; gap:8px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.4; }
@@ -257,6 +273,7 @@
     <button class="principal" type="submit">Guardar sesión</button>
     <p id="dAviso" role="status"></p>
   </form>
+  <div id="dAnyo" class="panel"></div>
   <div id="dAprende" class="panel"></div>
   <div id="dSesiones" class="panel" hidden></div>
   <div class="panel"><h2>Copia de seguridad</h2>
@@ -525,6 +542,8 @@ const ICONO = {
   menu:     svg('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'),
   camara:   svg('<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>'),
   mapa:     svg('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'),
+  play:     svg('<path d="M8 5.500v13l10-6.500z"/>'),
+  pausa:    svg('<path d="M9 6v12M15 6v12"/>'),
   diario:   svg('<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>'),
   recargar: svg('<path d="M20 11.5a8 8 0 1 0-2.3 6.2M20 5v6.5h-6.5"/>'),
   olas:     svg('<path d="M2 9q2.5-3 5 0t5 0 5 0 5 0M2 16q2.5-3 5 0t5 0 5 0 5 0"/>'),
@@ -952,10 +971,11 @@ function pintarMapa() {
   const tocar = t => enSpots ? abrirPrevision(t, diaAvance) : irA(t);
   const visibles = lugares().filter(t => !t.cam.deportes || t.cam.deportes[deporte.nombre]).map(t => ({ t, f: franja(deporte, t, diaDe(diaAvance)) })).sort((a, b) => (a.f?.n ?? -1) - (b.f?.n ?? -1)); // las mejores, encima
   varias.replaceChildren(pista);
-  mapa.innerHTML = `<svg viewBox="0 0 343 430" role="img" aria-label="Mapa de la costa con ${enSpots ? "los spots" : "las cámaras"}"><path d="${TIERRA}"/>${
+  mapa.innerHTML = `<div id="lienzo"><svg viewBox="0 0 343 430" role="img" aria-label="Mapa de la costa con ${enSpots ? "los spots" : "las cámaras"}"><path d="${TIERRA}"/>${
     CIUDADES.map(([n, lat, lon]) => { const [x, y] = enMapa({ lat, lon }); return `<text x="${x - 12}" y="${y + 4}" text-anchor="end">${n}</text>`; }).join("")}${
-    visibles.map(({ t, f }) => { const [x, y] = enMapa(t.cam); return `<circle class="${f ? "n" + f.n : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f?.n ? 7 : 5}"/>`; }).join("")}</svg>`;
-  const dibujo = mapa.firstElementChild;
+    visibles.map(({ t, f }) => { const [x, y] = enMapa(t.cam); return `<circle class="${f ? "n" + f.n : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f?.n ? 7 : 5}"/>`; }).join("")}</svg><canvas aria-hidden="true"></canvas></div>`;
+  const dibujo = mapa.querySelector("svg");
+  ponerReloj(visibles.at(-1)?.f);
   dibujo.onclick = e => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(dibujo.getScreenCTM().inverse());
     const lejos = ({ t }) => { const [x, y] = enMapa(t.cam); return Math.hypot(x - p.x, y - p.y); };
@@ -973,6 +993,92 @@ function pintarMapa() {
   };
   return mapa;
 }
+/* Viento u olas en movimiento sobre el mapa, a la hora de la barra. Entre los puntos con previsión se calcula una media
+   con más peso para los cercanos; a más de unos 45 km de ellos no se dibuja nada, porque no hay datos */
+const quieto = matchMedia("(prefers-reduced-motion:reduce)"), MALLA = 12;
+let horaMapa = null, diaMapa = null, campo = null, motas = [], marcha = null, cuadro = 0;
+// En los spots el viento es el del agua: pesa más que el de las webcams, que es el de la orilla
+function calcularCampo() {
+  const olas = !deporte.viento, puntos = [];
+  for (const t of [...tarjetas, ...SITIOS]) {
+    const d = (t.horas || []).find(d => d.t === horaMapa), v = olas ? d?.olas : d?.viento, g = olas ? d?.dirOlas : d?.dir;
+    if (num(v) && num(g)) { const [x, y] = enMapa(t.cam), a = (g + 180) * Math.PI / 180; puntos.push([x, y, Math.sin(a) * v, -Math.cos(a) * v, t.cam.deportes ? 5 : 1]); }
+  }
+  const celdas = [];
+  for (let y = 0; y <= 430; y += MALLA) for (let x = 0; x <= 348; x += MALLA) {
+    let p = 0, u = 0, v = 0, cerca = 1e9;
+    for (const [a, b, c, d, e] of puntos) { const q = (a - x) ** 2 + (b - y) ** 2, w = e / (q + 60); cerca = Math.min(cerca, q); p += w; u += c * w; v += d * w; }
+    celdas.push(cerca < 1600 ? [u / p, v / p] : null);
+  }
+  campo = puntos.length ? { celdas, olas, ancho: Math.floor(348 / MALLA) + 1 } : null;
+  campo && (campo.libres = celdas.flatMap((c, i) => c ? [i] : []));
+}
+const enCampo = (x, y) => campo.celdas[Math.round(y / MALLA) * campo.ancho + Math.round(x / MALLA)];
+function nacer(m) {
+  const i = campo.libres[Math.floor(Math.random() * campo.libres.length)];
+  m.x = (i % campo.ancho + Math.random() - .5) * MALLA; m.y = (Math.floor(i / campo.ancho) + Math.random() - .5) * MALLA; m.vida = 30 + Math.random() * 60;
+  return m;
+}
+// Verde y amarillo, como los colores del wingfoil; las olas, en azul claro
+const tinte = v => campo.olas ? `rgba(181,232,242,${Math.min(.95, .35 + v * .4)})` : v > WINGFOIL.vientoMax ? "#f0776c" : v >= WINGFOIL.viento.bien ? "#5fe0a0" : v >= WINGFOIL.viento.justo ? "#ffd27a" : "#86a3ab";
+function paso(ctx, k) {
+  ctx.lineWidth = 1.4; ctx.lineCap = "round";
+  for (const m of motas) {
+    const c = m.vida-- > 0 && m.x >= 0 && m.x <= 343 && m.y >= 0 && m.y <= 430 ? enCampo(m.x, m.y) : null;
+    if (!c) { nacer(m); continue; }
+    const v = Math.hypot(...c), f = campo.olas ? (.25 + v * .5) / (v || 1) : (.12 + v * .055) / (v || 1), x = m.x + c[0] * f * k, y = m.y + c[1] * f * k;
+    ctx.strokeStyle = tinte(v); ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(x, y); ctx.stroke();
+    m.x = x; m.y = y;
+  }
+}
+function animar() {
+  cancelAnimationFrame(cuadro);
+  const lienzo = mapa.querySelector("canvas");
+  if (!lienzo || !campo || vista !== "mapa" || !lienzo.clientWidth) return;
+  const e = Math.min(2, devicePixelRatio || 1), ctx = lienzo.getContext("2d"), escala = lienzo.clientWidth / 343;
+  lienzo.width = lienzo.clientWidth * e; lienzo.height = lienzo.clientHeight * e;
+  ctx.setTransform(escala * e, 0, 0, escala * e, 0, 0);
+  if (campo.olas) { const mar = new Path2D(TIERRA); mar.rect(0, 0, 343, 430); ctx.clip(mar, "evenodd"); } // las olas, solo en el agua
+  motas = Array.from({ length: campo.olas ? 420 : 260 }, () => nacer({}));
+  if (quieto.matches) { for (let i = 0; i < 14; i++) paso(ctx, 1); return; } // sin movimiento: solo los trazos
+  let antes = 0;
+  const seguir = ahora => {
+    if (!lienzo.isConnected || vista !== "mapa") return;
+    cuadro = requestAnimationFrame(seguir);
+    if (document.hidden || prevision.open || ahora - antes < 30) return; // unos 30 cuadros por segundo; con la ventana abierta, en pausa
+    const k = Math.min(2, (ahora - antes) / 33) || 1; antes = ahora;
+    ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.07)"; ctx.fillRect(0, 0, 343, 430);
+    ctx.globalCompositeOperation = "source-over";
+    paso(ctx, k);
+  };
+  cuadro = requestAnimationFrame(seguir);
+}
+function ponerReloj(mejor) {
+  const caja = document.createElement("div"), barra = document.createElement("input"), texto = document.createElement("output"), play = document.createElement("button");
+  const dia = diaDe(diaAvance), horas = [...new Set([...tarjetas, ...SITIOS].flatMap(t => delDia(t, dia).map(d => d.t)))].sort((a, b) => a - b);
+  clearInterval(marcha); marcha = null;
+  if (!horas.length) { campo = null; return; }
+  // Al cambiar de día se empieza por la mejor hora del deporte
+  if (dia !== diaMapa || !horas.includes(horaMapa)) { diaMapa = dia; horaMapa = horas.includes(mejor?.d.t) ? mejor.d.t : horas.find(t => +HORA.format(t * 1000).slice(0, 2) >= 12) ?? horas[0]; }
+  caja.className = "reloj"; barra.type = "range"; barra.min = 0; barra.max = horas.length - 1; barra.value = horas.indexOf(horaMapa);
+  const poner = i => { horaMapa = horas[i]; barra.value = i; texto.textContent = hora(horaMapa); barra.setAttribute("aria-valuetext", texto.textContent); calcularCampo(); };
+  const boton = si => { play.innerHTML = si ? ICONO.pausa : ICONO.play; play.setAttribute("aria-label", si ? "Parar" : "Ver cómo cambia durante el día"); };
+  const parar = () => { clearInterval(marcha); marcha = null; boton(false); };
+  barra.setAttribute("aria-label", "Hora del mapa");
+  barra.oninput = () => { parar(); poner(+barra.value); if (quieto.matches || !campo) animar(); };
+  play.type = "button"; play.onclick = () => {
+    if (marcha) return parar();
+    if (+barra.value >= horas.length - 1) poner(0);
+    boton(true);
+    marcha = setInterval(() => { if (!play.isConnected || vista !== "mapa" || +barra.value >= horas.length - 1) return parar(); poner(+barra.value + 1); if (quieto.matches) animar(); }, 900);
+  };
+  boton(false); poner(+barra.value); caja.append(play, barra, texto);
+  const nota = document.createElement("p"); nota.style.cssText = "margin:0;font-size:13px;color:var(--soft)";
+  nota.textContent = !campo ? `Sin datos de ${deporte.viento ? "viento" : "olas"} a esta hora.` : deporte.viento ? "El viento se mueve hacia donde sopla: verde, bien para wingfoil; amarillo, justo; gris, poco." : "Las olas avanzan hacia donde van: más rápidas y claras cuanto más altas.";
+  mapa.append(caja, nota);
+  requestAnimationFrame(animar);
+}
+addEventListener("resize", () => { if (vista === "mapa") animar(); });
 function irA(t) {
   ir("camaras");
   if (!pasa(t.cam, filtro)) { filtro = "todas"; guardar("filtro", filtro); filtrar(); }
@@ -1415,7 +1521,42 @@ function cambioDiario() {
   pintarParecidos(); pintarDiario();
 }
 
+// Resumen de un año: días en el agua, meses, spots y lo que queda por probar
+let anyoVisto = null;
+function pintarAnyo() {
+  const caja = $("dAnyo"), partes = t => FECHA.format(t * 1000).split("-"), anyos = [...new Set(diario.map(s => partes(s.t)[0]))].sort();
+  if (!anyos.includes(anyoVisto)) anyoVisto = anyos.at(-1) || diaDe(0).slice(0, 4);
+  const ss = diario.filter(s => partes(s.t)[0] === anyoVisto), dias = new Set(ss.map(s => FECHA.format(s.t * 1000)));
+  const cabeza = crear("h2", "Tu año en el agua, " + anyoVisto);
+  if (!ss.length) return caja.replaceChildren(cabeza, crear("p", "Apunta tu primera sesión y aquí verás tus días por mes, tus spots y los que te faltan."));
+  const cuenta = f => [...ss.reduce((m, s) => m.set(f(s), (m.get(f(s)) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]);
+  const spots = cuenta(s => s.cam.nombre), cifras = crear("div", "", "cifras"), veces = n => n === 1 ? "1 vez" : n + " veces";
+  for (const [n, t] of [[dias.size, dias.size === 1 ? "día en el agua" : "días en el agua"], [ss.filter(s => s.r === 2).length, "sesiones buenas"], [spots.length, spots.length === 1 ? "sitio" : "sitios"]]) {
+    const d = document.createElement("div"); d.append(crear("b", n), t); cifras.append(d);
+  }
+  const meses = Array(12).fill(0); for (const d of dias) meses[+d.slice(5, 7) - 1]++;
+  const max = Math.max(...meses), graf = document.createElement("div");
+  graf.innerHTML = `<svg class="meses" viewBox="0 0 336 88" role="img" aria-label="Días en el agua por mes: ${meses.map((n, i) => n && `${"enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ")[i]} ${n}`).filter(Boolean).join(", ")}">${
+    meses.map((n, i) => { const h = n / max * 52, x = i * 28 + 4, q = Math.min(4, h); return (n ? `<path style="animation-delay:${i * 30}ms" d="M${x} 70v${q - h}q0 ${-q} ${q} ${-q}h${20 - 2 * q}q${q} 0 ${q} ${q}v${h - q}z"/><text class="n" x="${x + 10}" y="${66 - h}" text-anchor="middle">${n}</text>` : "")
+      + `<text x="${x + 10}" y="84" text-anchor="middle">${"EFMAMJJASOND"[i]}</text>`; }).join("")}<line x1="0" x2="336" y1="70" y2="70"/></svg>`;
+  const lista = crear("dl", "", "datos"), dato = (t, v) => { if (v) lista.append(crear("dt", t), crear("dd", v)); };
+  const tope = (campo, dep) => mayor(ss.filter(s => num(s.h?.[campo]) && s.r === 2 && (s.deporte === WINGFOIL.nombre) === dep), s => s.h[campo]);
+  const donde = s => `${s.cam.nombre}, ${fechaCorta(s.t)}`, aire = tope("viento", true), mar = tope("olas", false);
+  dato("Sesiones por deporte", cuenta(s => s.deporte).map(([d, n]) => `${d} ${n}`).join(", "));
+  dato("Donde más has ido", spots.slice(0, 3).map(([d, n]) => `${d} (${veces(n)})`).join(", "));
+  dato("La buena con más viento", aire && `${nudos(aire.h.viento)} en ${donde(aire)}`);
+  dato("La buena con más olas", mar && `${metros(mar.h.olas)} en ${donde(mar)}`);
+  const idos = new Set(diario.map(s => s.sitio)), faltan = SPOTS.filter(c => c.nuevo && !idos.has("spot|" + c.nombre));
+  dato("Te quedan por probar", faltan.length ? faltan.map(c => c.nombre).join(", ") : "Ninguno: los has probado todos.");
+  caja.replaceChildren(cabeza, cifras, graf, lista);
+  if (anyos.length > 1) {
+    const b = crear("div", "", "opciones"); b.style.marginTop = "12px";
+    b.append(...anyos.map(a => { const x = crear("button", a); x.type = "button"; x.setAttribute("aria-pressed", a === anyoVisto); x.onclick = () => { anyoVisto = a; pintarAnyo(); }; return x; }));
+    caja.append(b);
+  }
+}
 function pintarDiario() {
+  pintarAnyo();
   const aprende = $("dAprende"), sesiones = $("dSesiones"), si = leer("misLimites", true), filas = [];
   DEPORTES.forEach((s, i) => {
     const n = conDatos(s.nombre).length, lista = cambios(s, BASE[i]), f = crear("div", "", "sesion"), x = document.createElement("div");
@@ -1559,6 +1700,7 @@ function mostrar(v) {
   for (const b of $("menu").children) b.toggleAttribute("aria-current", false), b.dataset.v === v && b.setAttribute("aria-current", "page");
   if (v === "olas") abrirZonas();
   if (v === "diario") abrirDiario();
+  if (v === "mapa") requestAnimationFrame(animar);
   scrollTo(0, v === "camaras" ? bajada : 0);
 }
 function ir(v) {
