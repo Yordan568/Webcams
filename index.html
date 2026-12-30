@@ -87,7 +87,7 @@
   #menu { position:absolute; z-index:5; top:calc(100% - 6px); right:8px; min-width:230px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px #0008; }
   #menu button { width:100%; justify-content:flex-start; gap:12px; padding:0 12px; font-size:16px; }
   #menu [aria-current=page] { background:var(--line); font-weight:600; }
-  #resumen { display:block; position:relative; width:calc(100% - 24px); max-width:560px; height:158px; margin:0 12px 12px; padding:0; border-radius:14px; background:linear-gradient(#17353f,#1f4b59); overflow:hidden; text-align:left; }
+  #resumen { display:block; position:relative; width:calc(100% - 24px); max-width:560px; height:158px; margin:0 12px 12px; padding:0; border-radius:14px; background:#17353f; overflow:hidden; text-align:left; }
   #resumenTexto { position:absolute; inset:0 0 auto; padding:10px 14px; font-size:15px; font-weight:600; line-height:1.3; }
   #resumenTexto::before { content:""; display:inline-block; width:10px; height:10px; margin-right:8px; border-radius:50%; background:var(--c,var(--soft)); }
   #mar { position:absolute; left:0; bottom:0; width:100%; height:118px; stroke:none; overflow:visible; }
@@ -133,7 +133,13 @@
   #mapaVarias button { margin:0 8px 8px 0; padding:0 14px; border:1px solid var(--line); border-radius:22px; }
   #mapaVarias button::before { content:""; width:10px; height:10px; margin-right:6px; border-radius:50%; background:var(--c,var(--soft)); }
   article { scroll-margin-top:66px; }
+  #mar .sombra { stroke:#0d2530; stroke-width:13; opacity:.55; }
   #mar .bicho { fill:none; stroke:#ffd27a; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
+  .titila { animation:titilar 3s ease-in-out infinite; }
+  .lluvia path { animation:llover .9s linear infinite; }
+  @keyframes titilar { 50% { opacity:.25; } }
+  @keyframes llover { to { transform:translate(-40px,150px); } }
+  @media (prefers-reduced-motion:reduce) { .titila, .lluvia path { animation:none; } }
   article.aqui { outline:3px solid var(--accent); }
   #vacio { margin:24px 20px; text-align:center; color:var(--soft); }
   .pestanas { display:flex; gap:8px; margin:10px 0 4px; }
@@ -997,10 +1003,69 @@ function pintarHoy() {
   // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
   escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 2.5 + (p.d.olas || .2) * 9), cada: Math.max(2.5, p.d.periodo || 4), viento: p.d.viento || 0 };
   const mar = $("mar");
-  mar.innerHTML = `${escena.modo === "calma" ? '<circle cx="34" cy="40" r="11" fill="#ffd27a"/>' : ""}<g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path fill="#28596a"/><path fill="#33758a"/><g class="bicho">${SURICATO[escena.modo]}</g><path fill="#4596ad"/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/>`;
+  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="bicho"><g class="sombra">${SURICATO[escena.modo].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g>${SURICATO[escena.modo]}</g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/>`;
   if (escena.viento >= 7) mar.querySelector(".rachas").innerHTML = Array.from({ length: Math.min(12, Math.round(escena.viento / 2.2)) }, (_, i) => `<path data-y="${30 + i * 37 % 48}" data-x="${i * 97 % 400}" opacity="${.25 + i % 3 * .15}"/>`).join("");
-  moverMar();
+  moverMar(); pedirCielo();
 }
+/* El cielo de ahora mismo frente a Alicante: el sol y la luna se calculan aquí (fórmulas aproximadas, error de menos de un grado)
+   y las nubes y la lluvia vienen de la previsión. De la dirección sale el sitio en la escena: este a la izquierda, oeste a la derecha */
+const ALICANTE = { lat: 38.36, lon: -.41 }, RAD = Math.PI / 180;
+let nubes = null, hayNubes = 0;
+function astro(asc, dec, dias) {
+  const h = (280.16 + 360.9856235 * dias + ALICANTE.lon) * RAD - asc, f = ALICANTE.lat * RAD;
+  return { alto: Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(h)) / RAD,
+    rumbo: (Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) / RAD + 540) % 360 };
+}
+function astros(ms) {
+  const dias = ms / 86400000 - 10957.5, e = 23.4397 * RAD;
+  const lugar = (l, b) => astro(Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)), dias);
+  const m = (357.5291 + .98560028 * dias) * RAD, sol = m + (1.9148 * Math.sin(m) + .02 * Math.sin(2 * m) + 102.9372 + 180) * RAD;
+  const ml = (134.963 + 13.064993 * dias) * RAD, luna = (218.316 + 13.176396 * dias + 6.289 * Math.sin(ml)) * RAD, b = 5.128 * Math.sin((93.272 + 13.22935 * dias) * RAD) * RAD;
+  return { sol: lugar(sol, 0), luna: lugar(luna, b), fase: (((luna - sol) / (2 * Math.PI)) % 1 + 1) % 1 }; // fase: 0 nueva, 0,5 llena
+}
+const mezcla = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+// Altura del sol y colores: arriba, horizonte y las tres capas de mar
+const CIELOS = [[-14, "#07141c", "#12303f", "#0f2a36", "#143846", "#1b4a5a"], [-5, "#12263c", "#6b4a68", "#1a3a49", "#214d5d", "#2a6072"], [1, "#1d4059", "#e08a5a", "#27505f", "#316b7d", "#417f91"], [10, "#1c5872", "#8fb3ac", "#28596a", "#33758a", "#4596ad"], [25, "#1d6383", "#5fb0c6", "#28657a", "#3584a0", "#48a3bf"]];
+async function pedirCielo() {
+  const g = leer("cielo1", null);
+  if (g && Date.now() - g.cuando < MEDIA_HORA) nubes = g.h;
+  else if (Date.now() - hayNubes > 300000) {
+    hayNubes = Date.now();
+    const [h] = await pedir("api.open-meteo.com/v1/forecast", "cloud_cover,precipitation", [ALICANTE], "&forecast_days=2");
+    if (h?.cloud_cover && h.precipitation) { nubes = h; guardar("cielo1", { cuando: Date.now(), h }); }
+  }
+  pintarCielo();
+}
+function pintarCielo(ms = Date.now()) {
+  const mar = $("mar"), cielo = mar.querySelector(".cielo"), ancho = mar.clientWidth;
+  if (!cielo || !ancho) return;
+  const { sol, luna, fase } = astros(ms), i = nubes ? nubes.time.findLastIndex(t => t * 1000 <= ms) : -1, cubierto = (nubes?.cloud_cover[i] || 0) / 100, lluvia = nubes?.precipitation[i] || 0;
+  let n = CIELOS.findIndex(c => c[0] > sol.alto); if (n < 0) n = CIELOS.length - 1; if (!n) n = 1;
+  const a = CIELOS[n - 1], b = CIELOS[n], k = Math.max(0, Math.min(1, (sol.alto - a[0]) / (b[0] - a[0]))), noche = Math.max(0, Math.min(1, (-4 - sol.alto) / 8));
+  // Con el cielo cubierto los colores se apagan hacia el gris
+  const gris = noche > .5 ? "#1a2a33" : "#4d6670", c = [1, 2, 3, 4, 5].map(j => mezcla(a[j], b[j], k)), arriba = mezcla(c[0], noche > .5 ? "#0e1a21" : "#2f4853", cubierto * .7), abajo = mezcla(c[1], gris, cubierto * .75);
+  $("resumen").style.background = `linear-gradient(${arriba} 30%, ${abajo} 88%)`;
+  const capas = mar.querySelectorAll(":scope > path"); [0, 1, 2].forEach(j => capas[j].setAttribute("fill", mezcla(c[j + 2], gris, cubierto * .3)));
+  const sitio = o => [Math.max(.06, Math.min(.94, (o.rumbo - 55) / 250)) * ancho, 96 - Math.min(60, o.alto) / 60 * 64];
+  let dibujo = "";
+  if (noche && cubierto < .95) dibujo += `<g fill="#f0f6f7" opacity="${(noche * (1 - cubierto)).toFixed(2)}">${Array.from({ length: 38 }, (_, j) => `<circle class="${j % 4 ? "" : "titila"}" style="animation-delay:-${j * 7 % 30 / 10}s" cx="${(j * 137.5 % ancho).toFixed(0)}" cy="${12 + j * 61 % 66}" r="${.5 + j % 3 * .35}"/>`).join("")}</g>`;
+  if (luna.alto > 0 && noche > .1) {
+    // Parte iluminada: medio disco más el arco que lo cierra. En el hemisferio norte crece por la derecha
+    const [x, y] = sitio(luna), q = Math.cos(2 * Math.PI * fase), crece = fase < .5, R = 9;
+    dibujo += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${((.35 + noche * .65) * (1 - cubierto * .6)).toFixed(2)}"><circle r="${R}" fill="#f0f6f7" opacity=".12"/><path fill="#f6f0dc" d="M0 ${-R}A${R} ${R} 0 0 ${crece ? 1 : 0} 0 ${R}A${(Math.abs(q) * R).toFixed(2)} ${R} 0 0 ${(q > 0) === crece ? 0 : 1} 0 ${-R}z"/></g>`;
+  }
+  if (sol.alto > -4) { const [x, y] = sitio(sol); dibujo += `<g opacity="${(1 - cubierto * .75).toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="26" fill="#ffd27a" opacity=".16"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${sol.alto < 8 ? "#ffb066" : "#ffe09a"}"/></g>`; }
+  if (lluvia >= .1) dibujo += `<g class="lluvia" stroke="#cfe6ec" stroke-width="1.2" stroke-linecap="round" opacity=".6">${Array.from({ length: Math.min(60, 16 + Math.round(lluvia * 14)) }, (_, j) => `<path style="animation-delay:-${j * 37 % 90 / 100}s" d="M${(j * 71.3 % (ancho + 20)).toFixed(0)} ${-50 + j * 43 % 60}l-3 9"/>`).join("")}</g>`;
+  cielo.innerHTML = dibujo;
+  const cuantas = Math.round(cubierto * 7), color = mezcla(noche > .5 ? "#2c4350" : "#dfeaec", lluvia >= .1 ? "#5c717a" : "#b9c8cc", cubierto * .6);
+  mar.querySelector(".nubes").innerHTML = Array.from({ length: cuantas }, (_, j) => `<g fill="${noche > .5 ? "#33495a" : color}" opacity="${.55 + j % 2 * .2}" data-x="${j * 149 % 560}" data-y="${14 + j * 23 % 44}" data-e="${.7 + j % 3 * .25}"><ellipse rx="26" ry="8"/><ellipse cx="-9" cy="-6" rx="11" ry="8"/><ellipse cx="8" cy="-8" rx="13" ry="10"/></g>`).join("");
+  colocarNubes(Date.now() / 1000);
+}
+function colocarNubes(t) {
+  const mar = $("mar"), ancho = mar.clientWidth;
+  for (const g of mar.querySelectorAll(".nubes g")) g.setAttribute("transform", `translate(${((+g.dataset.x + t * (1 + (escena?.viento || 0) * .25)) % (ancho + 100) - 50).toFixed(1)} ${g.dataset.y}) scale(${g.dataset.e})`);
+}
+setInterval(() => { if (!document.hidden && vista === "camaras" && escena) pedirCielo(); }, 60000);
 function moverMar() {
   cancelAnimationFrame(ola);
   const mar = $("mar"), e = escena, ancho = mar.clientWidth;
@@ -1027,7 +1092,7 @@ function moverMar() {
     if (vista !== "camaras" || !frente.isConnected) return;
     ola = requestAnimationFrame(seguir);
     if (document.hidden || ahora - antes < 30 || scrollY > 300) return;
-    antes = ahora; pintar(ahora / 1000);
+    antes = ahora; pintar(ahora / 1000); colocarNubes(Date.now() / 1000);
   };
   ola = requestAnimationFrame(seguir);
 }
@@ -1174,7 +1239,7 @@ function ponerReloj(mejor) {
   mapa.append(caja, nota);
   requestAnimationFrame(animar);
 }
-addEventListener("resize", () => vista === "mapa" ? animar() : moverMar());
+addEventListener("resize", () => { if (vista === "mapa") animar(); else { moverMar(); pintarCielo(); } });
 function irA(t) {
   ir("camaras");
   if (!pasa(t.cam, filtro)) { filtro = "todas"; guardar("filtro", filtro); filtrar(); }
@@ -1797,7 +1862,7 @@ function mostrar(v) {
   if (v === "olas") abrirZonas();
   if (v === "diario") abrirDiario();
   if (v === "mapa") requestAnimationFrame(animar);
-  if (v === "camaras") requestAnimationFrame(moverMar);
+  if (v === "camaras") requestAnimationFrame(() => { moverMar(); pintarCielo(); });
   scrollTo(0, v === "camaras" ? bajada : 0);
 }
 function ir(v) {
