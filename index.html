@@ -183,8 +183,9 @@
   .campos { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   .campos label { display:block; min-width:0; font-size:13px; color:var(--soft); }
   .campos label:first-child { grid-column:1/-1; }
-  .campos select, .campos input { display:block; width:100%; min-width:0; min-height:44px; margin-top:4px; padding:0 6px 0 8px; box-sizing:border-box; font:inherit; font-size:16px; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:12px; color-scheme:dark; }
+  .campos select, .campos input, .campos textarea { display:block; width:100%; min-width:0; min-height:44px; margin-top:4px; padding:0 6px 0 8px; box-sizing:border-box; font:inherit; font-size:16px; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:12px; color-scheme:dark; }
   .pregunta { margin:14px 0 0; font-size:13px; color:var(--soft); }
+  .campos textarea { padding:8px; line-height:1.4; resize:vertical; } .notar { display:flex; align-items:center; gap:10px; margin-top:6px; } .notar button { flex:none; width:52px; font-size:22px; border:1px solid var(--line); border-radius:22px; } .notar output { flex:1; text-align:center; font-size:16px; } #dCancelar { width:100%; margin-top:8px; } .sesion .mando { display:flex; flex-direction:column; } .sesion .dicho { overflow-wrap:anywhere; white-space:pre-line; margin-top:4px; }
   .opciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
   .opciones button { flex:1 1 auto; padding:0 12px; border:1px solid var(--line); border-radius:22px; white-space:nowrap; }
   .opciones [class^=n]::before { content:""; width:10px; height:10px; margin-right:7px; border-radius:50%; background:var(--c); box-shadow:0 0 0 1.5px #0d2530; }
@@ -203,9 +204,9 @@
   .principal { width:100%; margin-top:16px; border-radius:22px; background:var(--accent); color:#0d2530; font-weight:600; }
   .borde { padding:0 16px; border:1px solid var(--line); border-radius:22px; }
   .sesion { display:flex; align-items:flex-start; gap:8px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.4; }
-  .sesion > div { flex:1; min-width:0; }
+  .sesion > div:first-child { flex:1; min-width:0; }
   .sesion b, .sesion span { display:block; }
-  .sesion .notas { display:flex; }
+  .sesion .notas { display:flex; } .sesion .notas span { white-space:normal; }
   .sesion button { flex:none; padding:0 8px; color:var(--soft); font-size:13px; }
   #parecido { display:flex; width:calc(100% - 24px); justify-content:flex-start; margin:0 12px 12px; padding:8px 14px; background:var(--card); text-align:left; }
   #parecido svg { flex:none; width:16px; height:16px; margin:0 8px 0 -3px; color:var(--accent); fill:currentColor; }
@@ -444,14 +445,17 @@
 </section>
 <section id="vDiario" hidden>
   <div id="dParecidos" class="panel" hidden></div>
-  <form id="dForma" class="panel"><h2>Apuntar una sesión</h2>
+  <form id="dForma" class="panel"><h2 id="dTitulo">Apuntar una sesión</h2>
     <p>El viento y las olas de esa hora se guardan solos.</p>
     <div class="campos"><label>Spot<select id="dSitio"></select></label>
       <label>Día<input id="dDia" type="date" required></label><label>Hora<select id="dHora"></select></label></div>
     <p class="pregunta">Deporte</p><div id="dDeporte" class="deportes"></div>
     <p class="pregunta">¿Cómo estuvo?</p><div id="dNota" class="opciones"></div>
-    <div id="dPorque" hidden><p class="pregunta">¿Qué falló?</p><div id="dCausa" class="opciones"></div></div>
-    <button class="principal" type="submit">Guardar sesión</button>
+    <div id="dPorque" hidden><p class="pregunta" id="dPega">¿Qué falló?</p><div id="dCausa" class="opciones"></div></div>
+    <p class="pregunta" id="dNotado"></p><div class="notar"><button type="button" id="dMenos" aria-label="Menos">−</button><output id="dCuanto"></output><button type="button" id="dMas" aria-label="Más">+</button></div>
+    <div class="campos"><label>Material (si quieres)<input id="dMaterial" maxlength="60" list="dUsado" placeholder="Ala y tabla" autocomplete="off"></label><datalist id="dUsado"></datalist></div>
+    <div class="campos"><label>Notas (si quieres)<textarea id="dTexto" rows="3" maxlength="600" placeholder="Lo que quieras recordar. Puedes dictarlo con el micrófono del teclado."></textarea></label></div>
+    <button id="dGuardar" class="principal" type="submit">Guardar sesión</button><button id="dCancelar" class="borde" type="button" hidden>Cancelar</button>
     <p id="dAviso" role="status"></p>
   </form>
   <div id="dAnyo" class="panel"></div>
@@ -2590,7 +2594,8 @@ async function abrirZonas() {
 }
 
 /* ----- Diario de sesiones: se guarda en este navegador. Con tus notas se ajustan los límites de DEPORTES -----
-   Cada sesión: { id, sitio, cam, t, deporte, r: 0 mal, 1 justo, 2 bien, causa, h: viento y olas previstos a esa hora } */
+   Cada sesión: { id, sitio, cam, t, deporte, r: 0 mal, 1 justo, 2 bien, causa, h: viento y olas previstos a esa hora }
+   Y si se quiere: pegas (lista; causa sale de ellas y es lo que mira el ajuste), notado (nudos o metros que notaste), material, texto */
 const MIN_SESIONES = 10; // con menos sesiones de un deporte no se tocan sus límites
 const BASE = JSON.parse(JSON.stringify(DEPORTES));
 const esSesion = s => s && typeof s === "object" && s.id && typeof s.sitio === "string" && num(s.t) && [0, 1, 2].includes(s.r)
@@ -2605,7 +2610,15 @@ const horasDe = sitio => sitio.startsWith("spot|") ? SITIOS.find(t => "spot|" + 
 const completa = s => num(s.h?.viento) && num(s.h?.olas);
 const crear = (tipo, texto = "", clase = "") => { const e = document.createElement(tipo); e.textContent = texto; e.className = clase; return e; };
 const fechaCorta = t => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", ...(Date.now() / 1000 - t > 15552e3 ? { year: "numeric" } : {}), timeZone: "Europe/Madrid" }).format(t * 1000);
-const causas = s => [["poco", s.viento ? "Faltó viento" : "Faltaron olas"], ...(s.viento ? [] : [["olas", "Olas muy grandes"]]), ["viento", "Demasiado viento"], ["otra", "Otra cosa"]];
+const causas = s => [["poco", s.viento ? "Faltó viento" : "Faltaron olas"], ...(s.viento ? [["rachas", "Racheado"], ["orilla", "Desventado en la orilla"]] : [["olas", "Olas muy grandes"], ["cruzado", "Olas desordenadas"]]),
+  ["viento", "Demasiado viento"], ...(s.viento ? [["picado", "Mar picado"]] : []), ["corriente", "Corriente"], ["gente", "Mucha gente"], ["otra", "Otra cosa"]];
+const pegasDe = s => Array.isArray(s.pegas) ? s.pegas : s.causa ? [s.causa] : [], causaDe = (r, pegas) => r === 2 ? null : ["poco", "viento", "olas"].find(k => pegas.includes(k)) || "otra";
+const cuanto = (v, aire) => aire ? `${Math.round(v)} nudos` : `${coma(v)} m`;
+// Con lo que notaste se contesta sola la pregunta de si había más o menos de lo previsto
+function contrastar(s) {
+  const aire = s.deporte === "Wingfoil", campo = aire ? "viento" : "olas", v = s.h?.[campo]; if (!num(s.notado) || !num(v)) return;
+  const dif = s.notado - v, margen = aire ? 2 : Math.max(.2, v * .25); s.real = { ...s.real, [campo]: Math.abs(dif) <= margen + 1e-6 ? 0 : Math.sign(dif) };
+}
 function guardarDiario() {
   guardar("diario", diario);
   return leerDiario().length === diario.length;
@@ -2710,7 +2723,7 @@ async function completar(s) {
   const d = conPlus(horasZona(await pedirModelos([s.cam], null, `&start_date=${dia}&end_date=${dia}&cell_selection=sea`), 0, true).find(d => d.t === s.t) || {}, SPOTS.find(c => "spot|" + c.nombre === s.sitio)), h = { ...s.h };
   for (const c of ["viento", "dir", "racha", ...Object.keys(CAMPOS)]) if (num(d[c])) h[c] = d[c];
   const suya = diario.find(x => x.id === s.id); // puede haberse borrado mientras tanto
-  if (suya) { suya.h = h; guardarDiario(); }
+  if (suya) { suya.h = h; contrastar(suya); guardarDiario(); }
 }
 // Open-Meteo guarda unos tres meses hacia atrás
 const recuperable = s => !completa(s) && Date.now() / 1000 - s.t < 80 * 86400;
@@ -2785,6 +2798,13 @@ function fallos(nombre) {
   }
   return frases;
 }
+// Pegas que se repiten en un sitio con el mismo viento
+function manias() {
+  const grupos = new Map();
+  for (const s of diario) if (num(s.h?.dir)) { const k = [s.cam.nombre, s.deporte, alRumbo(s.h.dir)].join("|"); grupos.set(k, [...(grupos.get(k) || []), s]); }
+  return [...grupos].filter(([, g]) => g.length >= 3).flatMap(([k, g]) => { const [sitio, dep, rumbo] = k.split("|"), l = causas(BASE.find(b => b.nombre === dep)).filter(([c]) => c !== "otra" && g.filter(s => pegasDe(s).includes(c)).length / g.length > .5);
+    return l.length ? [`En ${sitio}, ${enFrase(dep)} con viento del ${rumbo}: ${l.map(([c, t]) => `${t.toLowerCase()} (${g.filter(s => pegasDe(s).includes(c)).length} de ${g.length} veces)`).join(", ")}.`] : []; });
+}
 function pintarAprende() {
   const aprende = $("dAprende"), si = leer("misLimites", true), filas = [];
   DEPORTES.forEach((s, i) => {
@@ -2793,7 +2813,7 @@ function pintarAprende() {
       : lista.length ? lista.join(". ") + "." : `${n} sesiones: los límites de partida encajan con las tuyas, o aún faltan días malos para comparar.`, "soft"));
     f.append(x); filas.push(f);
   });
-  aprende.replaceChildren(crear("h2", "Lo que aprende de ti"), crear("p", "Los colores de toda la página se ajustan solos a tus notas. Apunta también los días malos: enseñan tanto como los buenos."), ...filas, ...[...patrones(), ...[...new Set(diario.map(s => s.cam.nombre))].flatMap(fallos)].map(t => crear("p", t)));
+  aprende.replaceChildren(crear("h2", "Lo que aprende de ti"), crear("p", "Los colores de toda la página se ajustan solos a tus notas. Apunta también los días malos: enseñan tanto como los buenos."), ...filas, ...[...patrones(), ...manias(), ...[...new Set(diario.map(s => s.cam.nombre))].flatMap(fallos)].map(t => crear("p", t)));
   if (DEPORTES.some(s => conDatos(s.nombre).length >= MIN_SESIONES)) {
     const b = crear("button", si ? "Volver a los límites de partida" : "Usar mis límites", "borde");
     b.type = "button"; b.style.marginTop = "8px"; b.onclick = () => { guardar("misLimites", !si); cambioDiario(); };
@@ -2806,18 +2826,22 @@ function pintarDiario() {
   sesiones.hidden = !diario.length;
   const orden = [...diario].sort((a, b) => b.t - a.t), fila = s => {
     const f = crear("div", "", "sesion"), x = document.createElement("div"), n = crear("span", "", "notas"), b = crear("button", "Borrar"), d = s.h || {};
-    n.append(crear("span", `${s.deporte} ${s.r ? NOTAS[s.r] : "mal"}` + (s.r < 2 && s.causa ? `: ${causas(BASE.find(z => z.nombre === s.deporte)).find(c => c[0] === s.causa)?.[1].toLowerCase()}` : ""), "n" + s.r));
+    n.append(crear("span", `${s.deporte} ${s.r ? NOTAS[s.r] : "mal"}` + (pegasDe(s).length ? `: ${causas(BASE.find(z => z.nombre === s.deporte)).filter(c => pegasDe(s).includes(c[0])).map(c => c[1].toLowerCase()).join(", ")}` : ""), "n" + s.r));
     x.append(crear("b", `${s.cam.nombre}, ${fechaCorta(s.t)} a las ${hora(s.t)}`), n);
     if (num(d.viento)) x.append(crear("span", "Viento " + vientoTxt(d, s.cam), "soft"));
     if (num(d.olas)) x.append(crear("span", "Olas " + olasTxt(d), "soft"));
+    if (num(s.notado)) x.append(crear("span", `Notaste unos ${cuanto(s.notado, s.deporte === WINGFOIL.nombre)}`, "soft"));
+    if (s.material) x.append(crear("span", String(s.material), "soft"));
+    if (s.texto) x.append(crear("span", String(s.texto), "dicho"));
     if (completa(s)) x.append(preguntaReal(s));
     if (!completa(s)) x.append(crear("span", recuperable(s) ? "Faltan datos de esa hora. Se pedirán otra vez solos." : "Sin todos los datos de esa hora: no cuenta para el ajuste.", "soft"));
     b.type = "button"; b.setAttribute("aria-label", "Borrar la sesión de " + s.cam.nombre + " del " + fechaCorta(s.t));
     b.onclick = () => {
       if (b.textContent === "Borrar") { b.textContent = "¿Borrar?"; b.style.color = "var(--accent)"; setTimeout(() => { b.textContent = "Borrar"; b.style.color = ""; }, 4000); return; }
-      diario = diario.filter(z => z.id !== s.id); guardarDiario(); cambioDiario();
+      diario = diario.filter(z => z.id !== s.id); if (apunte.edita === s.id) limpiarForma(); guardarDiario(); cambioDiario();
     };
-    f.append(x, b); return f;
+    const e = crear("button", "Editar"), m = crear("div", "", "mando"); e.type = "button"; e.setAttribute("aria-label", "Editar la sesión de " + s.cam.nombre + " del " + fechaCorta(s.t)); e.onclick = () => editar(s);
+    m.append(e, b); f.append(x, m); return f;
   };
   sesiones.replaceChildren(crear("h2", diario.length === 1 ? "1 sesión" : diario.length + " sesiones"), ...orden.slice(0, 5).map(fila));
   if (orden.length > 5) {
@@ -2828,7 +2852,7 @@ function pintarDiario() {
 }
 
 // Formulario
-const apunte = { deporte, r: null, causa: null };
+const apunte = { deporte, r: null, pegas: [], notado: null, edita: null };
 function opciones(caja, lista, elegido, alElegir) {
   caja.replaceChildren(...lista.map(([valor, texto, clase]) => {
     const b = crear("button", texto, clase || "");
@@ -2838,11 +2862,26 @@ function opciones(caja, lista, elegido, alElegir) {
   }));
 }
 function pintarForma() {
-  opciones($("dDeporte"), DEPORTES.map(s => [s, s.nombre]), apunte.deporte, v => { apunte.deporte = v; apunte.causa = null; });
-  opciones($("dNota"), [[0, "Mal", "n0"], [1, "Justo", "n1"], [2, "Bien", "n2"]], apunte.r, v => { apunte.r = v; if (v === 2) apunte.causa = null; });
-  $("dPorque").hidden = !(apunte.r < 2) || apunte.r === null;
-  opciones($("dCausa"), causas(apunte.deporte), apunte.causa, v => { apunte.causa = v; });
+  opciones($("dDeporte"), DEPORTES.map(s => [s, s.nombre]), apunte.deporte, v => { if (apunte.deporte !== v) { apunte.deporte = v; apunte.pegas = []; apunte.notado = null; } });
+  opciones($("dNota"), [[0, "Mal", "n0"], [1, "Justo", "n1"], [2, "Bien", "n2"]], apunte.r, v => { apunte.r = v; });
+  const aire = !!apunte.deporte.viento; $("dPorque").hidden = apunte.r === null; $("dPega").textContent = apunte.r === 2 ? "¿Alguna pega? (si quieres)" : "¿Qué falló? Puedes marcar varias";
+  opciones($("dCausa"), causas(apunte.deporte), null, v => { apunte.pegas = apunte.pegas.includes(v) ? apunte.pegas.filter(x => x !== v) : [...apunte.pegas, v]; });
+  causas(apunte.deporte).forEach(([k], i) => $("dCausa").children[i].setAttribute("aria-pressed", apunte.pegas.includes(k)));
+  $("dNotado").textContent = aire ? "¿Cuánto viento notaste? (si quieres)" : "¿Qué olas viste? (si quieres)"; $("dCuanto").textContent = num(apunte.notado) ? "Unos " + cuanto(apunte.notado, aire) : "Sin apuntar";
+  $("dMaterial").placeholder = aire ? "Ala y tabla" : "Tabla"; $("dUsado").replaceChildren(...[...new Set(diario.filter(s => s.deporte === apunte.deporte.nombre && s.material).map(s => String(s.material)))].slice(-6).map(t => new Option(t)));
+  $("dGuardar").textContent = apunte.edita ? "Guardar los cambios" : "Guardar sesión"; $("dCancelar").hidden = !apunte.edita; $("dTitulo").textContent = apunte.edita ? "Editar la sesión" : "Apuntar una sesión";
 }
+for (const [id, k] of [["dMenos", -1], ["dMas", 1]]) $(id).onclick = () => { // por debajo del mínimo vuelve a "Sin apuntar"
+  const aire = !!apunte.deporte.viento, [min, max, paso, medio] = aire ? [3, 45, 1, 12] : [.2, 4, .1, .8], v = num(apunte.notado) ? Math.round((apunte.notado + k * paso) * 10) / 10 : k > 0 ? medio : null;
+  apunte.notado = v === null || v < min ? null : Math.min(max, v); pintarForma(); };
+function limpiarForma() { Object.assign(apunte, { r: null, pegas: [], notado: null, edita: null }); $("dMaterial").value = $("dTexto").value = ""; pintarForma(); }
+function editar(s) {
+  const op = $("dSitio"), dia = FECHA.format(s.t * 1000); if (![...op.options].some(o => o.value === s.sitio)) op.append(new Option(s.cam.nombre, s.sitio));
+  Object.assign(apunte, { deporte: DEPORTES.find(d => d.nombre === s.deporte), r: s.r, pegas: [...pegasDe(s)], notado: num(s.notado) ? s.notado : null, edita: s.id });
+  if (dia < $("dDia").min) $("dDia").min = dia; op.value = s.sitio; $("dDia").value = dia; $("dHora").value = +HORA.format(s.t * 1000).slice(0, 2); $("dMaterial").value = s.material || ""; $("dTexto").value = s.texto || "";
+  $("dAviso").textContent = ""; pintarForma(); $("dForma").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("dCancelar").onclick = () => { limpiarForma(); $("dAviso").textContent = "Sin cambios."; };
 // De día y hora en España a segundos; prueba el horario de invierno y el de verano
 function segundos(dia, h) {
   const utc = Date.parse(dia + "T00:00Z") / 1000 + h * 3600;
@@ -2878,16 +2917,20 @@ $("dForma").onsubmit = async e => {
   e.preventDefault();
   const aviso = $("dAviso"), sitio = $("dSitio").value, t = segundos($("dDia").value, +$("dHora").value), decir = x => { aviso.textContent = x; };
   if (apunte.r === null) return decir("Falta decir cómo estuvo.");
-  if (apunte.r < 2 && !apunte.causa) return decir("Falta decir qué falló. Si no fue el viento ni las olas, elige «Otra cosa».");
+  if (apunte.r < 2 && !apunte.pegas.length) return decir("Falta decir qué falló. Si no fue el viento ni las olas, elige otra pega o «Otra cosa».");
   if (!t) return decir("Revisa el día y la hora.");
   if (t > Date.now() / 1000) return decir("Esa hora aún no ha llegado.");
-  if (diario.some(s => s.sitio === sitio && s.t === t && s.deporte === apunte.deporte.nombre)) return decir("Esa sesión ya está apuntada.");
-  const { nombre, lat, lon, mira, abre } = LUGARES.find(l => l[0] === sitio)[1];
-  const s = { id: Date.now().toString(36).padStart(9, "0") + Math.random().toString(36).slice(2, 5), sitio, cam: { nombre, lat, lon, mira, abre }, t, deporte: apunte.deporte.nombre, r: apunte.r, causa: apunte.causa };
-  diario.push(s);
-  if (!guardarDiario()) { diario.pop(); return decir("No se ha podido guardar: Chrome no deja guardar datos de esta página."); }
+  if (diario.some(s => s.id !== apunte.edita && s.sitio === sitio && s.t === t && s.deporte === apunte.deporte.nombre)) return decir("Esa sesión ya está apuntada.");
+  const vieja = diario.find(s => s.id === apunte.edita), misma = vieja?.sitio === sitio && vieja.t === t, { nombre, lat, lon, mira, abre } = misma ? vieja.cam : (LUGARES.find(l => l[0] === sitio)?.[1] || vieja.cam);
+  const orden = causas(apunte.deporte).map(c => c[0]).filter(c => apunte.pegas.includes(c)), material = $("dMaterial").value.trim(), texto = $("dTexto").value.trim();
+  const s = { id: vieja?.id || Date.now().toString(36).padStart(9, "0") + Math.random().toString(36).slice(2, 5), sitio, cam: { nombre, lat, lon, mira, abre }, t, deporte: apunte.deporte.nombre, r: apunte.r, causa: causaDe(apunte.r, orden), pegas: orden,
+    ...(num(apunte.notado) ? { notado: apunte.notado } : {}), ...(material ? { material } : {}), ...(texto ? { texto } : {}), ...(misma && vieja.h ? { h: vieja.h } : {}), ...(misma && vieja.real ? { real: vieja.real } : {}) };
+  contrastar(s);
+  const antes = diario; diario = vieja ? diario.map(x => x.id === s.id ? s : x) : [...diario, s];
+  if (!guardarDiario()) { diario = antes; return decir("No se ha podido guardar: Chrome no deja guardar datos de esta página."); }
   navigator.storage?.persist?.().catch(() => {}); // pide al navegador que no lo borre por falta de espacio
-  apunte.r = apunte.causa = null; pintarForma(); pintarDiario();
+  limpiarForma(); pintarDiario();
+  if (vieja && completa(s)) { cambioDiario(); return decir("Cambios guardados."); }
   decir("Sesión guardada. Buscando el viento y las olas de esa hora…");
   await completar(s); cambioDiario();
   decir(completa(diario.find(x => x.id === s.id) || {}) ? "Sesión guardada. Más abajo puedes decir si había más o menos de lo previsto." : "Sesión guardada. Faltan datos de esa hora y se pedirán otra vez solos.");
