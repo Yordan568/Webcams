@@ -262,6 +262,16 @@
   #mTiempo { display:flex; align-items:flex-start; gap:6px; margin-top:6px; } #mPlay { flex:none; width:44px; height:44px; padding:0; border-radius:50%; background:var(--accent); color:#0d2530; } #mCarril { position:relative; flex:1; min-width:0; padding-bottom:20px; }
   #mBarra { display:block; width:100%; height:40px; margin:0; accent-color:var(--accent); } #mDias { position:absolute; left:0; right:28px; bottom:0; height:26px; } #mDias button { position:absolute; min-height:26px; padding:0 4px; font-size:12px; color:var(--soft); white-space:nowrap; }
   #mPie { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:2px; font-size:10px; color:var(--soft); } #mHora { flex:none; font-size:15px; font-weight:600; color:var(--text); font-variant-numeric:tabular-nums; }
+  #mPanel { padding:10px; border-radius:18px; background:#16343ff2; } #mPanel [hidden], #mPanel[hidden], #mLinea[hidden] { display:none; }
+  .rFila { display:flex; align-items:center; gap:4px; } .rFila select { flex:1; min-width:0; min-height:40px; padding:0 6px 0 9px; border-radius:12px; border:1px solid var(--line); background:#0d2530; color:var(--text); font-family:inherit; font-size:13px; font-weight:600; appearance:none; text-overflow:ellipsis; } .rFila button { flex:none; width:34px; min-height:40px; padding:0; font-size:22px; }
+  #rTexto { margin:8px 2px 3px; font-size:14px; line-height:1.35; } #rTexto .chapa { display:inline-block; margin-right:7px; } #rDatos { margin:0 2px; min-height:20px; } #rDatos .ojo { color:#ffb59d; white-space:normal; }
+  #rBotones { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } #rBotones button, #rParar { flex:1 1 auto; min-height:40px; padding:0 10px; border-radius:20px; border:1px solid var(--line); font-size:13px; white-space:nowrap; } #rCorrer:not(:disabled) { background:var(--accent); color:#0d2530; font-weight:600; } #rCorrer:disabled { opacity:.45; }
+  #rViaje { display:flex; align-items:center; gap:10px; } #rCuenta { flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; font-size:16px; font-variant-numeric:tabular-nums; } #rCuenta small { width:100%; font-size:13px; color:var(--soft); } #rParar { flex:none; }
+  #mVentanas { position:absolute; left:8px; right:8px; top:5px; height:4px; pointer-events:none; } #mVentanas i { position:absolute; top:0; bottom:0; background:var(--c); }
+  .clavo { display:flex; flex-direction:column; align-items:center; cursor:grab; } #vMapa .clavo { pointer-events:auto; } .clavo b { padding:4px 10px; border-radius:14px; background:#f0f6f7; color:#0d2530; font-size:12px; box-shadow:0 2px 8px #0006; } .clavo.fin b { background:var(--accent); } .clavo i { width:3px; height:16px; background:#f0f6f7; border-radius:0 0 2px 2px; } .clavo.fin i { background:var(--accent); }
+  .corredor { width:58px; height:80px; transition:opacity .4s; } .corredor.lejos { opacity:0 !important; } .corredor svg { width:100%; height:100%; stroke:#ffd27a; overflow:visible; } .corredor .sombra { stroke:#0d2530; stroke-width:17; } .enViaje .corredor { width:88px; height:122px; } .enViaje .clavo b { opacity:.85; }
+  .conRuta .mSpot span, .conRuta .mCifra { visibility:hidden; } .enViaje #mDeportes, .enViaje #mLeyenda, .enViaje #mLado, .enViaje #mTiempo { opacity:0; pointer-events:none; visibility:hidden; } #mDeportes, #mLeyenda, #mLado { transition:opacity .5s; }
+  @media (max-height:660px) { #mLado { gap:5px; } #mLado button { width:40px; height:40px; min-height:0; } }
   .mNombre, .mCifra, .mSpot span { font-size:12px; font-weight:600; white-space:nowrap; text-shadow:0 0 3px #0d2530, 0 0 3px #0d2530, 0 0 6px #0d2530; } .mNombre { padding-right:6px; color:#ffeccb; }
   .mCifra { display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 4px; border-radius:11px; background:#0d2530b8; font-size:13px; text-shadow:none; } .mCifra svg { stroke:#f0f6f7; filter:drop-shadow(0 0 2px #0d2530); }
   .mSpot, .mCam { pointer-events:auto !important; padding:0; min-height:0; width:36px; height:36px; background:none; } .mSpot i { display:block; width:14px; height:14px; border-radius:50%; border:2px solid #0d2530; background:var(--c,var(--soft)); box-shadow:0 0 0 1px #ffffff66; }
@@ -315,10 +325,15 @@
   <p id="mCarga">Cargando el mapa…</p><p id="mAviso" hidden></p>
   <div id="mDeportes" class="deportes"></div>
   <div id="mLeyenda"><div id="mCapa" role="group" aria-label="Qué se ve en el mar"><button type="button" data-capa="viento">Viento</button><button type="button" data-capa="olas">Olas</button></div><div id="mEscala" role="img"></div></div>
-  <div id="mLado"><button id="mNorte" type="button" aria-label="Poner el norte arriba"><svg viewBox="0 0 24 24"><path d="M12 3l4 9H8z" fill="#f0776c" stroke="none"/><path d="M12 21l4-9H8z" fill="#f0f6f7" stroke="none"/></svg></button><button id="mInclina" type="button" aria-label="Inclinar o poner plano">3D</button><button id="mLejos" type="button" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="mCamaras" type="button" aria-label="Ver las webcams" aria-pressed="false"></button><button id="mAyuda" type="button" aria-label="Qué se ve en el mapa">?</button></div>
-  <div id="mInfo" hidden><p><b>Moverse.</b> Arrastra con un dedo, pellizca para acercarte y desliza dos dedos a la vez hacia arriba para inclinar. Toca un spot para volar hasta él.</p><p><b>Viento u olas.</b> Con los botones de arriba eliges qué ver. Al cambiar de deporte se pone solo: viento con wingfoil, olas con surf y SUP foil.</p><p><b>Viento.</b> Los trazos van hacia donde sopla. Cuanto más viento, más trazos, más largos y más rápidos. El color dice los nudos: azul, no llega a 8; verde, de 10 a 16; amarillo, unos 20; naranja, 25; rojo, 30 o más.</p><p><b>Olas.</b> Van hacia donde marca la previsión, con más separación cuanto más largo es el periodo. Se mueven algo más rápido que en la realidad, para que se vea la dirección. De lejos, el color es la altura: de azul, poca, a amarillo y rojo, mucha. De cerca se ve cómo se doblan, qué tapan los cabos y dónde rompen. Es una simulación: la orilla es real, pero supone fondo de arena y no conoce rocas ni bancos.</p><p><b>De dónde sale.</b> En la costa, la media de cuatro modelos; mar adentro, el europeo. Motor: MapLibre. Fotos: PNOA, CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noopener">scne.es</a>. Alturas: EU-DEM (Copernicus, Unión Europea), SRTM y GMTED2010 (USGS), ETOPO1 (NOAA). Orilla: ESA WorldCover 2021, contiene datos de Copernicus Sentinel. </p></div>
+  <div id="mLado"><button id="mNorte" type="button" aria-label="Poner el norte arriba"><svg viewBox="0 0 24 24"><path d="M12 3l4 9H8z" fill="#f0776c" stroke="none"/><path d="M12 21l4-9H8z" fill="#f0f6f7" stroke="none"/></svg></button><button id="mInclina" type="button" aria-label="Inclinar o poner plano">3D</button><button id="mLejos" type="button" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="mCamaras" type="button" aria-label="Ver las webcams" aria-pressed="false"></button><button id="mRuta" type="button" aria-label="Rutas de downwind" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5.500" cy="18.500" r="2"/><path d="M7.500 18.500h7a3.500 3.500 0 0 0 0-7h-5a3.500 3.500 0 0 1 0-7h9M15.500 1.500l3 3-3 3"/></svg></button><button id="mAyuda" type="button" aria-label="Qué se ve en el mapa">?</button></div>
+  <div id="mInfo" hidden><p><b>Moverse.</b> Arrastra con un dedo, pellizca para acercarte y desliza dos dedos a la vez hacia arriba para inclinar. Toca un spot para volar hasta él.</p><p><b>Viento u olas.</b> Con los botones de arriba eliges qué ver. Al cambiar de deporte se pone solo: viento con wingfoil, olas con surf y SUP foil.</p><p><b>Viento.</b> Los trazos van hacia donde sopla. Cuanto más viento, más trazos, más largos y más rápidos. El color dice los nudos: azul, no llega a 8; verde, de 10 a 16; amarillo, unos 20; naranja, 25; rojo, 30 o más.</p><p><b>Olas.</b> Van hacia donde marca la previsión, con más separación cuanto más largo es el periodo. Se mueven algo más rápido que en la realidad, para que se vea la dirección. De lejos, el color es la altura: de azul, poca, a amarillo y rojo, mucha. De cerca se ve cómo se doblan, qué tapan los cabos y dónde rompen. Es una simulación: la orilla es real, pero supone fondo de arena y no conoce rocas ni bancos.</p><p><b>Rutas de downwind.</b> El botón de la flecha en curva. Elige salida y llegada en las listas, arrastra las banderas o toca un spot para que sea la llegada. Verde, empuja bien; amarillo, justo; rojo, ese tramo no. Encima de la barra de horas se marcan los ratos que salen. Con wingfoil hacen falta unos 8 nudos y olas de 0,4 m; con SUP foil, y también con surf, 12 nudos y 0,4 m, siempre por detrás. El tiempo es a ojo, entre 15 y 22 km/h. Es una previsión en mar abierto: no conoce corrientes, barcos ni zonas prohibidas, y junto a la costa puede cambiar. Con viento que saca mar adentro, mejor no.</p><p><b>De dónde sale.</b> En la costa, la media de cuatro modelos; mar adentro, el europeo. Motor: MapLibre. Fotos: PNOA, CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noopener">scne.es</a>. Alturas: EU-DEM (Copernicus, Unión Europea), SRTM y GMTED2010 (USGS), ETOPO1 (NOAA). Orilla: ESA WorldCover 2021, contiene datos de Copernicus Sentinel. </p></div>
   <div id="mAbajo"><div id="mLinea"><button id="mAntes" type="button" aria-label="Spot anterior, hacia el norte">‹</button><div id="mFicha" aria-live="polite"></div><button id="mDespues" type="button" aria-label="Spot siguiente, hacia el sur">›</button></div>
-    <div id="mTiempo"><button id="mPlay" type="button"></button><div id="mCarril"><input id="mBarra" type="range" min="0" max="119" step="0.05" value="0" aria-label="Día y hora del mapa"><div id="mDias"></div></div></div><p id="mPie"><output id="mHora"></output><span>Fotos © PNOA-IGN, scne.es · Copernicus · ESA</span></p></div>
+    <div id="mPanel" hidden>
+      <div id="rMedio"><div class="rFila"><select id="rDe" aria-label="Salida"></select><button id="rGirar" type="button" aria-label="Cambiar el sentido"><svg viewBox="0 0 24 24"><path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4"/></svg></button><select id="rA" aria-label="Llegada"></select><button id="rCerrar" type="button" aria-label="Cerrar las rutas">×</button></div>
+        <p id="rTexto" aria-live="polite"></p><div id="rDatos" class="mDatos"></div></div>
+      <div id="rBotones"><button id="rCorrer" type="button">Recorrerla</button><button id="rMejor" type="button"></button><button id="rOtra" type="button">Buscar otra</button></div>
+      <div id="rViaje" hidden><div id="rCuenta"></div><button id="rParar" type="button">Parar</button></div></div>
+    <div id="mTiempo"><button id="mPlay" type="button"></button><div id="mCarril"><input id="mBarra" type="range" min="0" max="119" step="0.05" value="0" aria-label="Día y hora del mapa"><div id="mVentanas" aria-hidden="true"></div><div id="mDias"></div></div></div><p id="mPie"><output id="mHora"></output><span>Fotos © PNOA-IGN, scne.es · Copernicus · ESA</span></p></div>
 </section>
 <section id="vDiario" hidden>
   <div id="dParecidos" class="panel" hidden></div>
@@ -1458,7 +1473,7 @@ void main() {
   float l = 1. - (esViento > .5 ? .3 : .58) * noche; agua *= fin; sale = vec4(color * l * agua, alfa * agua);
 }`;
 function capaMar() {
-  let gl, prog, uni = {}, malla, trazos, antes = 0, reloj = 1, tex = {}, vistas = { reja: -1, cerca: -1, rompe: null };
+  let gl, prog, uni = {}, malla, trazos, cinta, antes = 0, reloj = 1, tex = {}, vistas = { reja: -1, cerca: -1, rompe: null };
   const crearTex = (nombre, filtro) => { const x = tex[nombre] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); for (const p of ["MIN", "MAG"]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${p}_FILTER`], filtro); for (const p of ["S", "T"]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_WRAP_" + p], gl.CLAMP_TO_EDGE); };
   return {
     id: "mar", type: "custom", renderingMode: "3d", matriz: null, ref: [0, 0],
@@ -1472,6 +1487,7 @@ function capaMar() {
       { const [p, u] = montar(TRAZO_V, TRAZO_F), v = gl.createVertexArray(), forma = gl.createBuffer(), datos = gl.createBuffer(), tira = []; for (let i = 0; i <= TRAZO; i++) tira.push(i / TRAZO, -1, i / TRAZO, 1);
         gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, forma); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tira), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, datos); for (const [i, n, o] of [[1, 4, 0], [2, 2, 16], [3, 2, 24]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); trazos = { p, u, v, datos }; }
+      { const [p, u] = montar(CINTA_V, CINTA_F), v = gl.createVertexArray(), datos = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, datos); for (const [i, n, o] of [[0, 4, 0], [1, 3, 16]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, o); } gl.bindVertexArray(null); cinta = { p, u, v, datos, n: 0, version: -1 }; }
       malla = gl.createVertexArray(); gl.bindVertexArray(malla); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
       vistas = { reja: -1, cerca: -1, rompe: null };
       for (const n of ["campoA", "campoB", "tMedi", "tGeneral", "tCerca", "tColor"]) crearTex(n, gl.LINEAR); crearTex("tRompe", gl.NEAREST);
@@ -1505,12 +1521,23 @@ function capaMar() {
       // De lejos el mar corre un poco más de lo real, para que se vea la dirección; de cerca, casi al ritmo del periodo
       const ahora = performance.now(), dt = quieto.matches ? 0 : Math.min(.07, (ahora - antes) / 1000); antes = ahora; reloj = (reloj + dt * (1.6 - .4 * Math.min(1, Math.max(0, (z - 11) / 3)))) % 3600; gl.uniform1f(uni.t, reloj);
       gl.uniform1f(uni.zoom, z); gl.uniform1f(uni.escala, z - 9.8); gl.uniform1f(uni.hayFotos, hayFotos ? 1 : 0); gl.uniform1f(uni.porPixel, mpt / (512 * 2 ** (z - 12))); gl.uniform1f(uni.ver, r.ver); gl.uniform1f(uni.segRompe, v?.seg || 5); gl.uniform1f(uni.hayCerca, cerca.d && z > 10.3 ? 1 : 0);
-      gl.uniform1f(uni.esViento, capa === "viento" ? 1 : 0); gl.uniform1f(uni.noche, cielo3.noche); gl.uniform3f(uni.luz, ...cielo3.luz);
+      gl.uniform1f(uni.esViento, capa === "viento" && !ruta.viaje ? 1 : 0); gl.uniform1f(uni.noche, cielo3.noche); gl.uniform3f(uni.luz, ...cielo3.luz);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
       gl.bindVertexArray(malla); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (capa === "viento") { const n = moverAire(M, dt), { p, u, v: caja, datos } = trazos, medio = [c.lng, c.lat];
+      if (capa === "viento" || ruta.viaje) { const n = moverAire(M, dt), { p, u, v: caja, datos } = trazos, medio = [c.lng, c.lat];
         if (n) { gl.useProgram(p); gl.bindVertexArray(caja); gl.bindBuffer(gl.ARRAY_BUFFER, datos); gl.bufferData(gl.ARRAY_BUFFER, datosAire.subarray(0, n * 8), gl.DYNAMIC_DRAW);
           const x = mundoX(medio[0]) - R[0], y = mundoY(medio[1]) - R[1]; gl.uniformMatrix4fv(u.M, false, M); gl.uniform2f(u.pantalla, $("mapaGl").clientWidth / 2, $("mapaGl").clientHeight / 2); gl.uniform1f(u.w0, M[3] * x + M[7] * y + M[15]); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (TRAZO + 1) * 2, n); } }
+      if (ruta.on && ruta.pts && ruta.ahora) {
+        const { p, u } = cinta, ps = ruta.pts; gl.useProgram(p); gl.bindVertexArray(cinta.v); gl.bindBuffer(gl.ARRAY_BUFFER, cinta.datos);
+        if (cinta.version !== ruta.version) {
+          const d = new Float32Array(ps.length * 14), q = ruta.ahora.notas;
+          ps.forEach((a, i) => { const x = ps[Math.max(0, i - 1)], y = ps[Math.min(ps.length - 1, i + 1)], l = Math.hypot(y.x - x.x, y.y - x.y) || 1; let g = 0, n = 0; for (let k = Math.max(0, i - 3); k <= Math.min(ps.length - 1, i + 3); k++) { g += q[k] ?? 0; n++; }
+            for (const [k, lado] of [[0, -1], [7, 1]]) d.set([a.x - ps[0].x, a.y - ps[0].y, -(y.y - x.y) / l, (y.x - x.x) / l, lado, a.km, g / n], i * 14 + k); });
+          gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); cinta.n = ps.length * 2; cinta.version = ruta.version;
+        }
+        const x = mundoX(c.lng) - R[0], y = mundoY(c.lat) - R[1]; gl.uniformMatrix4fv(u.M, false, M); gl.uniform2f(u.desde, ps[0].x - R[0], ps[0].y - R[1]); gl.uniform2f(u.pantalla, $("mapaGl").clientWidth / 2, $("mapaGl").clientHeight / 2); gl.uniform1f(u.w0, M[3] * x + M[7] * y + M[15]);
+        gl.uniform1f(u.t, reloj); gl.uniform1f(u.avance, ruta.avance); gl.uniform1f(u.porPixel, mpt / 1000 / (512 * 2 ** (z - 12))); gl.uniform1f(u.sale0, ruta.ahora.n ? 1 : 0); gl.uniform1f(u.hecho, ruta.viaje ? ruta.yo : -1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, cinta.n);
+      }
       gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null);
     },
   };
@@ -1528,6 +1555,19 @@ void main() { vec4 A = sitio(a.x), B = sitio(a.x + .06); vec2 g = (A.xy / A.w - 
 const TRAZO_F = `#version 300 es
 precision highp float; in vec2 u; in float alfa; out vec4 sale;
 void main() { float y = abs(u.y), claro = smoothstep(.72, .3, y), borde = smoothstep(1., .6, y) * .38, k = alfa * pow(1. - u.x, 1.25); float al = max(claro, borde) * k; sale = vec4(mix(vec3(.02, .1, .16), vec3(1.), claro) * al, al); }`;
+// La ruta de downwind: una cinta con flechas de luz que corren hacia la llegada, del color de lo que empuja cada tramo
+const CINTA_V = `#version 300 es
+precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec3 b; uniform mat4 M; uniform vec2 desde, pantalla; uniform float w0; out vec3 u; out float ancho;
+void main() { vec4 A = M * vec4(a.xy + desde, 0., 1.), B = M * vec4(a.xy + desde + a.zw * .002, 0., 1.); vec2 g = (B.xy / B.w - A.xy / A.w) * pantalla; float lejos = clamp(w0 / A.w, .3, 1.6); ancho = 13. * lejos;
+  A.xy += normalize(g + vec2(1e-6)) * b.x * ancho / pantalla * A.w; A.z -= .0012 * A.w; gl_Position = A; u = b; }`;
+const CINTA_F = `#version 300 es
+precision highp float; in vec3 u; in float ancho; uniform float t, avance, porPixel, sale0, hecho; out vec4 sale;
+void main() { if (u.y > avance) discard; float y = abs(u.x), px = u.y / porPixel, cinta = smoothstep(.5, .4, y), halo = pow(max(0., 1. - y), 2.) * .5;
+  vec3 c = u.z < 1. ? mix(vec3(.94, .47, .42), vec3(1., .82, .48), u.z) : mix(vec3(1., .82, .48), vec3(.37, .88, .63), u.z - 1.);
+  float punta = exp(-abs(avance - u.y) / porPixel / 14.), corre = fract((px + y * 16. - t * 46.) / 34.), flecha = smoothstep(.62, .95, corre) * smoothstep(1., .97, corre) * min(1., u.z + .15);
+  if (sale0 < .5) { c = vec3(.72, .78, .8); cinta *= step(.45, fract(px / 16.)) * .75; halo = 0.; flecha = 0.; }
+  c = mix(c, vec3(1.), max(flecha * .85, punta)); if (u.y < hecho) c = mix(c, vec3(1.), .55);
+  float sombra = smoothstep(.72, .5, y) * .45, al = max(max(cinta * .95, halo * (.6 + punta)), sombra); sale = vec4(mix(vec3(.02, .09, .14), c, max(cinta, halo / max(al, .01))) * al, al); }`;
 // El viento en un punto cualquiera, mezclando los cuatro de la rejilla que lo rodean
 const vientoEn = { v: 0, x: 0, y: 0 };
 function leerViento(x, y) {
@@ -1624,7 +1664,7 @@ function abrirMapa() { return abriendo ??= crearMapa().catch(e => { console.erro
 async function crearMapa() {
   if (!document.querySelector("link[data-mapa]")) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = CARPETA + "maplibre-gl.css"; l.dataset.mapa = 1; document.head.append(l); }
   const [L, g, l] = await Promise.all([import(CARPETA + "maplibre-gl.mjs"), leerImagen(CARPETA + "costa.webp"), leerImagen(CARPETA + "medi.webp")]);
-  general = g; medi3 = l; L.setWorkerUrl(CARPETA + "maplibre-gl-worker.mjs");
+  general = g; medi3 = l; MapaL = L; L.setWorkerUrl(CARPETA + "maplibre-gl-worker.mjs");
   const m = mapaGl = new L.Map({ container: "mapaGl", style: ESTILO(), ...VISTA_COSTA, minZoom: 4.3, maxZoom: 17.2, maxPitch: 72, maxBounds: [[-12, 31], [16, 48]], attributionControl: false, pixelRatio: Math.min(2, devicePixelRatio || 1), fadeDuration: 150, dragRotate: true, touchPitch: true, canvasContextAttributes: { antialias: false, powerPreference: "high-performance" } });
   m.on("error", () => {}); // una foto que falte no es un fallo del mapa
   m.on("data", e => { if (e.sourceId === "fotos" && e.tile?.state === "loaded") hayFotos = true; });
@@ -1640,12 +1680,12 @@ function datosMapa() {
   if (!mapaGl) return;
   const primera = !reja.lista; prepararReja(); if (!reja.lista) return;
   const h = SITIOS[0].horas[0]?.t || MEDI[0].horas[0]?.t; if (!h) return; if (h !== inicioMapa) { inicioMapa = h; if (primera || horaMapa < h) horaMapa = Math.floor(Date.now() / 1000); pintarBarra(); }
-  ponerHora(horaMapa);
+  ponerHora(horaMapa); if (ruta.on && ruta.ini && !ruta.viaje && ruta.de !== reja.puntos) { ruta.de = reja.puntos; ponerRuta(ruta.ini, ruta.fin, false); }
 }
 function ponerHora(t, seguido) {
   const antes = Math.floor(horaMapa / 3600); horaMapa = Math.max(inicioMapa, Math.min(inicioMapa + (HORAS_MAPA - 1) * 3600, t)); calcularReja(); ponerLuz();
   const b = $("mBarra"), h = Math.round(horaMapa / 3600) * 3600; b.value = (horaMapa - inicioMapa) / 3600; $("mHora").textContent = DIA_MES.format(h * 1000).replace(",", "") + ", " + hora(h); b.setAttribute("aria-valuetext", $("mHora").textContent);
-  if (antes !== Math.floor(horaMapa / 3600) || !seguido) { pintarFicha(); colorearMarcas(); pedirRompiente(); }
+  if (antes !== Math.floor(horaMapa / 3600) || !seguido) { pintarFicha(); colorearMarcas(); pedirRompiente(); if (!ruta.viaje) mirarAhora(); }
   mapaGl?.triggerRepaint();
 }
 function pintarBarra() {
@@ -1658,18 +1698,19 @@ function pintarBarra() {
 function pararMapa() { marcha3 = null; $("mPlay").innerHTML = ICONO.play; $("mPlay").setAttribute("aria-label", "Ver pasar los días"); }
 let antesMapa = 0, lentos = 0;
 function animarMapa() {
-  if (vista !== "mapa" || !mapaGl) return;
+  if (vista !== "mapa" || !mapaGl) return pararViaje();
   requestAnimationFrame(animarMapa);
   const ahora = performance.now(), dt = ahora - antesMapa; if (document.hidden || dt < 30) return; antesMapa = ahora;
   if (marcha3) { if (horaMapa >= inicioMapa + (HORAS_MAPA - 1) * 3600) pararMapa(); else ponerHora(horaMapa + Math.min(200, dt) * 3.6 * 1.6, true); }
   if (prevision.open) return;
+  if (ruta.on) { const s = Math.min(.1, dt / 1000); moverViaje(s); moverBicho(s); }
   if (ahora - antesCifras > 220) { antesCifras = ahora; ponerCifras(); }
   // Si el móvil va justo, se dibuja con menos detalle
   if (dt > 60 && dt < 400) { if (++lentos > 60 && mapaGl.getPixelRatio() > 1) { mapaGl.setPixelRatio(Math.max(1, mapaGl.getPixelRatio() * .75)); lentos = 0; } } else lentos = Math.max(0, lentos - 1);
   if (!quieto.matches) { mapaGl.triggerRepaint(); }
 }
 function alParar() {
-  volando = false; if (mapaGl.getZoom() > 10) { const c = mapaGl.getCenter(); moverVentana(mundoX(c.lng), mundoY(c.lat)); }
+  if (ruta.viaje) return; volando = false; if (mapaGl.getZoom() > 10) { const c = mapaGl.getCenter(); moverVentana(mundoX(c.lng), mundoY(c.lat)); }
   // Si se mira un spot de cerca, su ficha sale sola
   const c = mapaGl.getCenter(), cerca = mapaGl.getZoom() > 12.4 ? SITIOS.map(t => [Math.hypot((t.cam.lon - c.lng) * .78, t.cam.lat - c.lat) * 111, t]).sort((a, b) => a[0] - b[0])[0] : null;
   const nuevo = cerca && cerca[0] < 1.6 ? cerca[1] : null; elegido = nuevo; pintarFicha(); colorearMarcas(); pedirRompiente();
@@ -1702,7 +1743,7 @@ function ponerMarcas(L) {
   const poner = (el, lat, lon, desde, hasta, anchor = "center", mas) => { const m = new L.Marker({ element: el, anchor, opacityWhenCovered: ".15" }).setLngLat([lon, lat]).addTo(mapaGl); marcas.push({ m, el, desde, hasta, ...mas }); };
   for (const [n, lat, lon, a, b] of NOMBRES) poner(crear("span", n, "mNombre"), lat, lon, a, b, "right");
   for (let i = 0; i < 16; i++) { const el = crear("span", "", "mCifra"); cifras.push({ el, m: new L.Marker({ element: el, opacityWhenCovered: "0" }).setLngLat([0, 0]).addTo(mapaGl) }); }
-  for (const [i, t] of enCosta.entries()) { const b = crear("button", "", "mSpot" + (i % 2 ? " izq" : "")); b.type = "button"; b.append(crear("i"), crear("span", t.cam.nombre)); b.setAttribute("aria-label", t.cam.nombre + ", " + t.cam.zona); b.onclick = e => { e.stopPropagation(); volarA(t); }; poner(b, t.cam.lat, t.cam.lon, 6.4, 30, "center", { t }); }
+  for (const [i, t] of enCosta.entries()) { const b = crear("button", "", "mSpot" + (i % 2 ? " izq" : "")); b.type = "button"; b.append(crear("i"), crear("span", t.cam.nombre)); b.setAttribute("aria-label", t.cam.nombre + ", " + t.cam.zona); b.onclick = e => { e.stopPropagation(); if (ruta.on && ruta.ini) { if (!t.cam.laguna && t.cam.nombre !== ruta.ini.nombre) ponerRuta(ruta.ini, deSpot(t)); } else volarA(t); }; poner(b, t.cam.lat, t.cam.lon, 6.4, 30, "center", { t }); }
   for (const t of tarjetas) { const b = crear("button", "", "mCam"); b.type = "button"; b.innerHTML = ICONO.camara; b.setAttribute("aria-label", "Webcam de " + t.cam.nombre); b.title = t.cam.nombre; b.onclick = e => { e.stopPropagation(); irA(t); }; poner(b, t.cam.lat, t.cam.lon, 7, 30, "center", { webcam: t }); }
 }
 /* Cifras de viento u olas, repartidas por el mar que se ve. Van en una cuadrícula fija del mapa, para que no bailen al moverlo */
@@ -1770,7 +1811,7 @@ function ponerCapa(c) { capa = c; pintarLeyenda(); pintarFicha(); ponerCifras();
 for (const b of $("mCapa").children) b.onclick = () => ponerCapa(b.dataset.capa);
 function pintarDeportesMapa() {
   // Al cambiar de deporte se ve lo que más le importa; después se puede cambiar a mano
-  if (deporte !== capaDe) { capaDe = deporte; ponerCapa(deporte.viento ? "viento" : "olas"); }
+  if (deporte !== capaDe) { capaDe = deporte; ponerCapa(deporte.viento ? "viento" : "olas"); if (ruta.on && ruta.ini) ponerRuta(ruta.ini, ruta.fin); }
   $("mDeportes").replaceChildren(...DEPORTES.map(s => { const b = crear("button", s.nombre); b.type = "button"; b.setAttribute("aria-pressed", s === deporte); b.onclick = () => { deporte = s; guardar("deporte", s.nombre); pintarAvance(); }; return b; }));
 }
 {
@@ -1787,6 +1828,201 @@ function pintarDeportesMapa() {
   $("mLejos").onclick = () => mapaGl && irAVista(mapaGl.getZoom() > 7 ? mapaGl.getZoom() > 9.5 ? VISTA_COSTA : VISTA_MEDI : VISTA_COSTA);
   $("mCamaras").innerHTML = ICONO.camara; $("mCamaras").onclick = () => { verCamaras = !verCamaras; $("mCamaras").setAttribute("aria-pressed", verCamaras); if (mapaGl) verMarcas(); };
   $("mAyuda").onclick = () => { $("mInfo").hidden = !$("mInfo").hidden; };
+}
+/* ----- Rutas de downwind: de un sitio a otro con el viento y las olas detrás -----
+   El camino va por el agua, rodeando los cabos. Cada tramo se mira a la hora en que se pasaría por él.
+   Mínimos sacados de guías de downwind (Unifoil, Duotone y foros de Seabreeze) y, en wingfoil, de los límites de Jorge. Si no se llega, se dice que no */
+const EMPUJE = {
+  wing: { viento: [8, 10], tope: 30, olas: [.4, .6], gradosViento: [60, 45], gradosOlas: [65, 45] },
+  sup: { viento: [12, 16], tope: 30, olas: [.4, .6], gradosViento: [50, 35], gradosOlas: [60, 40] },
+};
+const RITMO = 18; // km/h de media, contando caídas y arranques
+const empuje = () => deporte.viento ? EMPUJE.wing : EMPUJE.sup;
+const ruta = { on: false, ini: null, fin: null, pts: null, km: 0, notas: null, horas: null, mejor: null, avance: 0, version: 0, yo: 0, viaje: null, opciones: null, opcion: -1, motivo: "", pedido: 0 };
+const deSpot = t => ({ lat: t.cam.lat, lon: t.cam.lon, nombre: t.cam.nombre }), DE_RUTA = enCosta.filter(t => !t.cam.laguna);
+const KM_TESELA = lat => METROS_MUNDO / TESELA * Math.cos(lat * RAD) / 1000;
+
+// La previsión de todos los puntos, hora a hora, ya preparada para preguntar muchas veces
+let porHoras = null;
+function enHora(x, y, t) {
+  const i = Math.round((x - REJA.x0) / (REJA.x1 - REJA.x0) * REJA.ancho - .5), j = Math.round((y - REJA.y0) / (REJA.y1 - REJA.y0) * REJA.alto - .5), h = Math.max(0, Math.min(HORAS_MAPA - 1, Math.round((t - inicioMapa) / 3600)));
+  if (i < 0 || j < 0 || i >= REJA.ancho || j >= REJA.alto) return null;
+  if (porHoras?.de !== reja.puntos || porHoras.desde !== inicioMapa) porHoras = { de: reja.puntos, desde: inicioMapa, v: reja.puntos.map(() => []) };
+  const { quien, cuanto, K } = reja.pesos, n = (j * REJA.ancho + i) * K, s = [0, 0, 0, 0, 0, 0, 0];
+  for (let k = 0; k < K; k++) { const p = quien[n + k], v = porHoras.v[p][h] ??= valores(reja.puntos[p].t, inicioMapa + h * 3600, new Float32Array(7)); for (let a = 0; a < 7; a++) s[a] += v[a] * cuanto[n + k]; }
+  return { olas: s[0], periodo: s[1], viento: s[4], gOlas: Math.atan2(s[3], s[2]), gViento: Math.atan2(s[6], s[5]) };
+}
+const entre = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) / RAD;
+// Un tramo: 0 no empuja, 1 justo, 2 bien; y si no, por qué
+function tramo(c, rumbo, L) {
+  const v = entre(c.gViento, rumbo), o = entre(c.gOlas, rumbo);
+  if (c.viento < L.viento[0] - .5) return [0, "viento"]; if (v > L.gradosViento[0]) return [0, v > 110 ? "contra" : "lado"]; if (c.olas < L.olas[0] - .05) return [0, "olas"]; if (o > L.gradosOlas[0]) return [0, "cruzadas"];
+  return [c.viento >= L.viento[1] - .5 && c.viento <= L.tope && c.olas >= L.olas[1] - .05 && v <= L.gradosViento[1] && o <= L.gradosOlas[1] ? 2 : 1, ""];
+}
+// Toda la ruta saliendo a una hora. "salto" mira solo algunos puntos, para ir deprisa
+function mirarRuta(pts, km, t, salto = 1) {
+  const L = empuje(), notas = [], por = {}; let n = 0, si = 0, bien = 0, viento = 0, olas = 0, seg = 0, fuera = 0;
+  for (let i = 0; i < pts.length; i += salto) {
+    const p = pts[i], a = pts[Math.max(0, i - 3)], b = pts[Math.min(pts.length - 1, i + 3)], c = enHora(p.x, p.y, t + p.km / RITMO * 3600); if (!c) continue;
+    const [q, r] = tramo(c, Math.atan2(b.y - a.y, b.x - a.x), L); notas.push(q); n++; if (q) si++; if (q === 2) bien++; if (r) por[r] = (por[r] || 0) + 1; viento += c.viento; olas += c.olas; seg += c.periodo;
+    if (salto === 1) { const k = 1.5 / KM_TESELA(38.4), d0 = distGeneral(p.x, p.y), d1 = distGeneral(p.x + Math.cos(c.gViento) * k, p.y + Math.sin(c.gViento) * k); if (d0 !== null && d1 !== null && d1 - d0 > 900) fuera++; }
+  }
+  if (!n) return null; si /= n; bien /= n;
+  return { t, notas, si, bien, n: bien >= .6 && si >= .85 ? 2 : si >= .75 ? 1 : 0, viento: viento / n, olas: olas / n, periodo: seg / n, fuera: fuera / n, motivo: Object.entries(por).sort((a, b) => b[1] - a[1])[0]?.[0] || "", c: enHora(pts[pts.length >> 1].x, pts[pts.length >> 1].y, t) };
+}
+const porque = r => { const L = empuje(); return { viento: `${nudos(r.viento)} de viento, y hacen falta unos ${L.viento[0]}`, olas: `olas de ${coma(r.olas)} m, muy poca cosa`, lado: "el viento va de lado", contra: "el viento va en contra", cruzadas: "las olas no van hacia allí" }[r.motivo] || "solo empuja en parte"; };
+const valorDe = r => r ? r.n * 100 + r.si * 40 + r.bien * 20 + Math.min(25, r.viento) + Math.min(2, r.olas) * 8 - (r.n ? 0 : (r.motivo === "contra") * 30) : -1e9;
+const deDia = (t, km) => esLuz({ t }) && esLuz({ t: t + Math.round(km / RITMO) * 3600 });
+
+/* El camino por el agua: el más corto sin pegarse a la orilla, y después alisado */
+function trazar(a, b) {
+  const X = p => mundoX(p.lon), Y = p => mundoY(p.lat), k = 32, m = 40, ax = X(a), ay = Y(a), bx = X(b), by = Y(b);
+  const x0 = Math.floor(Math.min(ax, bx) * k) - m, y0 = Math.floor(Math.min(ay, by) * k) - m, W = Math.ceil(Math.max(ax, bx) * k) + m - x0, H = Math.ceil(Math.max(ay, by) * k) + m - y0; if (W * H > 250000) return null;
+  const d = new Float32Array(W * H); for (let j = 0, i = 0; j < H; j++) for (let u = 0; u < W; u++, i++) d[i] = distGeneral((x0 + u + .5) / k, (y0 + j + .5) / k) ?? -1;
+  // La casilla de agua más cercana a cada extremo
+  const agua = (x, y) => { const u = Math.floor(x * k) - x0, v = Math.floor(y * k) - y0; let mejor = -1, dm = 1e9; for (let j = Math.max(0, v - 12); j <= Math.min(H - 1, v + 12); j++) for (let i = Math.max(0, u - 12); i <= Math.min(W - 1, u + 12); i++) { const q = (i - u) ** 2 + (j - v) ** 2; if (d[j * W + i] > 60 && q < dm) { dm = q; mejor = j * W + i; } } return mejor; };
+  const ini = agua(ax, ay), fin = agua(bx, by); if (ini < 0 || fin < 0) return null;
+  const g = new Float32Array(W * H).fill(1e9), de = new Int32Array(W * H).fill(-1), fx = fin % W, fy = fin / W | 0, falta = i => Math.hypot(i % W - fx, (i / W | 0) - fy), cola = [], f = [];
+  const mete = (i, v) => { let n = cola.length; cola.push(i); f.push(v); while (n) { const p = n - 1 >> 1; if (f[p] <= v) break; cola[n] = cola[p]; f[n] = f[p]; n = p; } cola[n] = i; f[n] = v; };
+  const saca = () => { const r = cola[0], i = cola.pop(), v = f.pop(); let n = 0; const T = cola.length; if (T) { for (;;) { let c = 2 * n + 1; if (c >= T) break; if (c + 1 < T && f[c + 1] < f[c]) c++; if (f[c] >= v) break; cola[n] = cola[c]; f[n] = f[c]; n = c; } cola[n] = i; f[n] = v; } return r; };
+  g[ini] = 0; mete(ini, falta(ini)); const hecho = new Uint8Array(W * H);
+  while (cola.length) { const i = saca(); if (i === fin) break; if (hecho[i]) continue; hecho[i] = 1; const u = i % W, v = i / W | 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const p = u + a, q = v + b, j = q * W + p; if (!a && !b || p < 0 || q < 0 || p >= W || q >= H || d[j] <= 0) continue; const c = g[i] + Math.hypot(a, b) * (d[j] < 250 ? 3 : d[j] < 600 ? 1.5 : 1); if (c < g[j]) { g[j] = c; de[j] = i; mete(j, c + falta(j)); } } }
+  if (de[fin] < 0) return null;
+  let ps = []; for (let i = fin; i >= 0; i = de[i]) ps.push([(x0 + i % W + .5) / k, (y0 + (i / W | 0) + .5) / k]); ps.reverse(); ps = [[ax, ay], ...ps, [bx, by]];
+  // Un punto cada 150 metros, y se alisa sin acercarse demasiado a tierra
+  const kt = KM_TESELA((a.lat + b.lat) / 2), repartir = (l, paso) => { const s = [0]; for (let i = 1; i < l.length; i++) s.push(s[i - 1] + Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]) * kt); const N = Math.max(8, Math.round(s.at(-1) / paso)), r = []; for (let n = 0, i = 1; n <= N; n++) { const q = s.at(-1) * n / N; while (i < s.length - 1 && s[i] < q) i++; const f = (q - s[i - 1]) / (s[i] - s[i - 1] || 1); r.push([l[i - 1][0] + (l[i][0] - l[i - 1][0]) * f, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * f]); } return [r, s.at(-1)]; };
+  let [l] = repartir(ps, .15); const cabo = 7;
+  for (let v = 0; v < 260; v++) for (let i = 1; i < l.length - 1; i++) { const x = (l[i - 1][0] + l[i + 1][0]) / 2, y = (l[i - 1][1] + l[i + 1][1]) / 2, q = distGeneral(x, y) ?? 0; if (q > 380 || q >= (distGeneral(...l[i]) ?? 0) || i < cabo && q > 40 || i > l.length - 1 - cabo && q > 40) l[i] = [x, y]; }
+  const [r, km] = repartir(l, .15); return { km, pts: r.map(([x, y], i) => ({ x, y, km: km * i / (r.length - 1) })) };
+}
+
+/* Las rutas entre spots que salen en estos días, de mejor a peor */
+const trazadas = new Map(), trazada = (a, b) => { const k = [a, b].map(p => p.lat.toFixed(4) + p.lon.toFixed(4)).join(); if (!trazadas.has(k)) trazadas.set(k, trazar(a, b)); return trazadas.get(k); };
+async function buscarRutas() {
+  const pares = [];
+  for (const a of DE_RUTA) for (const b of DE_RUTA) {
+    const ax = mundoX(a.cam.lon), ay = mundoY(a.cam.lat), bx = mundoX(b.cam.lon), by = mundoY(b.cam.lat), km = Math.hypot(bx - ax, by - ay) * KM_TESELA(38.4); if (km < 4 || km > 24) continue;
+    const pts = [0, .33, .66, 1].map(k => ({ x: ax + (bx - ax) * k, y: ay + (by - ay) * k, km: km * k })); let mejor = null;
+    for (let h = 0; h < HORAS_MAPA; h++) { const t = inicioMapa + h * 3600; if (!deDia(t, km)) continue; const r = mirarRuta(pts, km, t); if (!mejor || valorDe(r) > valorDe(mejor)) mejor = r; }
+    if (mejor && mejor.si >= .5) pares.push({ a, b, v: valorDe(mejor) });
+  }
+  pares.sort((x, y) => y.v - x.v); const salen = [];
+  for (const p of pares.slice(0, 12)) {
+    await new Promise(r => setTimeout(r)); const a = deSpot(p.a), b = deSpot(p.b), c = trazada(a, b); if (!c || c.km > 40) continue;
+    const m = mejorHora(c)?.mejor; if (m?.n) salen.push({ a, b, v: valorDe(m) });
+    if (salen.length > 5) break;
+  }
+  return salen.sort((x, y) => y.v - x.v);
+}
+function mejorHora(c) {
+  const horas = [], salto = Math.max(1, c.pts.length / 14 | 0); let mejor = null;
+  for (let h = 0; h < HORAS_MAPA; h++) { const t = inicioMapa + h * 3600, r = t + 3600 > Date.now() / 1000 && deDia(t, c.km) ? mirarRuta(c.pts, c.km, t, salto) : null; horas.push(r?.n ?? -1); if (r && (!mejor || valorDe(r) > valorDe(mejor))) mejor = r; }
+  return { horas, mejor };
+}
+function ponerRuta(a, b, hora = true) {
+  pararViaje(); ruta.ini = a; ruta.fin = b; const c = trazada(a, b); ruta.pts = null; ruta.mejor = ruta.horas = null; ruta.fallo = "";
+  if (!c) ruta.fallo = "No encuentro camino por el agua entre esos dos puntos."; else if (c.km < 1.5) ruta.fallo = "Están demasiado cerca para una ruta."; else if (c.km > 45) ruta.fallo = "Son más de 45 km: elige algo más corto.";
+  else { guardar("ruta", { a, b }); ruta.pts = c.pts; ruta.km = c.km; Object.assign(ruta, mejorHora(c)); ruta.avance = quieto.matches ? 1e9 : 0; if (hora && ruta.mejor) { pararMapa(); ponerHora(ruta.mejor.t); } }
+  clavijas(); encuadrar(); mirarAhora();
+}
+function encuadrar() {
+  const xs = ruta.pts ? ruta.pts.map(p => p.x) : [mundoX(ruta.ini.lon), mundoX(ruta.fin.lon)], ys = ruta.pts ? ruta.pts.map(p => p.y) : [mundoY(ruta.ini.lat), mundoY(ruta.fin.lat)], W = innerWidth;
+  mapaGl.fitBounds([[lonDe(Math.min(...xs)), latDe(Math.max(...ys))], [lonDe(Math.max(...xs)), latDe(Math.min(...ys))]], { padding: { top: Math.min(205, innerHeight * .32), bottom: Math.min($("mAbajo").offsetHeight + 8, innerHeight * .52), left: Math.min(70, W * .14), right: Math.min(90, W * .22) }, maxZoom: 13, pitch: 30, bearing: 0, duration: quieto.matches ? 0 : 1800, essential: true });
+}
+// Lo que hay a la hora del mapa: colorea la ruta y escribe la ficha
+function mirarAhora() {
+  if (!ruta.on) return;
+  ruta.ahora = ruta.pts ? mirarRuta(ruta.pts, ruta.km, Math.round(horaMapa / 3600) * 3600) : null; ruta.version++; pintarRuta(); mapaGl.triggerRepaint();
+}
+const cuandoTxt = t => DIA_MES.format(t * 1000).replace(",", "") + ", " + hora(t);
+function pintarRuta() {
+  const r = ruta.ahora, texto = $("rTexto"), datos = $("rDatos"), m = ruta.mejor, v = ruta.viaje;
+  for (const [id, p] of [["rDe", ruta.ini], ["rA", ruta.fin]]) { const s = $(id); s.value = p?.nombre || ""; if (s.selectedIndex < 0) s.value = ""; }
+  $("rMedio").hidden = $("rBotones").hidden = !!v; $("rViaje").hidden = !v;
+  $("mVentanas").replaceChildren(...(ruta.horas || []).flatMap((n, i) => { if (n < 1) return []; const x = crear("i", "", "n" + n); x.style.left = i / (HORAS_MAPA - 1) * 100 + "%"; x.style.width = 100 / (HORAS_MAPA - 1) + "%"; return [x]; }));
+  if (v) return;
+  texto.replaceChildren(); datos.textContent = "";
+  $("rCorrer").disabled = !r?.n || quieto.matches; $("rMejor").hidden = !m?.n || Math.round(horaMapa / 3600) * 3600 === m.t; if (m) $("rMejor").textContent = "Mejor: " + cuandoTxt(m.t);
+  if (ruta.buscando) return texto.append("Buscando la mejor ruta de estos días…");
+  if (ruta.fallo) return texto.append(ruta.fallo); if (!r) return;
+  const km = `${Math.round(ruta.km)} km`;
+  texto.append(crear("span", NOTAS[r.n], "chapa n" + r.n), r.n ? `Empuja en el ${Math.round(r.si * 100)} % de los ${km}` : !m?.n ? `Sin downwind en cinco días: ${porque(m || r)}` : `A esta hora no: ${porque(r)}`);
+  const g = a => Math.round(a / RAD + 270) ; // de dónde viene, en grados desde el norte
+  datos.innerHTML = `<span class="deViento">${flechaDe((g(r.c.gViento) + 360) % 360)}${nudos(r.viento)}</span><span class="deOlas">${flechaDe((g(r.c.gOlas) + 360) % 360)}${coma(r.olas)} m · ${Math.round(r.periodo)} s</span><span>${r.n ? `${Math.round(ruta.km / 22 * 12) * 5} a ${Math.round(ruta.km / 15 * 12) * 5} min` : km}</span>`;
+  if (r.n && r.fuera > .35) datos.append(crear("span", "Ojo: el viento te saca mar adentro", "ojo"));
+}
+
+/* Salida, llegada y el suricato */
+let clavos = null, bicho3 = null, MapaL = null;
+function clavijas() {
+  if (!clavos) {
+    clavos = ["ini", "fin"].map(k => {
+      const el = crear("div", "", "clavo " + k); el.innerHTML = `<b>${k === "ini" ? "Salida" : "Llegada"}</b><i></i>`; const m = new MapaL.Marker({ element: el, anchor: "bottom", draggable: true, opacityWhenCovered: ".5" });
+      m.on("dragstart", pararViaje); m.on("dragend", () => { const c = m.getLngLat(), cerca = DE_RUTA.find(t => Math.hypot((t.cam.lon - c.lng) * .78, t.cam.lat - c.lat) * 111 < .7), p = cerca ? deSpot(cerca) : { lat: c.lat, lon: c.lng, nombre: "" }; ponerRuta(k === "ini" ? p : ruta.ini, k === "fin" ? p : ruta.fin); }); return m; });
+    const el = crear("div", "", "corredor"); bicho3 = new MapaL.Marker({ element: el, anchor: "bottom", opacityWhenCovered: ".6" });
+  }
+  [ruta.ini, ruta.fin].forEach((p, i) => clavos[i].setLngLat([p.lon, p.lat]).addTo(mapaGl));
+}
+// Sitio de la ruta a tantos kilómetros de la salida
+function enRuta(km) { const p = ruta.pts, f = Math.max(0, Math.min(1, km / ruta.km)) * (p.length - 1), i = Math.min(p.length - 2, f | 0), k = f - i; return { x: p[i].x + (p[i + 1].x - p[i].x) * k, y: p[i].y + (p[i + 1].y - p[i].y) * k, i }; }
+let caraBicho = "";
+function moverBicho(dt) {
+  if (!ruta.on || !ruta.pts || !bicho3) return void bicho3?.remove();
+  ruta.avance += dt * ruta.km / 1.6; const n = ruta.ahora?.n, v = ruta.viaje;
+  if (!v) ruta.yo = n && !quieto.matches ? (ruta.yo + dt * ruta.km / 11) % (ruta.km * 1.06) : n ? ruta.km / 2 : 0;
+  const cara = !n ? "calma" : deporte.viento ? "wing" : "surf", p = enRuta(n ? ruta.yo : ruta.km / 2), q = enRuta((n ? ruta.yo : ruta.km / 2) + .3), el = bicho3.getElement();
+  if (cara !== caraBicho) { caraBicho = cara; el.innerHTML = `<svg viewBox="-6 -70 220 300" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g class="sombra">${SURICATO[cara].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g>${SURICATO[cara]}</svg>`; }
+  bicho3.setLngLat([lonDe(p.x), latDe(p.y)]); if (!el.isConnected) bicho3.addTo(mapaGl);
+  const g = mapaGl.getBearing() * RAD, dx = (q.x - p.x) * Math.cos(g) + (q.y - p.y) * Math.sin(g); el.firstChild.style.transform = dx < -1e-4 && n && !v ? "scaleX(-1)" : "";
+  el.classList.toggle("lejos", ruta.avance < ruta.km);
+}
+
+/* Recorrerla: la cámara va detrás, a ras de mar, y el reloj avanza con la ruta */
+function recorrer() {
+  if (!ruta.ahora?.n) return; pararMapa(); const c = camaraEn(0);
+  ruta.viaje = { km: 0, rumbo: c.bearing, t: Math.round(horaMapa / 3600) * 3600, dura: Math.min(45, 14 + ruta.km * 1.2), listo: false, tic: 0 }; ruta.yo = 0; pintarRuta(); $("vMapa").classList.add("enViaje"); textoViaje();
+  const v = ruta.viaje; adelantarRuta(); mapaGl.flyTo({ ...c, duration: 3200, essential: true }); mapaGl.once("moveend", () => { if (ruta.viaje === v) v.listo = true; });
+}
+function camaraEn(km) { const p = enRuta(km + .3), a = enRuta(km), b = enRuta(km + 1.3); let g = Math.atan2(b.y - a.y, b.x - a.x); if (km + .3 > ruta.km) { const z = enRuta(ruta.km - .6), w = enRuta(ruta.km); g = Math.atan2(w.y - z.y, w.x - z.x); } return { center: [lonDe(p.x), latDe(p.y)], zoom: 13.9, pitch: 71, bearing: g / RAD + 90 }; }
+function moverViaje(dt) {
+  const v = ruta.viaje; if (!v?.listo) return;
+  v.km += dt * ruta.km / v.dura; if (v.km >= ruta.km) { pararViaje(); encuadrar(); return; }
+  const c = camaraEn(v.km), giro = ((c.bearing - v.rumbo + 540) % 360 + 360) % 360 - 180; v.rumbo += giro * Math.min(1, dt * 1.6); ruta.yo = v.km;
+  mapaGl.jumpTo({ ...c, bearing: v.rumbo }); v.tic += dt;
+  if (v.tic > .4) { v.tic = 0; ponerHora(v.t + v.km / RITMO * 3600, true); moverVentana(mundoX(c.center[0]), mundoY(c.center[1])); pedirRompiente(); textoViaje(); }
+}
+function textoViaje() {
+  const v = ruta.viaje, p = enRuta(v.km), q = enRuta(v.km + .3), c = enHora(p.x, p.y, v.t + v.km / RITMO * 3600), n = tramo(c, Math.atan2(q.y - p.y, q.x - p.x) || 0, empuje())[0];
+  $("rCuenta").replaceChildren(crear("b", `${coma(v.km)} de ${coma(ruta.km)} km`), crear("span", ["no empuja", "empuja justo", "empuja bien"][n], "chapa n" + n), crear("small", `${nudos(c.viento)} · olas de ${coma(c.olas)} m · ${hora(v.t + v.km / RITMO * 3600)}`));
+}
+function pararViaje() { if (!ruta.viaje) return; const t = ruta.viaje.t; ruta.viaje = null; $("vMapa").classList.remove("enViaje"); mapaGl.stop(); ponerHora(t); }
+// Las fotos del camino, para que no aparezcan tarde
+function adelantarRuta() {
+  if (navigator.connection?.saveData) return; const ya = new Set();
+  for (const p of ruta.pts) for (const z of [13, 14]) { const k = 2 ** (z - 12), x = p.x * k | 0, y = p.y * k | 0; for (const [i, j] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) { const q = `${z}/${x + i}/${y + j}`; if (!ya.has(q) && ya.size < 160) { ya.add(q); fetch(URL_FOTOS.replace("{z}", z).replace("{x}", x + i).replace("{y}", y + j)).catch(() => {}); } } }
+}
+
+async function verRuta(si) {
+  if (si && (!mapaGl || !reja.lista)) return;
+  ruta.on = si; $("mRuta").setAttribute("aria-pressed", si); $("vMapa").classList.toggle("conRuta", si); $("mLinea").hidden = si; $("mPanel").hidden = !si; $("mInfo").hidden = true; verMarcas();
+  if (!si) { pararViaje(); clavos?.forEach(c => c.remove()); bicho3?.remove(); $("mVentanas").replaceChildren(); pintarFicha(); return mapaGl?.triggerRepaint(); }
+  const g = leer("ruta", null); if (g?.a && g.b) return ponerRuta(g.a, g.b);
+  await otraRuta(); if (ruta.on && !ruta.ini) ponerRuta(deSpot(DE_RUTA.find(t => t.cam.nombre === "Champis")), deSpot(SITIOS[0]));
+}
+// La mejor ruta entre spots; al volver a tocar, la siguiente
+async function otraRuta() {
+  if (ruta.buscando) return; const clave3 = deporte.nombre + inicioMapa + reja.puntos.length;
+  if (ruta.opciones?.clave !== clave3) { ruta.buscando = true; pintarRuta(); const l = await buscarRutas().catch(() => []); ruta.buscando = false; ruta.opciones = l; l.clave = clave3; ruta.opcion = -1; if (!ruta.on) return; }
+  const l = ruta.opciones; if (!l.length) { pintarRuta(); $("rTexto").replaceChildren(crear("span", "no", "chapa n0"), "Ninguna ruta entre tus spots sale en los próximos cinco días."); return; }
+  ruta.opcion = (ruta.opcion + 1) % l.length; const o = l[ruta.opcion]; ponerRuta(o.a, o.b);
+}
+{
+  $("mRuta").onclick = () => verRuta(!ruta.on); $("rCerrar").onclick = () => verRuta(false); $("rOtra").onclick = otraRuta; $("rCorrer").onclick = recorrer; $("rParar").onclick = () => { pararViaje(); encuadrar(); };
+  $("rGirar").onclick = () => ruta.ini && ponerRuta(ruta.fin, ruta.ini); $("rMejor").onclick = () => { pararMapa(); ponerHora(ruta.mejor.t); };
+  for (const id of ["rDe", "rA"]) { const s = $(id); s.append(...DE_RUTA.map(t => new Option(t.cam.nombre, t.cam.nombre)), new Option("Punto del mapa", "")); s.options[s.options.length - 1].disabled = true;
+    s.onchange = () => { const p = deSpot(DE_RUTA.find(t => t.cam.nombre === s.value)), de = id === "rDe" ? p : ruta.ini, a = id === "rA" ? p : ruta.fin; if (de.nombre && de.nombre === a.nombre) return ponerRuta(ruta.fin, ruta.ini); ponerRuta(de, a); }; }
+  $("mapaGl").addEventListener("pointerdown", () => { if (ruta.viaje) pararViaje(); });
 }
 addEventListener("resize", () => { if (vista === "mapa") mapaGl?.resize(); else { moverMar(); pintarCielo(); } });
 function irA(t) {
