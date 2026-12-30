@@ -168,17 +168,19 @@ export function crearMar(lienzo) {
   }
   preparar();
   const mar = { rumbo: 0, cabeceo: 0, ojo: [0, 0, 1], campo: [1, 1], calidad: 1.5, quieto: false, bicho: null, hayBicho: 0 };
-  const olas = new Float32Array(N * 4), olasF = new Float32Array(N * 2), rastro = Array.from({ length: RASTRO }, () => ({ x: 0, y: 0, r: .4, v: 0 })); let cual = 0;
+  const desfase = new Float64Array(N), olas = new Float32Array(N * 4), olasF = new Float32Array(N * 2), rastro = Array.from({ length: RASTRO }, () => ({ x: 0, y: 0, r: .4, v: 0 })); let cual = 0;
   let e = null, filas = null, panoViejo = true, elMax = 8, giro = null, M = null, reloj = 40, antes = 0, lentos = 0, cuadros = 0, dibujoImg = null, zOjo = 1, suma = .1, nRastro = new Float32Array(RASTRO * 4);
 
   /* Las olas de una hora: hs y tp (periodo medio), de dónde vienen, y viento en m/s */
   mar.poner = x => {
-    e = x; const r = dado(1234), poner = (i, a, T, dir, f, nitida) => { const k = 4 * Math.PI ** 2 / (G * T * T), g = (dir + 180) * RAD; olas.set([Math.sin(g) * k, Math.cos(g) * k, a, 2 * Math.PI / T], i * 4); olasF.set([f, nitida], i * 2); };
+    if (e?.mira !== x.mira) monta = null; const antesW = e && Array.from({ length: N }, (_, i) => olas[i * 4 + 3]); e = x; const r = dado(1234), poner = (i, a, T, dir, f, nitida) => { const k = 4 * Math.PI ** 2 / (G * T * T), g = (dir + 180) * RAD; olas.set([Math.sin(g) * k, Math.cos(g) * k, a, 2 * Math.PI / T], i * 4); olasF.set([f, nitida], i * 2); };
     const grupo = (ini, l, hs, T, dir) => { const m0 = Math.sqrt(l.reduce((s, q) => s + q[2] ** 2, 0) / 2); l.forEach(([f, g, a], i) => poner(ini + i, hs / 4 * a / m0, Math.max(1.4, T / f), dir + g, r() * 6.283, .85)); };
     // Mar de fondo: casi un solo periodo y una sola dirección, por eso llega en series. Mar de viento: revuelto
     const f = x.fondo > .05 ? Math.min(x.fondo, x.hs) : 0, v = Math.sqrt(Math.max(.0009, x.hs ** 2 - f ** 2)), solo = !f;
     grupo(0, [[.93, -5, .75], [1, 2, 1], [1.05, 7, .8], [1.12, -9, .5], [1.24, 13, .32]], solo ? x.hs * .8 : f, (solo ? x.periodo : x.segFondo || x.periodo) * 1.15, solo ? x.dirOlas : x.dirFondo ?? x.dirOlas);
     const hv = solo ? x.hs * .6 : v; grupo(5, [[.85, 6, .6], [1, -12, 1], [1.12, 20, .8], [1.3, -28, .6], [1.5, 34, .46], [1.8, -8, .34], [2.15, 42, .25], [2.6, -38, .19], [3.1, 14, .14]], hv, Math.min(3.9 * Math.sqrt(hv) + .5, 9), solo ? x.dirOlas : x.dir ?? x.dirOlas);
+    // Al cambiar el periodo, la fase se corrige para que las olas sigan donde estaban y no den saltos cuando pasan las horas
+    if (antesW) for (let i = 0; i < N; i++) { desfase[i] = (desfase[i] + (mar.orilla && i < 5 ? -1 : 1) * (olas[i * 4 + 3] - antesW[i]) * reloj) % (2 * Math.PI); olasF[i * 2] += desfase[i]; }
     suma = Math.max(.05, x.hs); panoViejo = true; tabla();
   };
   // Desde la orilla: la tabla de fase y altura de cada ola de fondo según lo lejos que esté de la arena
@@ -192,7 +194,7 @@ export function crearMar(lienzo) {
         const n = (i >> 1) * PASOS * 4 + j * 4 + (i & 1) * 2; T[n] = f; T[n + 1] = a * Math.min(2.2, crece); if (!i) T[2 * PASOS * 4 + j * 4 + 2] = h; }
       hs += a * a; }
     hs = 4 * Math.sqrt(hs / 2); rompe = 0; for (let j = PASOS - 1; j > 0 && !rompe; j--) { let m = 0; for (let i = 0; i < 5; i++) m += T[(i >> 1) * PASOS * 4 + j * 4 + (i & 1) * 2 + 1] ** 2; if (4 * Math.sqrt(m / 2) > .78 * T[2 * PASOS * 4 + j * 4 + 2]) rompe = (j / (PASOS - 1)) ** 2 * LEJOS; }
-    sube = Math.min(.55, .08 + .035 * Math.sqrt(hs * 1.56 * (e.segFondo || e.periodo || 4) ** 2)); mar.rompe = rompe; mar.enOrilla = hs; monta = null;
+    sube = Math.min(.55, .08 + .035 * Math.sqrt(hs * 1.56 * (e.segFondo || e.periodo || 4) ** 2)); mar.rompe = rompe; mar.enOrilla = hs;
     gl.bindTexture(gl.TEXTURE_2D, tex.tabla); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, PASOS, 3, 0, gl.RGBA, gl.FLOAT, T); for (const [a, b] of [["MIN_FILTER", "NEAREST"], ["MAG_FILTER", "NEAREST"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + a], gl[b]);
   }
   // Lo mismo que hace la tarjeta gráfica, para saber dónde poner al suricato
@@ -205,7 +207,7 @@ export function crearMar(lienzo) {
     const ini = Math.min(46, Math.max(16, rompe * 1.1)), fin = Math.max(6, rompe * .3); if (!monta || monta.s < fin) { let b = null; for (let s = ini * .95; s < ini * 1.9 + 14 && !(b?.[1] < .2); s += .5) { const f = Math.abs(enPlaya(s, -5).fi + .25); if (!b || f < b[1]) b = [s, f]; } monta = { s: b[0], y: -5, sale: 0 }; }
     const h = Math.max(.3, .1 * monta.s ** (2 / 3)); monta.sale = Math.min(1, monta.sale + dt * 1.6); monta.s -= Math.min(Math.sqrt(G * h), 1.56 * (e.segFondo || 5)) * dt; monta.y += dt * 1.1; let b = [monta.s, 9]; for (let d = -2.5; d <= 2.5; d += .25) { const f = Math.abs(enPlaya(monta.s + d, monta.y).fi + .3); if (f < b[1]) b = [monta.s + d, f]; } monta.s += (b[0] - monta.s) * Math.min(1, dt * 4); return monta;
   }
-  mar.ponerOrilla = si => { mar.orilla = si; if (si) { if (!P.orilla) P.orilla = montar(ORILLA_V, aguaF(true), ["a"]); tabla(); } rastro.forEach(q => q.v = 0); };
+  mar.ponerOrilla = si => { mar.orilla = si; monta = null; if (si) { if (!P.orilla) P.orilla = montar(ORILLA_V, aguaF(true), ["a"]); tabla(); } rastro.forEach(q => q.v = 0); };
   mar.horizonte = datos => { filas = datos; elMax = 1; if (datos) { let m = 0; for (let i = 0; i < AZ * 8; i++) if (datos[i] > m) m = datos[i]; elMax = m / 200 + .15; gl.bindTexture(gl.TEXTURE_2D, tex.filas); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, AZ, FILAS, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, datos); } panoViejo = true; };
   mar.dibujo = img => { dibujoImg = img; gl.bindTexture(gl.TEXTURE_2D, tex.dibujo); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); };
   const alto = (x, y, corto = 0) => { let z = 0; for (let i = 0; i < N; i++) { const k = olas.subarray(i * 4, i * 4 + 4); if (corto && 2 * Math.PI / Math.hypot(k[0], k[1]) < corto) continue; z += k[2] * Math.cos(k[0] * x + k[1] * y - k[3] * reloj + olasF[i * 2]); } return z; };
@@ -239,7 +241,7 @@ export function crearMar(lienzo) {
     if (dibujoImg && mar.bicho && mar.orilla) { const { p, u } = P.bicho, q = mar.bicho, pasea = Math.sin(reloj * .28) * 13; let s, y, z, luz = 1, hacia = 1; if (q.pose === "surf") { const m = surfear(dt); s = m.s - .5; y = m.y; z = enPlaya(s, y).z; luz = m.sale; } else if (q.pose === "wing") { s = Math.min(62, Math.max(24, rompe * 1.25)); y = pasea; z = enPlaya(s, y).z; hacia = Math.cos(reloj * .28) < 0 ? -1 : 1; } else { s = -sube / CUESTA - 1.6; y = .3; z = -s * CUESTA + .02; }
       const x = mv[0] * (s - PIE) + lt[0] * y, yy = mv[1] * (s - PIE) + lt[1] * y, l = Math.hypot(x, yy); gl.useProgram(p); con("dibujo", 2, u.dibujo); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform3f(u.sitio, x, yy, z); gl.uniform3f(u.derecha, yy / l, -x / l, 0); gl.uniform4fv(u.caja, q.caja); gl.uniform1f(u.mece, q.pose === "surf" ? .05 * Math.sin(reloj * 2) : 0); gl.uniform1f(u.luz, (1 - e.noche * .42 - e.cubierto * .12)); gl.uniform1f(u.voltea, hacia); if (luz > .15) { gl.bindVertexArray(cuadro); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     if (dibujoImg && mar.bicho && !mar.orilla) { const { p, u } = P.bicho, q = mar.bicho, s = q.corre ? Math.sin(reloj * .32) : 0, v = Math.cos(reloj * .32), x = Math.sin(q.az * RAD) * q.lejos + q.eje[0] * s * q.corre, y = Math.cos(q.az * RAD) * q.lejos + q.eje[1] * s * q.corre, l = Math.hypot(x, y), der = [y / l, -x / l, 0], sube = alto(x, y, q.corre ? 4 : 1.5), hacia = q.corre ? Math.sign((q.eje[0] * der[0] + q.eje[1] * der[1]) * v) || 1 : q.mira || 1;
-      const inc = (alto(x + der[0], y + der[1], 3) - alto(x - der[0], y - der[1], 3)) / 2 * .6 + (q.corre ? hacia * .05 * Math.sin(reloj * 1.1) : 0); gl.useProgram(p); con("dibujo", 2, u.dibujo); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform3f(u.sitio, x, y, sube); gl.uniform3fv(u.derecha, der); gl.uniform4fv(u.caja, q.caja); gl.uniform1f(u.mece, inc); gl.uniform1f(u.luz, 1 - e.noche * .42 - e.cubierto * .12); gl.uniform1f(u.voltea, hacia); gl.bindVertexArray(cuadro); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); mar.dondeBicho = [Math.atan2(x, y) / RAD, l]; }
+      const inc = (alto(x + der[0], y + der[1], 3) - alto(x - der[0], y - der[1], 3)) / 2 * .6 + (q.corre ? hacia * .05 * Math.sin(reloj * 1.1) : 0); gl.useProgram(p); con("dibujo", 2, u.dibujo); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform3f(u.sitio, x, y, sube); gl.uniform3fv(u.derecha, der); gl.uniform4fv(u.caja, q.caja); gl.uniform1f(u.mece, inc); gl.uniform1f(u.luz, 1 - e.noche * .42 - e.cubierto * .12); gl.uniform1f(u.voltea, hacia); gl.bindVertexArray(cuadro); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); mar.dondeBicho = [Math.atan2(x, y) / RAD, l, sube + q.caja[3] - mar.ojo[2]]; }
     if (e.viento > 2.6) { const { p, u } = P.hilo; gl.useProgram(p); gl.uniformMatrix4fv(u.M, false, M); gl.uniform3fv(u.ojo, mar.ojo); gl.uniform2fv(u.aire, aire); gl.uniform1f(u.viento, e.viento); gl.uniform1f(u.t, reloj); gl.uniform1f(u.ancho, (1.9 + 1.5 * Math.min(1, e.viento / 14)) * H / lienzo.clientHeight); gl.uniform2f(u.pantalla, W, H); gl.uniform1f(u.noche, e.noche); gl.uniform3f(u.rampa, mv[0], mv[1], mar.orilla ? 1 : 0); gl.bindVertexArray(hilos); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, HILOS); }
     gl.bindVertexArray(null);
   };
