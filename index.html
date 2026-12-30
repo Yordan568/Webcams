@@ -100,6 +100,7 @@
   #ahora dt { font-size:12px; color:var(--soft); } #ahora dd { margin:2px 0 0; font-size:20px; font-weight:600; line-height:1.15; white-space:nowrap; } #ahora small { display:block; font-size:12px; font-weight:400; color:var(--soft); }
   #resumen { display:block; position:relative; width:calc(100% - 24px); max-width:560px; height:158px; margin:0 12px 12px; padding:0; border-radius:14px; background:#17353f; overflow:hidden; text-align:left; }
   #resumenTexto { position:absolute; inset:0 0 auto; padding:10px 14px; font-size:15px; font-weight:600; line-height:1.3; }
+  #proximoTop { display:flex; justify-content:flex-start; gap:10px; width:calc(100% - 24px); max-width:560px; margin:0 12px 12px; padding:10px 14px; text-align:left; font-size:14px; line-height:1.35; box-shadow:inset 0 0 0 1.5px #5fe0a0; } #proximoTop[hidden] { display:none; } #proximoTop .chapa { flex:none; }
   #solHoy { position:absolute; left:14px; bottom:7px; font-size:12px; font-weight:600; color:#f0f6f7; text-shadow:0 0 4px #0d2530, 0 0 2px #0d2530; }
   #resumenTexto::before { content:""; display:inline-block; width:10px; height:10px; margin-right:8px; border-radius:50%; background:var(--c,var(--soft)); }
   #mar { position:absolute; left:0; bottom:0; width:100%; height:118px; stroke:none; overflow:visible; }
@@ -314,6 +315,7 @@
 </header>
 <section id="vInicio" hidden>
 <button id="resumen" type="button" hidden><svg id="mar" viewBox="0 0 336 118" aria-hidden="true"></svg><span id="resumenTexto"></span><span id="solHoy"></span></button>
+<button id="proximoTop" class="panel" type="button" hidden></button>
 <div id="ahora" class="panel" hidden></div>
 <button id="parecido" type="button" hidden></button>
 <nav id="atajos" aria-label="Ir a"></nav>
@@ -1122,7 +1124,7 @@ function pintarAvance() {
     : diaAvance ? "Sin datos para ese día." : "Sin datos, o ya no quedan horas de luz hoy."));
   avance.replaceChildren(crear("h2", "Dónde ir"), ...mandos(() => avance), filas);
   pintarDeportesMapa(); if (mapaGl) datosMapa();
-  pintarHoy(); pintarAhora();
+  pintarHoy(); pintarTop(); pintarAhora();
   pintarCinta();
   for (const t of tarjetas) t.deporte = puntos(franja(deporte, t, diaDe(diaAvance)));
   if (orden === "deporte") ordenar();
@@ -1226,6 +1228,14 @@ function pintarAhora() {
   if (num(d.agua)) l.append(dato("Agua", Math.round(d.agua) + " °C"));
   l.append(dato(dia ? "Anochece" : "Amanece", dia ? pone : sale));
   caja.replaceChildren(crear("h2", "Ahora en " + t.cam.zona), l);
+}
+// El primer día top de la semana, solo si lo hay
+function pintarTop() {
+  const s = DEPORTES.find(s => s.viento), b = $("proximoTop"); let mejor = null;
+  for (let n = 0; n < 7 && !mejor; n++) mejor = SITIOS.map(t => franja(s, t, diaDe(n))).filter(f => f && esTop(s, f.d, f.t.cam, f.n)).map(f => ({ ...f, dia: n })).sort((a, b) => conviene(b, s) - conviene(a, s))[0] || null;
+  b.hidden = !mejor; if (!mejor) return;
+  const cuando = ["Hoy", "Mañana"][mejor.dia] || "El " + DIA.format(Date.now() + mejor.dia * 86400000);
+  b.replaceChildren(crear("span", "día top", "chapa n2"), crear("span", `${cuando} en ${mejor.t.cam.nombre}, ${tramoTxt(mejor).replaceAll(":00", "")} h: ${queHay(mejor, s)}`)); b.onclick = () => abrirPrevision(mejor.t, mejor.dia, mejor.d.t);
 }
 function pintarHoy() {
   const resumen = $("resumen"), p = hoy = planDeHoy();
