@@ -353,6 +353,9 @@
   #ahora #cdMas { margin:10px 16px 0; font-size:13px; color:var(--soft); }
   #ahora #cdOla { position:relative; margin:8px 0 0; height:128px; touch-action:pan-y; cursor:ew-resize; -webkit-user-select:none; user-select:none; } #cdOla svg { display:block; width:100%; height:100%; stroke:none; }
   #cdPie { display:flex; align-items:center; gap:10px; margin-top:0 !important; padding:8px 0 12px; font-size:13px; color:var(--soft); } #cdPie button { flex:none; min-height:40px; border-radius:20px; background:#ffffff1f; box-shadow:inset 0 1px 0 #ffffff4d; } #cdPlay { width:44px; } #cdAhora { padding:0 14px; }
+  /* Viento medido: los recuadros oficiales de cada estación, sin modificarlos */
+  #medido h2 { margin:0; font-size:17px; } #medido p { margin:4px 0 0; font-size:13px; line-height:1.4; color:var(--soft); } #medido a { color:var(--accent); } #meSitios { display:flex; gap:6px; margin:12px -16px 0; padding:0 16px; overflow-x:auto; scrollbar-width:none; } #meSitios button { flex:none; padding:0 13px; border-radius:22px; border:1px solid #ffffff33; white-space:nowrap; } #meSitios [aria-pressed=true] { background:var(--accent); color:#0d2530; font-weight:600; }
+  #meCaja { position:relative; margin-top:12px; border-radius:16px; overflow:hidden; background:#ffffff14; } #meCaja iframe { display:block; border:0; transform-origin:0 0; } #meCaja a.link { width:100%; min-height:64px; color:var(--accent); }
   @supports not (background:color-mix(in srgb,red 50%,blue)) { body:not(.portada) #aguaFondo { background:var(--fondo); opacity:.75; } }
 </style>
 </head>
@@ -370,6 +373,7 @@
 <button id="resumen" type="button" hidden><svg id="mar" viewBox="0 0 336 118" aria-hidden="true"></svg><span id="resumenTexto"></span><span id="solHoy"></span></button>
 <button id="proximoTop" class="panel" type="button" hidden></button>
 <div id="ahora" class="panel" hidden></div>
+<div id="medido" class="panel"></div>
 <button id="parecido" type="button" hidden></button>
 <nav id="atajos" aria-label="Ir a"></nav>
   <div id="avance" class="panel"><p>Cargando viento y olas…</p></div>
@@ -3437,6 +3441,22 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
   }
   // El suricato y el mapa van con lo más cercano: navegando si hay viento, y si no, con olas
   const planAntes = planDeHoy; planDeHoy = () => { const [v, o] = pintarCercas(); return v?.dia < 2 ? v : o?.dia < 2 ? o : planAntes(); };
+
+  /* Viento medido, con las estaciones que mandó Jorge. Solo dejan verse con su propio recuadro: el navegador no puede leer sus datos.
+     AVAMET da el suyo en avamet.org/pastilla.php (Creative Commons BY-NC-ND); WeatherLink, en su opción de insertar. Cada recuadro se carga al verlo */
+  const ESTACIONES = [
+    { nombre: "Cabo Huertas", web: "https://www.avamet.org/mxo-i.php?id=c32m014e36", marco: "https://www.avamet.org/widgets/widget-l.php?codi=c32m014e36&size=161&idioma=es", ancho: 360, alto: 238, pie: "Estación de AVAMET en el cabo, a 54 m de altura. En rojo, la racha máxima. Va en km/h: 15 son 8 nudos y 20 son 11." },
+    { nombre: "El Campello", web: "https://www.weatherlink.com/embeddablePage/show/60f8d243d5d24b33a0762392fe1bc5a2/fullscreen", marco: "https://www.weatherlink.com/embeddablePage/show/60f8d243d5d24b33a0762392fe1bc5a2/slim", ancho: 340, alto: 300, sigue: 1, pie: "Estación del Club Náutico, en nudos (knots)." },
+    { nombre: "Santa Pola", web: "https://windsurfsantapola.com/meteo", marco: "https://www.weatherlink.com/embeddablePage/show/e55c9ecfb2a54b32910d2812ab72b0c9/slim", ancho: 340, alto: 300, sigue: 1, pie: "Estación del Club Windsurf Santa Pola, en nudos (knots)." },
+    { nombre: "Dénia", web: "https://www.xuss.es/Meteo/Denia.php", pie: "Esta estación no tiene recuadro para otras páginas, así que se abre en la suya." }];
+  { const caja = $("medido"), sitios = crear("div"), marco = crear("div"), pie = crear("p"); sitios.id = "meSitios"; marco.id = "meCaja"; let puesta = null, visto = false;
+    caja.append(crear("h2", "Viento medido ahora"), crear("p", "Lo que marcan las estaciones, no la previsión."), sitios, marco, pie);
+    const encajar = () => { const f = marco.querySelector("iframe"); if (!f || !marco.clientWidth) return; const k = marco.clientWidth / puesta.ancho; f.style.transform = `scale(${k})`; marco.style.height = puesta.alto * k + "px"; };
+    const poner = e => { puesta = e; guardar("estacion", e.nombre); [...sitios.children].forEach(b => b.setAttribute("aria-pressed", b.textContent === e.nombre)); marco.replaceChildren(); marco.style.height = "";
+      const abrir = crear("a", e.marco ? "Abrir la estación" : `Ver el viento en ${e.nombre} ›`); abrir.href = e.web; abrir.target = "_blank"; abrir.rel = "noopener"; pie.replaceChildren(e.pie + " "); if (e.marco) pie.append(abrir); else { abrir.className = "link"; marco.append(abrir); return; }
+      const f = document.createElement("iframe"); f.title = "Viento medido en " + e.nombre; f.width = e.ancho; f.height = e.alto; f.scrolling = e.sigue ? "auto" : "no"; f.referrerPolicy = "no-referrer"; if (visto) f.src = e.marco; marco.append(f); encajar(); };
+    sitios.append(...ESTACIONES.map(e => { const b = crear("button", e.nombre); b.type = "button"; b.onclick = () => poner(e); return b; })); poner(ESTACIONES.find(e => e.nombre === leer("estacion", "")) || ESTACIONES[0]);
+    new IntersectionObserver((x, o) => { if (x.some(q => q.isIntersecting)) { visto = true; o.disconnect(); const f = marco.querySelector("iframe"); if (f) f.src = puesta.marco; } }, { rootMargin: "200px" }).observe(caja); new ResizeObserver(encajar).observe(marco); }
 
   // El día en una ola: la altura de la curva es la de las olas; los trazos de arriba, el viento. Se arrastra y cambia la hora de toda la página
   const HORAS = 24; let cajaDia = null;
