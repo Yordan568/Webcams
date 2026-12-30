@@ -87,8 +87,10 @@
   #menu { position:absolute; z-index:5; top:calc(100% - 6px); right:8px; min-width:230px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px #0008; }
   #menu button { width:100%; justify-content:flex-start; gap:12px; padding:0 12px; font-size:16px; }
   #menu [aria-current=page] { background:var(--line); font-weight:600; }
-  #resumen { display:flex; width:calc(100% - 24px); justify-content:flex-start; margin:0 12px 12px; padding:8px 14px; background:var(--card); text-align:left; }
-  #resumen::before { content:""; flex:none; width:10px; height:10px; margin-right:9px; border-radius:50%; background:var(--c,var(--soft)); }
+  #resumen { display:block; position:relative; width:calc(100% - 24px); max-width:560px; height:158px; margin:0 12px 12px; padding:0; border-radius:14px; background:linear-gradient(#17353f,#1f4b59); overflow:hidden; text-align:left; }
+  #resumenTexto { position:absolute; inset:0 0 auto; padding:10px 14px; font-size:15px; font-weight:600; line-height:1.3; }
+  #resumenTexto::before { content:""; display:inline-block; width:10px; height:10px; margin-right:8px; border-radius:50%; background:var(--c,var(--soft)); }
+  #mar { position:absolute; left:0; bottom:0; width:100%; height:118px; stroke:none; overflow:visible; }
   #modos { margin:8px 12px 0; }
   .nota { margin:6px 14px 10px; color:var(--soft); font-size:14px; }
   #zonas { margin:0 8px 14px; }
@@ -131,6 +133,7 @@
   #mapaVarias button { margin:0 8px 8px 0; padding:0 14px; border:1px solid var(--line); border-radius:22px; }
   #mapaVarias button::before { content:""; width:10px; height:10px; margin-right:6px; border-radius:50%; background:var(--c,var(--soft)); }
   article { scroll-margin-top:66px; }
+  #mar .bicho { fill:none; stroke:#ffd27a; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
   article.aqui { outline:3px solid var(--accent); }
   #vacio { margin:24px 20px; text-align:center; color:var(--soft); }
   .pestanas { display:flex; gap:8px; margin:10px 0 4px; }
@@ -242,7 +245,7 @@
   </select>
   <nav id="filtros" aria-label="Filtrar cámaras"></nav>
 </div>
-<button id="resumen" type="button" hidden></button>
+<button id="resumen" type="button" hidden><svg id="mar" viewBox="0 0 336 118" aria-hidden="true"></svg><span id="resumenTexto"></span></button>
 <button id="parecido" type="button" hidden></button>
 <p id="vacio" hidden>Aún no tienes favoritas. Toca la estrella de una cámara y la verás aquí.</p>
 <main id="lista"></main>
@@ -887,7 +890,7 @@ function franja(s, t, dia) {
   // La hora más fuerte de la franja es la que se enseña
   return { t, n, horas: mejor.length, desde: mejor[0].t, hasta: mejor.at(-1).t + 3600, d: mejor.reduce((a, b) => fuerza(s, b) > fuerza(s, a) ? b : a) };
 }
-const puntos = f => f ? f.n * 1e4 + (f.n ? f.horas * 100 : 0) + Math.min(99, fuerza(deporte, f.d)) - (f.t.cam.nuevo ? .5 : 0) : -1;
+const puntos = (f, s = deporte) => f ? f.n * 1e4 + (f.n ? f.horas * 100 : 0) + Math.min(99, fuerza(s, f.d)) - (f.t.cam.nuevo ? .5 : 0) : -1;
 const mejores = (n, cuales) => cuales.map(t => franja(deporte, t, diaDe(n))).filter(Boolean).sort((a, b) => puntos(b) - puntos(a));
 const hora = t => HORA.format(t * 1000), tramoTxt = f => `de ${hora(f.desde)} a ${hora(f.hasta)}`;
 // Botones de deporte y de día
@@ -920,7 +923,7 @@ function mandos(caja) {
   return [donde, fila, pestanas];
 }
 function pintarAvance() {
-  const avance = $("avance"), resumen = $("resumen");
+  const avance = $("avance");
   if (!hayDatos) return;
   diaAvance ??= tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1;
   $("ordenDeporte").textContent = "Para " + enFrase(deporte.nombre);
@@ -949,12 +952,7 @@ function pintarAvance() {
   if (!con.length) filas.append(texto(m ? `${enSpots ? "Ningún spot" : "Ninguna playa"} para ${enFrase(deporte.nombre)}. ${enSpots ? "El" : "La"} que más se acerca es ${m.t.cam.nombre}, con ${deporte.viento ? "viento de " + vientoTxt(m.d, m.t.cam) : "olas de " + olasTxt(m.d)}.`
     : diaAvance ? "Sin datos para ese día." : "Sin datos, o ya no quedan horas de luz hoy."));
   avance.replaceChildren(...mandos(() => avance), pintarMapa(), varias, filas);
-  const f = todas[0], dia = ["hoy", "mañana", "pasado mañana"][diaAvance];
-  resumen.hidden = !f;
-  if (f) {
-    resumen.className = "n" + f.n;
-    resumen.textContent = `${deporte.nombre} ${dia}: ` + (f.n ? `${NOTAS[f.n]} en ${f.t.cam.nombre}, ${tramoTxt(f)}` : enSpots ? "ningún spot" : "ninguna playa") + " ›";
-  }
+  pintarHoy();
   for (const t of tarjetas) t.deporte = puntos(franja(deporte, t, diaDe(diaAvance)));
   if (orden === "deporte") ordenar();
 }
@@ -965,7 +963,72 @@ const enMapa = ({ lat, lon }) => [(lon + 3.35) * 78, (40.65 - lat) * 100];
 const CIUDADES = [["Castellón", 39.99, -.05], ["València", 39.47, -.38], ["Dénia", 38.8, -.04], ["Alicante", 38.36, -.5], ["Cartagena", 37.62, -1], ["Almería", 36.86, -2.47]];
 const varias = document.createElement("div"), mapa = document.createElement("div");
 varias.id = "mapaVarias"; varias.setAttribute("aria-live", "polite"); mapa.id = "mapaCuerpo";
-$("resumen").onclick = () => ir("mapa");
+$("resumen").onclick = () => {
+  // Lleva al mapa con el deporte y el día que se anuncian
+  if (hoy?.n) { deporte = hoy.s; guardar("deporte", deporte.nombre); diaAvance = hoy.dia; pintarAvance(); }
+  ir("mapa");
+};
+
+/* ----- Portada: el mejor plan del día, con el mar en movimiento y el suricato según lo que toque ----- */
+const CUERPO = `<path d="M146 42C134 39 127 32 120 23 111 12 93 11 86 23c-6 11-1 22-2 34-1 17-14 30-17 52-2 13 1 23 6 30"/><path d="M145 51c-9 5-20 7-29 8-6 1-8 5-7 11 3 14 7 27 5 42-1 9-4 16-8 22"/><path d="M146 42c5 1 6 7-1 9-4-1-5-7 1-9z" fill="#ffd27a"/><path d="M104 31c8-4 18 0 24 9-7 6-18 7-23 1-3-3-3-7-1-10z" fill="#ffd27a"/><path d="M95 32c-7-1-9 11-2 14" stroke-width="6"/><path d="M134 54c-4 0-7-1-9-3" stroke-width="3.5"/><path d="M69 107h9M67 117h10M68 127h9" stroke-width="4"/><path d="M73 139c-6 6-7 13-4 22M106 134c12 2 20 9 21 21M88 162c1-10 4-16 10-17 6 1 10 6 11 15"/>`;
+const OJO = `<circle cx="114.5" cy="36.5" r="2.8" fill="#0d2530" stroke="none"/>`, COLA = `<path d="M68 131c-17 8-33 0-35-18-1-8 2-14 7-17"/><path d="M34 107c0-5 2-9 6-11" stroke-width="9"/>`;
+const TABLA = `<path d="M30 156c42 12 90 7 142-18-10 25-48 38-88 35-24-2-43-7-54-17z"/>`;
+const SURICATO = {
+  surf: CUERPO + OJO + COLA + TABLA + `<path d="M110 76c12 6 24 3 34-7 5 0 7 5 4 9-10 11-23 15-36 10"/><path d="M78 80c-10 3-20 0-28-8-5 0-7 5-4 9 8 10 17 13 27 12"/>`,
+  wing: `<g transform="translate(0 -34)">` + CUERPO + OJO + COLA + TABLA + `<path d="M96-26C150-44 206 4 200 86 176 46 140 0 96-26z" fill="#ffd27a55"/><path d="M96-26C150-44 206 4 200 86" stroke-width="10"/><path d="M132 26L176 82M132 26l14-24M176 82l18-16" stroke-width="4"/><path d="M110 76c16 2 28-8 34-30M112 94c22 0 44-8 54-22"/><path d="M104 171l-4 48M74 219h52M114 212h22" stroke-width="6"/></g>`,
+  calma: `<g transform="translate(14 226) rotate(-90)">` + CUERPO + `<path d="M110 80c12 8 10 24-6 32"/><path d="M104 34L88 30" stroke-width="4"/></g><path d="M6 166c50-7 130-7 186-1-20 14-150 16-186 1z"/>`,
+};
+let hoy = null, escena = null, ola = 0;
+// El mejor deporte del día. Si empatan, el elegido en el mapa
+function planDeHoy() {
+  const dia = tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1, orden = [deporte, ...DEPORTES.filter(s => s !== deporte)];
+  const planes = orden.flatMap(s => lugares().map(t => franja(s, t, diaDe(dia))).filter(Boolean).map(f => ({ ...f, s, dia })));
+  return planes.length ? planes.reduce((a, b) => b.n > a.n || b.s === a.s && puntos(b, b.s) > puntos(a, a.s) ? b : a) : null;
+}
+function pintarHoy() {
+  const resumen = $("resumen"), p = hoy = planDeHoy();
+  resumen.hidden = !p;
+  if (!p) return;
+  const dia = ["Hoy", "Mañana"][p.dia];
+  resumen.className = "n" + p.n;
+  $("resumenTexto").textContent = p.n ? `${dia}, ${enFrase(p.s.nombre)}: ${NOTAS[p.n]} en ${p.t.cam.nombre}, ${tramoTxt(p)} ›` : `${dia}, a descansar: ${conjunto === "spots" ? "ningún spot" : "ninguna playa"} llega ›`;
+  // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
+  escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 2.5 + (p.d.olas || .2) * 9), cada: Math.max(2.5, p.d.periodo || 4), viento: p.d.viento || 0 };
+  const mar = $("mar");
+  mar.innerHTML = `${escena.modo === "calma" ? '<circle cx="34" cy="40" r="11" fill="#ffd27a"/>' : ""}<g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path fill="#28596a"/><path fill="#33758a"/><g class="bicho">${SURICATO[escena.modo]}</g><path fill="#4596ad"/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/>`;
+  if (escena.viento >= 7) mar.querySelector(".rachas").innerHTML = Array.from({ length: Math.min(12, Math.round(escena.viento / 2.2)) }, (_, i) => `<path data-y="${30 + i * 37 % 48}" data-x="${i * 97 % 400}" opacity="${.25 + i % 3 * .15}"/>`).join("");
+  moverMar();
+}
+function moverMar() {
+  cancelAnimationFrame(ola);
+  const mar = $("mar"), e = escena, ancho = mar.clientWidth;
+  if (!e || vista !== "camaras" || !ancho) return;
+  mar.setAttribute("viewBox", `0 0 ${ancho} 118`);
+  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), bicho = mar.querySelector(".bicho"), rachas = [...mar.querySelectorAll(".rachas path")];
+  const largo = 60 + e.cada * 16, donde = ancho * .74, vuela = e.modo === "wing" ? 13 : 0;
+  // Crestas algo más afiladas que los valles, como las de verdad
+  const y = (x, t, a, l, base, fase) => { const q = (x / l - t / e.cada) * 2 * Math.PI + fase; return base - a * (Math.sin(q) - .22 * Math.cos(2 * q)); };
+  const linea = (...c) => { let d = ""; for (let x = 0; x <= ancho + 6; x += 6) d += (d ? "L" : "M") + x + " " + y(x, ...c).toFixed(1); return d; };
+  const pintar = t => {
+    const cierre = `L${ancho + 6} 120L0 120z`, f = linea(t, e.alto, largo, 98, 0);
+    atras.setAttribute("d", linea(t * .7, e.alto * .7, largo * .7, 82, 1) + cierre);
+    medio.setAttribute("d", linea(t * .85, e.alto * .85, largo * .85, 90, 3) + cierre);
+    frente.setAttribute("d", f + cierre); espuma.setAttribute("d", f);
+    const alto = y(donde, t, e.alto, largo, 98, 0), giro = Math.atan2(y(donde + 14, t, e.alto, largo, 98, 0) - y(donde - 14, t, e.alto, largo, 98, 0), 28) * 57.3 * (vuela ? .3 : .7);
+    bicho.setAttribute("transform", `translate(${donde} ${(vuela ? 98 + (alto - 98) * .4 : alto) - vuela + 3}) rotate(${giro.toFixed(1)}) scale(${vuela ? .32 : .36}) translate(-100 -172)`);
+    for (const r of rachas) { const x = (+r.dataset.x + t * (20 + e.viento * 7)) % (ancho + 60) - 50; r.setAttribute("d", `M${x.toFixed(1)} ${r.dataset.y}h${14 + e.viento}`); }
+  };
+  pintar(0);
+  if (quieto.matches) return;
+  let antes = 0;
+  const seguir = ahora => {
+    if (vista !== "camaras" || !frente.isConnected) return;
+    ola = requestAnimationFrame(seguir);
+    if (document.hidden || ahora - antes < 30 || scrollY > 300) return;
+    antes = ahora; pintar(ahora / 1000);
+  };
+  ola = requestAnimationFrame(seguir);
+}
 function pintarMapa() {
   const enSpots = conjunto === "spots", pista = enSpots ? "Toca un spot para ver su previsión." : "Toca una cámara para ir a ella.";
   const tocar = t => enSpots ? abrirPrevision(t, diaAvance) : irA(t);
@@ -1078,7 +1141,7 @@ function ponerReloj(mejor) {
   mapa.append(caja, nota);
   requestAnimationFrame(animar);
 }
-addEventListener("resize", () => { if (vista === "mapa") animar(); });
+addEventListener("resize", () => vista === "mapa" ? animar() : moverMar());
 function irA(t) {
   ir("camaras");
   if (!pasa(t.cam, filtro)) { filtro = "todas"; guardar("filtro", filtro); filtrar(); }
@@ -1701,6 +1764,7 @@ function mostrar(v) {
   if (v === "olas") abrirZonas();
   if (v === "diario") abrirDiario();
   if (v === "mapa") requestAnimationFrame(animar);
+  if (v === "camaras") requestAnimationFrame(moverMar);
   scrollTo(0, v === "camaras" ? bajada : 0);
 }
 function ir(v) {
