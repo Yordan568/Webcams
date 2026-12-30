@@ -354,6 +354,9 @@
   #ahora #cdMas { margin:10px 16px 0; font-size:13px; color:var(--soft); }
   #ahora #cdOla { position:relative; margin:8px 0 0; height:128px; touch-action:pan-y; cursor:ew-resize; -webkit-user-select:none; user-select:none; } #cdOla svg { display:block; width:100%; height:100%; stroke:none; }
   #cdPie { display:flex; align-items:center; gap:10px; margin-top:0 !important; padding:8px 0 12px; font-size:13px; color:var(--soft); } #cdPie button { flex:none; min-height:40px; border-radius:20px; background:#ffffff1f; box-shadow:inset 0 1px 0 #ffffff4d; } #cdPlay { width:44px; } #cdAhora { padding:0 14px; }
+  /* Mañana */
+  #manana h2 { margin:0; font-size:17px; } #manana > p { margin:4px 0 0; font-size:14px; line-height:1.4; color:var(--soft); } #mnFilas { margin:10px -16px 0; } #mnFilas button { width:100%; justify-content:flex-start; gap:12px; min-height:62px; padding:8px 16px; border-radius:0; border-top:1px solid #ffffff24; text-align:left; line-height:1.3; } #mnFilas span { flex:1; min-width:0; } #mnFilas b { display:block; font-size:16px; font-weight:600; } #mnFilas small { display:block; font-size:13px; color:var(--soft); } #mnFilas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); } #mnFilas .chapa { font-style:normal; flex:none; min-width:46px; text-align:center; }
+  #mnHoras { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; } #mnHoras div { padding:9px 6px; border-radius:14px; background:#ffffff12; text-align:center; font-size:13px; color:var(--soft); line-height:1.4; } #mnHoras b { display:block; font-size:16px; font-weight:600; color:var(--text); }
   /* Viento medido: los recuadros oficiales de cada estación, sin modificarlos */
   #medido h2 { margin:0; font-size:17px; } #medido p { margin:4px 0 0; font-size:13px; line-height:1.4; color:var(--soft); } #medido a { color:var(--accent); } #meSitios { display:flex; gap:6px; margin:12px -16px 0; padding:0 16px; overflow-x:auto; scrollbar-width:none; } #meSitios button { flex:none; padding:0 13px; border-radius:22px; border:1px solid #ffffff33; white-space:nowrap; } #meSitios [aria-pressed=true] { background:var(--accent); color:#0d2530; font-weight:600; }
   #meCaja { position:relative; margin-top:12px; border-radius:16px; overflow:hidden; background:#ffffff14; } #meCaja iframe { display:block; border:0; transform-origin:0 0; } #meCaja a.link { width:100%; min-height:64px; color:var(--accent); }
@@ -375,6 +378,7 @@
 <button id="proximoTop" class="panel" type="button" hidden></button>
 <div id="ahora" class="panel" hidden></div>
 <div id="medido" class="panel"></div>
+<div id="manana" class="panel" hidden></div>
 <button id="parecido" type="button" hidden></button>
 <nav id="atajos" aria-label="Ir a"></nav>
   <div id="avance" class="panel"><p>Cargando viento y olas…</p></div>
@@ -1100,6 +1104,7 @@ function solDe(dia) {
 const solTxt = dia => { const [a, b] = solDe(dia); return `Amanece a las ${a} y anochece a las ${b}`; };
 const delDia = (t, dia) => (t.horas || []).filter(d => FECHA.format(d.t * 1000) === dia);
 // El deporte se recuerda; el día empieza en hoy, o en mañana si ya no quedan horas de luz
+let momento = ""; const quedaLuz = () => [...tarjetas, ...SITIOS].some(t => delDia(t, diaDe(0)).some(d => d.t * 1000 > Date.now() - 3600e3 && esLuz(d))), momentoDe = () => diaDe(0) + quedaLuz();
 let diaAvance = null, deporte = DEPORTES.find(s => s.nombre === leer("deporte", "").replace("Surf foil", "SUP foil")) || DEPORTES[0];
 // Dónde ir: entre los spots o entre las playas con webcam. Se recuerda
 // Los spots descubiertos en el mapa, guardados en este navegador. "nuevo" mientras no haya ninguna sesión allí
@@ -1169,7 +1174,8 @@ function mandos(caja) {
 function pintarAvance() {
   const avance = $("avance");
   if (!hayDatos) return;
-  diaAvance ??= tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1;
+  // Al anochecer pasa solo a mañana, y a medianoche vuelve a hoy, aunque la página lleve horas abierta
+  if (momento !== (momento = momentoDe())) diaAvance = quedaLuz() ? 0 : 1;
   $("ordenDeporte").textContent = "Para " + enFrase(deporte.nombre);
   const filas = document.createElement("div"), vistos = new Set(), enSpots = conjunto === "spots", todas = mejores(diaAvance, lugares());
   const texto = t => { const p = document.createElement("p"); p.textContent = t; return p; };
@@ -1316,7 +1322,7 @@ function pintarHoy() {
   if (!p) return;
   const dia = ["Hoy", "Mañana"][p.dia];
   resumen.className = !p.n && !lugares().some(t => t.horas.some(d => num(d.viento))) ? "" : "n" + p.n;
-  const [sale, pone] = solDe(diaDe(0)); $("solHoy").textContent = `Amanece ${sale} · Anochece ${pone}`;
+  const [sale, pone] = solDe(diaDe(p.dia)); $("solHoy").textContent = `Amanece ${sale} · Anochece ${pone}`;
   const sinViento = !lugares().some(t => t.horas.some(d => num(d.viento))); // sin dato de viento no se puede decir que no llega
   $("resumenTexto").textContent = p.n ? `${dia}, ${enFrase(p.s.nombre)}: ${notaTxt(p, p.s)} en ${p.t.cam.nombre}, ${tramoTxt(p)} ›` : sinViento ? `${dia}, sin olas, y falta la previsión del viento ›` : `${dia}, a descansar: ${conjunto === "spots" ? "ningún spot" : "ninguna playa"} llega ›`;
   // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
@@ -2378,7 +2384,8 @@ prevision.querySelector(".cerrar").onclick = () => prevision.close();
 prevision.onclick = e => { if (e.target === prevision) prevision.close(); };
 
 queueMicrotask(tiempo); // cuando ya esté leído el resto del código
-setInterval(() => { if (!document.hidden && Date.now() - pedido > MEDIA_HORA) tiempo(); }, 60000);
+const alCorriente = () => { if (!document.hidden && (Date.now() - pedido > MEDIA_HORA || hayDatos && momento !== momentoDe())) tiempo(); };
+setInterval(alCorriente, 60000); document.addEventListener("visibilitychange", alCorriente);
 
 /* ----- Previsión de olas por zonas: promedio de varias fuentes -----
    Cada fuente se pide por separado: si una deja de existir, el promedio sigue con las demás.
@@ -3514,8 +3521,21 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
       cajaDia.onkeydown = ev => { const g = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (g) { ev.preventDefault(); pararDia(); adelanto = Math.max(0, Math.min(HORAS, adelanto + g)); poner(); } };
       $("cdPlay").onclick = () => { if (corre) return pararDia(); if (adelanto > 23) adelanto = 0; corre = {}; $("cdPlay").innerHTML = ICONO.pausa; $("cdPlay").setAttribute("aria-label", "Parar"); }; $("cdAhora").onclick = () => { pararDia(); adelanto = 0; poner(); }; pararDia();
     }
-    dibujarDia(); poner();
+    dibujarDia(); poner(); pintarManana();
   };
+  /* Mañana: lo mejor para cada deporte entre todos los spots, y cómo se presenta la Playa de San Juan.
+     De día va más abajo; al anochecer sube, porque hoy ya no queda nada */
+  function pintarManana() {
+    const caja = $("manana"), todo = (s, n) => SITIOS.map(t => franja(s, t, diaDe(n))).filter(Boolean).sort((a, b) => conviene(b, s) - conviene(a, s))[0], h = t => +hora(t).slice(0, 2), mejorDia = n => DEPORTES.map(s => ({ s, f: todo(s, n) })).filter(x => x.f?.n).sort((a, b) => b.f.n - a.f.n || gusto({ ...b.f, s: b.s }) - gusto({ ...a.f, s: a.s }))[0];
+    caja.hidden = !DEPORTES.some(s => todo(s, 1)); if (caja.hidden) return; if (quedaLuz()) $("medido").after(caja); else $("ahora").before(caja);
+    const m = mejorDia(1), frase = crear("p"), filas = crear("div"), horas = crear("div"); filas.id = "mnFilas"; horas.id = "mnHoras";
+    if (m) frase.textContent = `${m.f.n === 2 ? "Buen plan" : "Lo que hay, justo"}: ${enFrase(m.s.nombre)} en ${m.f.t.cam.nombre}, de ${h(m.f.desde)} a ${h(m.f.hasta)} h.`;
+    else { let k = 2, x; while (k < 7 && !(x = mejorDia(k))) k++; frase.textContent = "A descansar: ningún spot llega. " + (x ? `Lo próximo, el ${DIA.format(Date.now() + k * 86400000)}: ${enFrase(x.s.nombre)} en ${x.f.t.cam.nombre}.` : "Y en toda la semana tampoco."); }
+    for (const s of DEPORTES) { const f = todo(s, 1), b = crear("button"), x = crear("span"); if (!f) continue; b.type = "button";
+      x.append(crear("b", f.n ? `${s.nombre} en ${f.t.cam.nombre}` : `${s.nombre}: no llega`), crear("small", f.n ? `De ${h(f.desde)} a ${h(f.hasta)} h: ${queHay(f, s)}` : `Lo que más se acerca, ${f.t.cam.nombre}: ${queHay(f, s)}`)); b.append(crear("i", notaTxt(f, s), "chapa n" + f.n), x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, 1, f.d.t); filas.append(b); }
+    for (const [n, q] of [["A las 10", 10], ["A las 13", 13], ["A las 16", 16]]) { const d = delDia(SITIOS[0], diaDe(1)).find(d => h(d.t) === q); if (!d) continue; const c = crear("div", n); c.append(crear("b", num(d.viento) ? `${nudos(d.viento)}${num(d.dir) ? " " + punto(d.dir) : ""}` : "–"), num(d.olas) ? `olas de ${coma(d.olas)} m` : ""); horas.append(c); }
+    caja.replaceChildren(crear("h2", "Mañana, " + DIA.format(Date.now() + 864e5) + " " + +diaDe(1).slice(8)), frase, filas, crear("p", "En la Playa de San Juan"), horas);
+  }
   // Pasado un minuto sin tocarla, o al volver a la página, la hora es otra vez la de ahora
   let descanso = 0; const volverAhora = () => { if (adelanto && !corre) { adelanto = 0; poner(); } }; document.addEventListener("visibilitychange", () => { if (document.hidden) { pararDia(); volverAhora(); } });
   function pararDia() { corre = null; const b = $("cdPlay"); if (b) { b.innerHTML = ICONO.play; b.setAttribute("aria-label", "Ver pasar el día"); } }
