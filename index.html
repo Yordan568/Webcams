@@ -317,6 +317,40 @@
   .mSpot, .mCam { pointer-events:auto !important; padding:0; min-height:0; width:36px; height:36px; background:none; } .mSpot i { display:block; width:14px; height:14px; border-radius:50%; border:2px solid #0d2530; background:var(--c,var(--soft)); box-shadow:0 0 0 1px #ffffff66; }
   .mSpot span { position:absolute; left:28px; } .mSpot.izq span { left:auto; right:28px; } .deLejos .mSpot span { display:none; } .mSpot.sel i { width:18px; height:18px; border-color:#fff; } .mCam { color:#0d2530; } .mCam svg { width:24px; height:24px; padding:3px; border-radius:50%; background:#f0f6f7; }
   .oculta { visibility:hidden; pointer-events:none !important; }
+  /* ===== Aspecto: cristal y color del cielo ===== */
+  html { background:var(--fondo,#0a3a60); }
+  body { position:relative; background:none; min-height:100dvh; overflow-x:hidden; }
+  #cieloFondo { position:fixed; left:0; top:0; width:100%; height:100lvh; z-index:-3; pointer-events:none; }
+  #aguaFondo { position:absolute; left:0; right:0; top:0; bottom:0; z-index:-2; pointer-events:none; background:linear-gradient(var(--agua1),var(--agua2) 620px); }
+  body:not(.portada) #aguaFondo { top:0 !important; background:linear-gradient(color-mix(in srgb,var(--fondo) 52%,transparent),color-mix(in srgb,var(--fondo) 80%,transparent) 360px); }
+  .panel, #atajos button, #parecido, .spTarjeta, article, #coSpots button, #coDias button, .coCelda:not(.gana), .notaCaja {
+    background:var(--card); border:1px solid #ffffff2e; box-shadow:inset 0 1px 0 #ffffff4d, inset 0 -1px 0 #ffffff14, 0 8px 24px #00142833; }
+  .panel, #atajos button { -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5); }
+  .panel { border-radius:26px; padding:16px; }
+  #atajos { gap:8px; } #atajos button { border-radius:22px; min-height:66px; font-weight:500; } #atajos svg { stroke-width:1.7; }
+  #proximoTop { box-shadow:inset 0 0 0 1.5px #5fe0a0, 0 8px 24px #00142833; }
+  #menu { left:auto; width:290px; background:var(--hondo); border-color:#ffffff33; border-radius:24px; } #menu [aria-current=page] { background:#ffffff24; border-radius:18px; }
+  #barra { background:none; } #barra::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--hondo); opacity:.9; }
+  .hoja { background:var(--hondo); border-radius:28px 28px 0 0; border:1px solid #ffffff2e; }
+  .deportes { border-color:#ffffff40; background:#ffffff12; }
+  #aFicha, #mLinea, #mPanel { background:var(--card2) !important; border:1px solid #ffffff2e; box-shadow:inset 0 1px 0 #ffffff40; border-radius:26px; }
+  #aDeportes, #aAyuda, #mLeyenda, .aSenal, #aVista { background:var(--card2) !important; box-shadow:inset 0 1px 0 #ffffff40; }
+  #zonas .fuera { color:#c3d8e2; border-color:#ffffff40; }
+  .portada header h1 { font-weight:700; letter-spacing:-.02em; text-shadow:0 1px 10px #00142866; } .portada header svg { filter:drop-shadow(0 1px 4px #00142866); }
+  /* La portada: el cielo entero, el suricato en su ola y todo lo demás dentro del agua */
+  #resumen { width:100%; max-width:none; height:min(46vh,330px); margin:0 0 14px; border-radius:0; background:none !important; overflow:visible; }
+  #resumen .cielo, #resumen .nubes { display:none; }
+  #resumenTexto { padding:14px 20px; max-width:560px; font-size:25px; font-weight:700; line-height:1.18; letter-spacing:-.02em; text-wrap:balance; text-shadow:0 1px 14px #00142880, 0 0 3px #00142840; }
+  #resumenTexto::before { width:13px; height:13px; margin-right:10px; box-shadow:0 0 0 3px #ffffff40; vertical-align:2px; }
+  #mar { bottom:-1px; } #solHoy { display:none; }
+  /* El día en una ola */
+  #ahora { padding:14px 0 0; overflow:hidden; } #ahora > * { margin-left:16px; margin-right:16px; }
+  #cdArriba { display:flex; align-items:baseline; justify-content:space-between; gap:10px; } #cdArriba h2 { font-size:15px; } #cdCuando { font-size:14px; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  #cdDatos { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; } #cdDatos div { min-width:0; } #cdDatos b { display:block; font-size:40px; font-weight:300; line-height:1; letter-spacing:-.04em; font-variant-numeric:tabular-nums; white-space:nowrap; } #ahora #cdDatos b small { display:inline; color:inherit; font-size:16px; font-weight:500; letter-spacing:0; margin-left:4px; } #cdDatos span { display:block; margin-top:5px; font-size:13px; color:var(--soft); }
+  #ahora #cdMas { margin:10px 16px 0; font-size:13px; color:var(--soft); }
+  #ahora #cdOla { position:relative; margin:8px 0 0; height:128px; touch-action:pan-y; cursor:ew-resize; -webkit-user-select:none; user-select:none; } #cdOla svg { display:block; width:100%; height:100%; stroke:none; }
+  #cdPie { display:flex; align-items:center; gap:10px; margin-top:0 !important; padding:8px 0 12px; font-size:13px; color:var(--soft); } #cdPie button { flex:none; min-height:40px; border-radius:20px; background:#ffffff1f; box-shadow:inset 0 1px 0 #ffffff4d; } #cdPlay { width:44px; } #cdAhora { padding:0 14px; }
+  @supports not (background:color-mix(in srgb,red 50%,blue)) { body:not(.portada) #aguaFondo { background:var(--fondo); opacity:.75; } }
 </style>
 </head>
 <body>
@@ -3314,6 +3348,98 @@ const MINIATURAS = {
 for (const t of tarjetas) {
   const mini = MINIATURAS[clave(t.cam)];
   if (mini) t.vista.style.backgroundImage = `url(${mini})`;
+}
+/* ===== Aspecto: el cielo de tu playa, a la hora que elijas, tiñe toda la página ===== */
+{
+  // Altura del sol; cielo arriba, en medio y en el horizonte; agua arriba y abajo. De tarde, los tonos son más ámbar
+  const MANANA = [[-15, "#050b1c", "#0a1a35", "#16365a", "#0d2c46", "#050f1e"], [-7, "#121b46", "#3f3a74", "#a5668c", "#29335f", "#0b1433"], [-1, "#27457f", "#a57c9c", "#ffb08c", "#4b5a80", "#152347"], [6, "#2a6cab", "#86acc9", "#ffdcae", "#2d7391", "#0e3150"], [15, "#1a68ac", "#4397d2", "#b4def0", "#1c7ba3", "#0a3d64"], [35, "#0f62b0", "#2c8edb", "#a0ddf6", "#1587ac", "#0a4470"]];
+  const TARDE = [[-15, "#050b1c", "#0a1a35", "#16365a", "#0d2c46", "#050f1e"], [-7, "#171848", "#5b3269", "#c4566a", "#38305c", "#0f1231"], [-1, "#27306c", "#a84a68", "#ff7d3e", "#64456a", "#1c1c44"], [6, "#2c5992", "#bd8a80", "#ffb35c", "#4d6a80", "#1a2c4c"], [15, "#1c65a6", "#4a94c8", "#d2dfd8", "#1f7898", "#0b3a5e"], [35, "#0f62b0", "#2c8edb", "#a0ddf6", "#1587ac", "#0a4470"]];
+  const lienzo = document.createElement("canvas"), agua = document.createElement("div"); lienzo.id = "cieloFondo"; agua.id = "aguaFondo"; lienzo.setAttribute("aria-hidden", true); document.body.prepend(lienzo, agua);
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), raiz = document.documentElement.style, tema = document.querySelector("meta[name=theme-color]");
+  let adelanto = 0, corre = null, gl = lienzo.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" }), U = {}, e = null, vistoAntes = 0, sucio = true, lento = 0;
+  const ahora = () => Date.now() + adelanto * 3600e3;
+
+  if (gl) {
+    const p = gl.createProgram(); for (const [k, c] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }"], [gl.FRAGMENT_SHADER, `precision highp float;
+uniform vec2 res; uniform float t, horiz, noche, cubierto, viento, aspecto, claraLuna; uniform vec3 arriba, medio, abajo, agua; uniform vec3 sol, luna;
+float azar(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1., 0.)), f.x), mix(azar(i + vec2(0., 1.)), azar(i + 1.), f.x), f.y); }
+float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * ruido(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }
+void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz - u.y) / max(.2, horiz); vec3 c; vec2 q = vec2(u.x, u.y * aspecto);
+  if (h > 0.) { c = mix(abajo, medio, smoothstep(0., .42, h)); c = mix(c, arriba, smoothstep(.3, 1.05, h));
+    float d = distance(q, vec2(sol.x, sol.y * aspecto)), fuerza = sol.z * (1. - cubierto * .75); vec3 cs = mix(vec3(1., .62, .3), vec3(1., .95, .82), smoothstep(.0, .5, h + .15));
+    c += cs * fuerza * (exp(-d * 3.2) * .34 + exp(-d * 11.) * .38); c = mix(c, vec3(1., .98, .9), smoothstep(.0, .5, sol.z) * (1. - cubierto * .5) * smoothstep(.06, .05, d));
+    vec2 n = vec2((u.x - .5) / (h * .75 + .22), 1.1 / (h * .75 + .22)); float f = fbm(n * vec2(1.5, 1.) + vec2(t * (.012 + viento * .0016), t * .004)), nube = smoothstep(.72 - cubierto * .5, 1.02 - cubierto * .38, f + .12) * smoothstep(.0, .16, h);
+    float borde = fbm(n * vec2(1.5, 1.) + vec2(t * (.012 + viento * .0016), t * .004) + (vec2(sol.x, .2) - vec2(u.x, .5)) * .3); vec3 cn = mix(mix(vec3(1.), abajo, .45) * (.62 + .5 * clamp(.5 + (f - borde) * 2.6, 0., 1.)), medio * 1.35 + .02, max(noche, cubierto * .45)); c = mix(c, cn, nube * (.75 - noche * .25) * (1. - .8 * sol.z * smoothstep(.11, .05, d)));
+    if (noche > .02) { vec2 g = q * 46., k = floor(g); float s = azar(k); vec2 o = fract(g) - .5 - (vec2(azar(k + 7.), azar(k + 3.)) - .5) * .7; c += 1.5 * vec3(.9, .95, 1.) * step(.86, s) * smoothstep(.09, .0, length(o)) * (.5 + .5 * sin(t * (1. + s * 2.) + s * 90.)) * noche * (1. - nube) * (1. - cubierto) * smoothstep(.0, .3, h);
+      float m = distance(q, vec2(luna.x, luna.y * aspecto)); c += vec3(.75, .84, 1.) * luna.z * exp(-m * 9.) * .3 * (.3 + .7 * claraLuna); float cara = smoothstep(.04, .034, m), sombra = smoothstep(.034, .042, distance(q, vec2(luna.x + (claraLuna * .085 + .002) * (luna.y > 0. ? -1. : 1.), luna.y * aspecto))); c = mix(c, vec3(.97, .95, .86), luna.z * cara * max(sombra, step(.97, claraLuna))); } }
+  else { float z = -h * horiz * aspecto; vec2 w = vec2(u.x, z) * 7.; float l1 = abs(ruido(w + vec2(t * .22, t * .1)) - .5), l2 = abs(ruido(w * 1.3 + vec2(-t * .17, t * .13) + 5.) - .5), l = pow(1. - clamp((l1 + l2) * 1.7, 0., 1.), 4.);
+    c = mix(agua, agua * .45, smoothstep(0., 1.2, z)) + mix(vec3(.55, .9, 1.), abajo, .4) * l * .5 * exp(-z * 1.2) * (sol.z * .8 + .12 + luna.z * .12); }
+  gl_FragColor = vec4(c + (azar(gl_FragCoord.xy) - .5) / 160., 1.); }`]]) { const s = gl.createShader(k); gl.shaderSource(s, c); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.log(gl.getShaderInfoLog(s)); gl = null; break; } gl.attachShader(p, s); }
+    if (gl) { gl.linkProgram(p); gl.useProgram(p); for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; U[n] = gl.getUniformLocation(p, n); } gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const a = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); }
+    lienzo.addEventListener("webglcontextlost", () => { gl = null; lienzo.hidden = true; });
+  }
+  if (!gl) lienzo.hidden = true;
+
+  // Colores de esa hora, y con ellos los de toda la página
+  function tenir(ms) {
+    const { sol, luna, fase } = astros(ms), tabla = sol.rumbo > 180 ? TARDE : MANANA, i = nubes ? nubes.time.findLastIndex(x => x * 1000 <= ms) : -1, cub = i >= 0 && ms / 1000 - nubes.time[i] < 7200 ? (nubes.cloud_cover[i] || 0) / 100 : .25;
+    let n = tabla.findIndex(c => c[0] > sol.alto); if (n < 0) n = tabla.length - 1; if (!n) n = 1; const a = tabla[n - 1], b = tabla[n], k = Math.max(0, Math.min(1, (sol.alto - a[0]) / (b[0] - a[0]))), noche = Math.max(0, Math.min(1, (-3 - sol.alto) / 8));
+    const gris = noche > .5 ? "#131c27" : "#6d8391", c = [1, 2, 3, 4, 5].map(j => mezcla(mezcla(a[j], b[j], k), gris, cub * [.45, .55, .5, .22, .15][j - 1])); e = { sol, luna, fase, cub, noche, c };
+    const hondo = mezcla(c[4], "#04101e", .3);
+    raiz.setProperty("--fondo", c[4]); raiz.setProperty("--agua1", c[3] + "c0"); raiz.setProperty("--agua2", c[4] + "f2"); raiz.setProperty("--hondo", hondo); raiz.setProperty("--bg", hondo); raiz.setProperty("--card", mezcla(c[4], "#04101e", .25) + "85"); raiz.setProperty("--card2", hondo + "c4"); raiz.setProperty("--line", "#ffffff33"); raiz.setProperty("--soft", mezcla("#dcebf2", c[2], .14));
+    tema?.setAttribute("content", c[0]); sucio = true;
+  }
+  const deSerie = pintarCielo;
+  pintarCielo = () => { const ms = ahora(); deSerie(ms); tenir(ms); const capas = $("mar").querySelectorAll(":scope > path"), c = e.c; if (capas.length > 2) { [mezcla(c[2], c[3], .55), mezcla(c[2], c[3], .78), c[3]].forEach((q, j) => { capas[j].setAttribute("fill", q); capas[j].setAttribute("opacity", [.55, .75, 1][j]); }); capas[2].setAttribute("fill", c[3]); } };
+
+  function dibujar(t) {
+    const W = innerWidth, H = lienzo.clientHeight || innerHeight, k = lento > 40 ? .3 : .55, w = Math.round(W * k), h = Math.round(H * k); if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; } gl.viewport(0, 0, w, h);
+    const r = $("resumen"), en = vista === "inicio", abajo = en ? r.hidden ? H * .4 : r.offsetTop + r.offsetHeight + $("vInicio").offsetTop * 0 - 20 : H * 1.02, hz = en ? Math.max(-.2, (abajo - scrollY) / H) : 1.02, sitio = o => [Math.max(.1, Math.min(.9, (o.rumbo - 65) / 230)), (abajo / H) * (.93 - Math.min(55, Math.max(-6, o.alto)) / 55 * .5) - (en ? scrollY / H * .5 : 0)], s = sitio(e.sol), l = sitio(e.luna);
+    gl.uniform2f(U.res, w, h); gl.uniform1f(U.t, t); gl.uniform1f(U.horiz, hz); gl.uniform1f(U.aspecto, H / W); gl.uniform1f(U.noche, e.noche); gl.uniform1f(U.cubierto, e.cub); gl.uniform1f(U.viento, escena?.viento || 5); gl.uniform1f(U.claraLuna, (1 - Math.cos(2 * Math.PI * e.fase)) / 2);
+    ["arriba", "medio", "abajo", "agua"].forEach((n, i) => gl.uniform3fv(U[n], rgb(e.c[i]))); gl.uniform3f(U.sol, s[0], s[1], !en ? 0 : Math.max(0, Math.min(1, (e.sol.alto + 5) / 6))); gl.uniform3f(U.luna, l[0], l[1], en && e.luna.alto > 0 ? e.noche : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // A 30 imágenes por segundo; parado si no se ve, y casi parado si el móvil va justo
+  let ultimo = 0, marca = 0;
+  const rueda = x => {
+    requestAnimationFrame(rueda); if (document.hidden) { marca = 0; return; }
+    if (corre) { adelanto += Math.min(100, x - (corre.antes || x)) / 1000 * 1.6; corre.antes = x; if (adelanto >= 23.9) pararDia(); poner(true); }
+    if (!gl || !e || vista === "mapa" || vista === "mar3d") return; if (marca && x - marca < 400) lento = x - marca > 45 ? Math.min(90, lento + 1) : Math.max(0, lento - .5); marca = x;
+    const cada = quieto.matches ? 1e9 : lento > 40 ? 250 : 31; if (!sucio && x - ultimo < cada && scrollY === vistoAntes) return; ultimo = x; sucio = false; vistoAntes = scrollY; dibujar(quieto.matches ? 10 : x / 1000);
+  }; requestAnimationFrame(rueda);
+  const colocar = () => { document.body.classList.toggle("portada", vista === "inicio"); const r = $("resumen"); agua.style.top = (r.hidden ? innerHeight * .4 : r.offsetTop + r.offsetHeight - 2) + "px"; sucio = true; };
+  new ResizeObserver(colocar).observe(document.body); const mostrarAntes = mostrar; mostrar = v => { mostrarAntes(v); colocar(); if (corre) pararDia(); if (vista !== "inicio" && adelanto) { adelanto = 0; poner(); } }; // fuera de la portada manda la hora de ahora
+
+  // El día en una ola: la altura de la curva es la de las olas; los trazos de arriba, el viento. Se arrastra y cambia la hora de toda la página
+  const HORAS = 24; let cajaDia = null;
+  pintarAhora = () => {
+    const t = SITIOS[0], caja = $("ahora"); caja.hidden = !t.horas[0]; if (caja.hidden) return; if (!cajaDia?.isConnected) {
+      caja.innerHTML = `<div id="cdArriba"><h2></h2><span id="cdCuando" aria-live="off"></span></div><div id="cdDatos"></div><p id="cdMas"></p><div id="cdOla" role="slider" tabindex="0" aria-label="Hora" aria-valuemin="0" aria-valuemax="24"></div><div id="cdPie"><button id="cdPlay" type="button"></button><span>Arrastra la ola y verás cambiar el día</span><button id="cdAhora" type="button" hidden>Ahora</button></div>`; cajaDia = $("cdOla"); caja.querySelector("h2").textContent = t.cam.zona; caja.querySelector("#cdPie span").style.flex = 1;
+      let dedo = null; const aqui = ev => { const r = cajaDia.getBoundingClientRect(); pararDia(); adelanto = Math.max(0, Math.min(HORAS, (ev.clientX - r.left - 16) / (r.width - 32) * HORAS)); if (adelanto < .25) adelanto = 0; poner(); };
+      cajaDia.onpointerdown = ev => { dedo = ev.pointerId; cajaDia.setPointerCapture(dedo); aqui(ev); }; cajaDia.onpointermove = ev => { if (ev.pointerId === dedo) aqui(ev); }; cajaDia.onpointerup = cajaDia.onpointercancel = () => dedo = null;
+      cajaDia.onkeydown = ev => { const g = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (g) { ev.preventDefault(); pararDia(); adelanto = Math.max(0, Math.min(HORAS, adelanto + g)); poner(); } };
+      $("cdPlay").onclick = () => { if (corre) return pararDia(); if (adelanto > 23) adelanto = 0; corre = {}; $("cdPlay").innerHTML = ICONO.pausa; $("cdPlay").setAttribute("aria-label", "Parar"); }; $("cdAhora").onclick = () => { pararDia(); adelanto = 0; poner(); }; pararDia();
+    }
+    dibujarDia(); poner();
+  };
+  function pararDia() { corre = null; const b = $("cdPlay"); if (b) { b.innerHTML = ICONO.play; b.setAttribute("aria-label", "Ver pasar el día"); } }
+  const desfaseH = () => { const t0 = SITIOS[0].horas[0]?.t * 1000; return t0 ? Math.max(0, (Date.now() - t0) / 3600e3) : 0; }, datos = h => horaDe3(SITIOS[0], h + desfaseH());
+  function dibujarDia() {
+    const W = cajaDia.clientWidth || 336, H = 128, X = h => 16 + h / HORAS * (W - 32), p = []; for (let i = 0; i <= 48; i++) { const d = datos(i / 2); p.push([X(i / 2), num(d?.olas) ? d.olas : 0, d]); }
+    const alto = Math.max(1, ...p.map(q => q[1])) * 1.15, Y = v => H - 26 - v / alto * 62, curva = "M0 " + Y(p[0][1]) + p.map(q => `L${q[0].toFixed(1)} ${Y(q[1]).toFixed(1)}`).join("") + `L${W} ${Y(p.at(-1)[1])}`; let s = "";
+    for (let h = 0; h <= HORAS; h += 1) { const d = datos(h); if (num(d?.viento) && num(d.dir) && h % 2 === 0) { const l = Math.min(1, d.viento / 22); s += `<g transform="translate(${X(h).toFixed(1)} 16) rotate(${Math.round(d.dir)}) scale(${(.55 + l * .75).toFixed(2)})" opacity="${(.45 + l * .55).toFixed(2)}"><path d="M0-8V7M-4 3L0 8L4 3" fill="none" stroke="#ffd27a" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g>`; } }
+    const t0 = Date.now(); let rot = ""; for (let h = 0; h < 25; h++) { const ms = Math.ceil(t0 / 3600e3) * 3600e3 + h * 3600e3, x = X((ms - t0) / 3600e3), n = +HORA.format(ms).slice(0, 2); if (n % 6 === 0 && x < W - 14) rot += `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="12" font-weight="600" fill="#f0f6f7">${n} h</text>`; }
+    cajaDia.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3f5" stop-opacity=".85"/><stop offset="1" stop-color="#2c8edb" stop-opacity=".25"/></linearGradient></defs><path d="${curva}V${H}H0Z" fill="url(#cdG)"/><path d="${curva}" fill="none" stroke="#e8fbff" stroke-width="2"/>${rot}<g id="cdAguja"><path d="M0 4V${H - 24}" stroke="#fff" stroke-width="1.500" opacity=".8"/><circle r="8" fill="#fff"/><circle r="4" fill="#ffd27a"/></g>${s}</svg>`; cajaDia.y = h => Y(num(datos(h)?.olas) ? datos(h).olas : 0); cajaDia.x = X;
+  }
+  let puesto = 0;
+  function poner(deprisa) {
+    if (!cajaDia) return; const d = datos(adelanto), ms = ahora(); $("cdAguja")?.setAttribute("transform", `translate(${cajaDia.x(adelanto).toFixed(1)} 0)`); $("cdAguja")?.querySelectorAll("circle").forEach(c => c.setAttribute("cy", cajaDia.y(adelanto).toFixed(1)));
+    if (deprisa && performance.now() - puesto < 60) return; puesto = performance.now(); $("cdCuando").textContent = adelanto ? `${HORA.format(ms)} · ${new Date(ms).getDate() === new Date().getDate() ? "hoy" : "mañana"}` : "Ahora"; $("cdAhora").hidden = !adelanto; cajaDia.setAttribute("aria-valuenow", adelanto.toFixed(1)); cajaDia.setAttribute("aria-valuetext", HORA.format(ms));
+    const dato = (v, u, x) => { const c = document.createElement("div"), b = crear("b", v); if (u) b.append(crear("small", u)); c.append(b, crear("span", x)); return c; };
+    $("cdDatos").replaceChildren(num(d?.viento) ? dato(Math.round(d.viento), "nudos", `Viento ${num(d.dir) ? punto(d.dir) : ""}${num(d.racha) ? `, racha ${Math.round(d.racha)}` : ""}`) : dato("–", "", "Falta el viento"), num(d?.olas) ? dato(d.olas.toFixed(1).replace(".", ","), "m", `Olas cada ${Math.round(d.periodo)} s${num(d.dirOlas) ? ", " + punto(d.dirOlas) : ""}`) : dato("–", "", "Faltan las olas"));
+    const [sale, pone] = solDe(diaDe(new Date(ms).getDate() === new Date().getDate() ? 0 : 1)); $("cdMas").textContent = `${num(d?.agua) ? `Agua a ${Math.round(d.agua)} °C · ` : ""}Amanece ${sale} · Anochece ${pone}`; pintarCielo();
+  }
+  addEventListener("resize", () => { if (cajaDia && vista === "inicio") { dibujarDia(); poner(); } }); colocar(); tenir(ahora()); if (SITIOS[0].horas[0]) { pintarAhora(); } pintarCielo();
 }
 </script>
 </body>
