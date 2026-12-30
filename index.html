@@ -93,7 +93,7 @@
   #menu button { width:100%; justify-content:flex-start; gap:12px; padding:0 12px; font-size:16px; }
   #menu [aria-current=page] { background:var(--line); font-weight:600; }
   #inicio { padding:0; border-radius:12px; }
-  #atajos { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 12px 12px; }
+  #atajos { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; margin:0 12px 12px; } #atajos button { grid-column:span 3; } #atajos button:nth-child(n+5) { grid-column:span 4; }
   #atajos button { flex-direction:column; gap:4px; min-width:0; padding:10px 0; border-radius:14px; background:var(--card); font-size:12px; }
   @media (max-width:345px) { #atajos { gap:4px; } #atajos button { font-size:11px; } }
   #ahora h2 { margin:0; font-size:15px; } #ahora dl { display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between; gap:0 10px; margin:8px 0 0; }
@@ -296,6 +296,19 @@
   .coCelda { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; min-height:42px; padding:3px 0; border-radius:9px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--c,transparent); line-height:1.1; } .coCelda.n0 { --c:transparent; color:var(--soft); } .coCelda.gana { background:var(--c); color:#0d2530; } .coCelda b { white-space:nowrap; font-size:16px; font-variant-numeric:tabular-nums; } .coCelda small { display:block; font-size:11px; white-space:nowrap; } .coCelda .flecha { margin-left:5px; } .coCelda.gana .flecha { color:#0d2530; } .coRejilla > button { flex-direction:column; justify-content:flex-end; align-items:center; } .coRejilla > button small { font-size:11px; font-weight:400; color:var(--soft); } @media (max-width:345px) { #coDias button { font-size:11px; letter-spacing:-.03em; } .coCelda b { font-size:14px; } .coCelda .flecha { margin-left:3px; } } .coVacia { color:var(--soft); font-size:12px; text-align:center; }
   .fiBotones { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; } .fiBotones button, .fiBotones a { display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border:1px solid var(--line); border-radius:21px; color:var(--text); font-size:14px; text-decoration:none; }
   .fiGuardar { display:grid; gap:8px; margin-top:10px; } .fiGuardar input { min-height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--line); background:#0d2530; color:var(--text); font:inherit; font-size:16px; } .fiAviso { margin:0; font-size:13px; color:#ffb59d; } .fiAviso:empty { display:none; }
+  #vMar3d { position:fixed; inset:0; background:#14384a; overflow:hidden; } #aLienzo { position:absolute; inset:0; width:100%; height:100%; touch-action:none; outline:none; cursor:grab; } #vMar3d.listo #aCarga { display:none; } #aCarga { position:absolute; left:24px; right:24px; top:42%; text-align:center; font-size:15px; }
+  #aDeportes { position:absolute; top:64px; left:12px; right:66px; max-width:340px; margin:0; background:#0d2530cc; } #aDeportes button { font-size:14px; min-height:40px; } #aAyuda { position:absolute; top:64px; right:12px; width:44px; height:44px; border-radius:50%; background:#0d2530cc; font-weight:600; }
+  #aInfo { position:absolute; z-index:4; top:114px; left:12px; right:12px; max-width:440px; max-height:calc(100% - 330px); overflow:auto; padding:4px 14px 10px; border-radius:16px; background:#0d2530f2; font-size:13px; line-height:1.45; } #aInfo p { margin:8px 0; }
+  #aRotulos { position:absolute; inset:0; pointer-events:none; overflow:hidden; } #aRotulos > * { position:absolute; left:0; top:0; will-change:transform; }
+  .aPico { display:flex; flex-direction:column; align-items:center; font-size:12px; font-weight:600; line-height:1.15; text-align:center; white-space:nowrap; text-shadow:0 0 3px #0d2530, 0 0 6px #0d2530, 0 0 10px #0d2530; } .aPico small { font-size:10px; font-weight:400; } .aPico i { width:1px; height:14px; margin-top:2px; background:#f0f6f7aa; }
+  .aRumbo { font-size:11px; color:#f0f6f7cc; text-shadow:0 0 4px #0d2530; }
+  .aSenal { pointer-events:auto; gap:5px; min-height:36px; padding:0 11px; border-radius:18px; background:#0d2530d9; font-size:13px; font-weight:600; white-space:nowrap; } .aSenal svg { width:16px; height:16px; } .aSenal.v { color:#ffd27a; } .aSenal.o { color:#8fe3f5; }
+  #aAbajo { position:absolute; left:0; right:0; bottom:0; padding:30px 12px max(6px,env(safe-area-inset-bottom)); background:linear-gradient(#0d253000,#0d2530d0 34%); } #aAbajo { pointer-events:none; } #aAbajo > * { pointer-events:auto; max-width:560px; margin-left:auto; margin-right:auto; }
+  #aFicha { padding:8px 12px 10px; border-radius:18px; background:#16343fee; } .aFila { display:flex; align-items:center; gap:6px; } .aFila button { flex:none; width:40px; font-size:26px; } #aSpot { flex:1; min-width:0; min-height:42px; padding:0 6px; border:0; border-radius:12px; background:none; color:var(--text); font:inherit; font-size:17px; font-weight:700; text-align:center; text-align-last:center; text-overflow:ellipsis; } #aSpot option, #aSpot optgroup { background:#0d2530; font-size:15px; }
+  #aTexto { display:flex; align-items:center; gap:12px; min-height:62px; } #aTexto p { margin:0; font-size:14px; line-height:1.35; } #aTexto p + p { color:var(--soft); font-size:13px; } #aAnillo { flex:none; width:58px; height:58px; } #aAnillo circle { fill:none; stroke:var(--line); stroke-width:6; } #aAnillo .va { stroke:var(--c,#3f6673); stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; transition:stroke-dashoffset .5s, stroke .3s; } #aAnillo text { fill:var(--text); stroke:none; font-size:12.500px; font-weight:700; text-anchor:middle; }
+  #aTiempo { position:relative; margin-top:6px; padding-bottom:22px; } #aBarra { display:block; width:100%; height:36px; margin:0; accent-color:var(--accent); } #aDias { position:absolute; left:0; right:28px; bottom:0; height:24px; } #aDias button { position:absolute; min-width:0; min-height:24px; padding:0 4px; font-size:12px; color:var(--soft); white-space:nowrap; }
+  #aPie { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:0; } #aHora { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; } #aMejor { min-height:40px; padding:0 14px; border:1px solid var(--accent); border-radius:20px; color:var(--accent); font-size:13px; }
+  @media (max-height:480px) { #aTexto p + p { display:none; } #aAbajo { padding-top:0; background:none; } #aAbajo > * { max-width:330px; margin-left:0; } }
   .enMapa #ficha { max-height:66dvh; } .enMapa #ficha::backdrop { background:#0004; }
   .mNombre, .mCifra, .mSpot span { font-size:12px; font-weight:600; white-space:nowrap; text-shadow:0 0 3px #0d2530, 0 0 3px #0d2530, 0 0 6px #0d2530; } .mNombre { padding-right:6px; color:#ffeccb; }
   .mCifra { display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 4px; border-radius:11px; background:#0d2530b8; font-size:13px; text-shadow:none; } .mCifra svg { stroke:#f0f6f7; filter:drop-shadow(0 0 2px #0d2530); }
@@ -361,6 +374,15 @@
       <div id="rBotones"><button id="rCorrer" type="button">Recorrerla</button><button id="rMejor" type="button"></button><button id="rOtra" type="button">Buscar otra</button></div>
       <div id="rViaje" hidden><div id="rCuenta"></div><button id="rParar" type="button">Parar</button></div></div>
     <div id="mTiempo"><button id="mPlay" type="button"></button><div id="mCarril"><input id="mBarra" type="range" min="0" max="119" step="0.05" value="0" aria-label="Día y hora del mapa"><div id="mVentanas" aria-hidden="true"></div><div id="mDias"></div></div></div><p id="mPie"><output id="mHora"></output><span>Fotos © PNOA-IGN, scne.es · Copernicus · ESA</span></p></div>
+</section>
+<section id="vMar3d" hidden>
+  <canvas id="aLienzo" tabindex="0" role="application" aria-label="El mar del spot, visto desde el agua. Arrastra o usa las flechas para mirar alrededor"></canvas>
+  <p id="aCarga">Llenando el mar…</p><div id="aRotulos"></div>
+  <div id="aDeportes" class="deportes"></div><button id="aAyuda" type="button" aria-label="Qué se ve aquí" aria-expanded="false">?</button>
+  <div id="aInfo" hidden><p><b>Estás flotando</b> frente al spot, a unos 250 metros de la orilla y con los ojos a un metro del agua. Arrastra para mirar alrededor. Toca «Viento» u «Olas» para girarte hacia donde vienen.</p><p><b>Las olas</b> tienen la altura, el periodo y la dirección previstos, a tamaño real. Son las de mar abierto: aquí no se levantan al llegar a la orilla. En los spots resguardados y en la laguna son más bajas, a ojo. El rizado y los borreguillos salen del viento.</p><p><b>El suricato</b> mide 1,75 m de pie, para comparar.</p><p><b>El horizonte es el tuyo:</b> los montes y los edificios que hay de verdad alrededor, con su altura. A muchos edificios les falta el dato y la altura es supuesta; los colores y las ventanas son inventados.</p><p><b>De noche,</b> pasa el dedo por el agua. Es un adorno: no quiere decir que esa noche haya plancton que brille.</p><p>Las nubes salen de la previsión solo hoy y mañana. Edificios: © OpenStreetMap y Overture Maps. Montes: Terrain Tiles, con EU-DEM y USGS.</p></div>
+  <div id="aAbajo"><div id="aFicha"><div class="aFila"><button id="aAntes" type="button" aria-label="Spot anterior">‹</button><select id="aSpot" aria-label="Spot"></select><button id="aDespues" type="button" aria-label="Spot siguiente">›</button></div><div id="aTexto" aria-live="polite"></div></div>
+    <div id="aTiempo"><input id="aBarra" type="range" min="0" max="120" step="0.25" value="0" aria-label="Día y hora"><div id="aDias"></div></div>
+    <div id="aPie"><output id="aHora"></output><button id="aMejor" type="button">Ver el mejor rato</button></div></div>
 </section>
 <section id="vSpots" hidden>
   <div id="spDeportes" class="deportes"></div>
@@ -669,6 +691,7 @@ const $ = id => document.getElementById(id);
 const lista = $("lista"), filtros = $("filtros"), grande = $("grande"), grandeImg = $("grandeImg");
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICONO = {
+  mar3d: svg('<path d="M2 17c3 0 3-2 5-2s2 2 5 2 3-2 5-2 2 2 5 2M2 21c3 0 3-2 5-2s2 2 5 2 3-2 5-2 2 2 5 2M5 11a7 7 0 0 1 14 0M12 1v1M3.500 4.500l1 1M20.500 4.500l-1 1"/>'),
   comparar: svg('<path d="M6 20V10M12 20V4M18 20v-7"/>'),
   estrella: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>'),
   menu:     svg('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'),
@@ -1008,7 +1031,7 @@ async function tiempo() {
   // Solo se reordena al llegar los primeros datos: más tarde movería las cámaras mientras las miras
   pintarAvance();
   pintarParecidos();
-  pintarSpots(); pintarComparar();
+  pintarSpots(); pintarComparar(); pintarMar3d();
   { let n = null; try { n = sessionStorage.getItem("abreSpot"); sessionStorage.removeItem("abreSpot"); } catch {} const t = n && SITIOS.find(t => t.cam.nombre === n); if (t && vista === "spots") abrirSpot(t); }
   if (primera && orden !== "costa") ordenar();
   $("hora").textContent = hay ? `Viento y olas: previsión para la zona, consultada a las ${HORA.format(Math.min(cuando, r.cuando || cuando))}.` : "Viento y olas no disponibles ahora.";
@@ -2959,6 +2982,7 @@ function abrirSpot(t) {
       if (leerMisSpots().length <= misSpots.length) return void (a.textContent = "El navegador no me deja guardarlo."); recargarEnSpots(nombre); };
     partes.push(crear("p", "La orientación sale de la línea de costa y la previsión, de los puntos cercanos. No sé si hay rocas, accesos o zonas prohibidas: míralo antes de ir.", "soft"), forma);
   } else fila.append(boton("Previsión", () => { cerrar(); abrirPrevision(t, 0); }), boton("Apuntar sesión", () => { cerrar(); ir("diario"); $("dSitio").value = "spot|" + c.nombre; }), boton("Comparar", () => { cerrar(); comparar(t); }));
+  if (HORIZONTES[c.nombre] || c.mio) fila.append(boton("Verlo desde el agua", () => { cerrar(); agua3.t = t; ir("mar3d"); }));
   fila.append(boton("Verlo en el mapa", async () => { cerrar(); ir("mapa"); await abrirMapa(); if (mapaGl) { if (ruta.on) verRuta(false); volarA(t); } }));
   if (web && web[0] < 8) fila.append(boton(`Webcam: ${web[1].cam.nombre}`, () => { cerrar(); irA(web[1]); }));
   const g = crear("a", "Google Maps"); g.href = `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`; g.target = "_blank"; g.rel = "noopener"; fila.append(g);
@@ -3010,8 +3034,134 @@ function gestos(m) {
 }
 $("spMapa").onclick = async () => { ir("mapa"); await abrirMapa(); if (mapaGl) { if (ruta.on) verRuta(false); decirMapa("Mantén el dedo quieto sobre una playa"); } };
 
+/* ----- El mar en 3D: flotando frente al spot, a la hora que se quiera. El dibujo está en mapa/mar3d.mjs y solo se carga al entrar -----
+   HORIZONTES: archivo de cada spot y los montes que se ven desde el agua: nombre, rumbo, altura en grados y kilómetros. Se calcula con horizonte.py (herramientas-mapa) */
+const HORIZONTES = {
+  "Cabo Huertas (Sidi)": ["cabo-huertas-sidi",[["Puig Campana",35.9,2.29,31],["Cabeçó d'Or",3.2,3.8,17],["Aitana",21.5,2.54,33],["Bèrnia",43.3,1.2,45],["Serra Gelada",57.0,0.49,35],["Maigmó",306.4,2.85,24],["Serra d'Oltà",49.8,0.41,49]]],
+  "Les Deveses": ["les-deveses",[["Montgó",123.2,2.47,17],["Mondúver",304.0,1.8,25],["Segària",180.6,4.11,6],["Muntanya de Cullera",329.5,0.18,38]]],
+  "La Marina": ["la-marina",[["Puig Campana",36.4,0.9,64],["Cabeçó d'Or",25.5,1.19,49],["Aitana",29.2,1.09,66],["Bèrnia",40.6,0.48,78],["Maigmó",0.6,1.58,41],["Serra de Crevillent",310.1,1.81,25]]],
+  "Cullera": ["cullera",[]],
+  "El Arenal de Xàbia": ["el-arenal-de-xabia",[["Montgó",300.3,5.98,7],["Segària",288.6,1.08,21]]],
+  "Guardamar": ["guardamar",[["Puig Campana",34.6,0.82,68],["Cabeçó d'Or",24.1,1.06,53],["Aitana",27.9,0.99,70],["Maigmó",1.3,1.39,46],["Serra de Crevillent",317.9,1.56,28]]],
+  "La Calita": ["la-calita",[["Maigmó",313.1,2.86,24],["Santa Bárbara",264.1,1.76,5]]],
+  "Paquebote": ["paquebote",[["Bèrnia",197.4,2.5,24],["Montgó",127.9,3.64,11],["Mondúver",302.0,1.45,30],["Muntanya de Cullera",325.2,0.13,42]]],
+  "Calpe": ["calpe",[["Peñón de Ifach",104.7,5.93,2],["Serra Gelada",224.7,1.41,15],["Serra d'Oltà",303.9,8.99,3]]],
+  "Cabo de Palos": ["cabo-de-palos",[["Maigmó",3.6,0.37,97],["Isla Grosa",355.9,0.25,10],["Serra de Crevillent",348.9,0.36,73]]],
+  "Playa de Altea": ["playa-de-altea",[["Puig Campana",267.4,5.71,14],["Aitana",285.0,4.55,20],["Bèrnia",348.1,8.6,7],["Peñón de Ifach",70.3,1.2,11]]],
+  "Los Narejos": ["los-narejos",[["Isla Grosa",104.0,0.21,12]]],
+  "Champis": ["champis",[["Puig Campana",39.2,2.75,26],["Cabeçó d'Or",357.1,5.28,13],["Aitana",22.0,3.04,28],["Bèrnia",46.3,1.37,40],["Serra Gelada",62.7,0.58,31],["Maigmó",294.5,2.99,23],["Santa Bárbara",227.1,0.71,11],["Serra d'Oltà",53.1,0.49,45]]],
+  "Oliva": ["oliva",[["Bèrnia",176.7,2.05,28],["Montgó",125.8,1.85,22],["Mondúver",301.3,2.32,19],["Segària",158.9,2.35,10],["Muntanya de Cullera",332.0,0.24,33]]],
+  "La Mata": ["la-mata",[["Puig Campana",31.8,0.7,75],["Cabeçó d'Or",21.7,0.88,60],["Aitana",25.7,0.85,77],["Bèrnia",36.2,0.35,88],["Maigmó",1.8,1.14,53]]],
+  "Calblanque": ["calblanque",[]],
+  "Playa Paraíso": ["playa-paraiso",[["Puig Campana",24.4,5.83,13],["Cabeçó d'Or",288.2,5.36,12],["Aitana",357.8,5.27,17],["Bèrnia",43.1,2.34,26],["Serra Gelada",71.2,1.18,17]]],
+  "Rincón de la Zofra": ["rincon-de-la-zofra",[["Puig Campana",39.4,2.7,26],["Cabeçó d'Or",359.0,5.17,13],["Aitana",22.6,2.99,29],["Bèrnia",46.4,1.35,41],["Serra Gelada",62.5,0.57,32],["Serra d'Oltà",53.1,0.47,45]]],
+  "Santa Pola": ["santa-pola",[["Maigmó",353.9,1.9,35],["Serra de Crevillent",293.3,1.72,26]]],
+  "La Zenia": ["la-zenia",[["Puig Campana",31.4,0.51,88],["Cabeçó d'Or",22.9,0.64,73],["Maigmó",6.9,0.86,65]]],
+  "Punta dels Molins": ["punta-dels-molins",[["Aitana",228.8,2.33,36],["Bèrnia",202.2,2.43,24],["Montgó",135.2,4.27,10],["Mondúver",300.1,1.35,32]]],
+  "El Carabassí": ["el-carabassi",[["Puig Campana",33.1,1.31,49],["Cabeçó d'Or",16.3,1.79,35],["Aitana",24.0,1.52,52],["Bèrnia",39.0,0.73,63],["Serra Gelada",47.2,0.22,52],["Maigmó",340.7,2.08,33],["Serra d'Oltà",44.0,0.18,67]]]
+};
+const agua3 = { t: null, mar: null, modulo: null, h: 0, pintando: false, gira: null, rotulos: [], luz: "" };
+// Altura del sol, y los colores de arriba y del horizonte
+const LUCES3 = [[-14, "#060f1a", "#10283a"], [-8, "#101d3a", "#4a4a72"], [-3, "#22365f", "#c9767a"], [2, "#3b5f8f", "#f3a56b"], [9, "#3a7fb0", "#e9cfae"], [22, "#2a78b4", "#b8dbe8"]];
+const CUERPO3 = [[.15, "Casi plano"], [.35, "por el tobillo"], [.65, "por la rodilla"], [.9, "por el muslo"], [1.15, "por la cintura"], [1.45, "por el pecho"], [1.9, "por la cabeza"], [99, "por encima de la cabeza"]], porDonde = m => CUERPO3.find(c => m < c[0])[1];
+const pielMar = kn => kn < 4 ? "El agua, casi un espejo" : kn < 8 ? "Agua rizada" : kn < 12 ? "Algún borreguillo suelto" : kn < 18 ? "Borreguillos" : kn < 25 ? "Borreguillos por todas partes" : "Mar blanco, con espuma arrastrada";
+// Lo previsto a una hora con decimales: se mezclan las dos horas que la rodean
+function horaDe3(t, h) {
+  const i = Math.min(t.horas.length - 1, Math.floor(h)), a = t.horas[i], b = t.horas[Math.min(t.horas.length - 1, i + 1)], k = h - i; if (!a) return null; const d = { ...a, t: a.t + k * 3600 };
+  for (const c of ["viento", "racha", "olas", "periodo", "fondo", "segFondo"]) if (num(a[c]) && num(b[c])) d[c] = a[c] + (b[c] - a[c]) * k;
+  for (const c of ["dir", "dirOlas", "dirFondo"]) if (num(a[c]) && num(b[c])) d[c] = (a[c] + ((b[c] - a[c] + 540) % 360 - 180) * k + 360) % 360;
+  return d;
+}
+async function abrirMar3d() {
+  pedirCielo(); agua3.t ??= hoy?.t && SITIOS.includes(hoy.t) ? hoy.t : SITIOS[0];
+  if (!agua3.mar) try {
+    agua3.modulo ??= import(CARPETA + "mar3d.mjs?v=1"); const m = await agua3.modulo; if (!agua3.mar) { agua3.mar = m.crearMar($("aLienzo")); agua3.mar.quieto = quieto.matches; agua3.leer = m.leerHorizonte; }
+  } catch { agua3.modulo = null; $("aCarga").textContent = "Este navegador no puede dibujar el mar en 3D, o se ha cortado la conexión. Prueba a recargar la página."; return; }
+  pintarMar3d(true);
+}
+async function pintarMar3d(nuevo) {
+  const { t, mar } = agua3; if (vista !== "mar3d" || !mar) return; const s = deporte;
+  $("aDeportes").replaceChildren(...DEPORTES.map(x => { const b = crear("button", x.nombre); b.type = "button"; b.setAttribute("aria-pressed", x === s); b.onclick = () => { deporte = x; guardar("deporte", x.nombre); pintarAvance(); pintarMar3d(); }; return b; }));
+  if (nuevo) {
+    $("aSpot").replaceChildren(...[["Mis spots", x => !x.cam.nuevo && !x.cam.mio], ["Descubiertos por ti", x => x.cam.mio], ["Para probar", x => x.cam.nuevo && !x.cam.mio]].map(([n, es]) => { const g = crear("optgroup"); g.label = n; g.append(...enCosta.filter(es).map(x => new Option(x.cam.nombre))); return g; }).filter(g => g.children.length)); $("aSpot").value = t.cam.nombre;
+    const [archivo, picos] = HORIZONTES[t.cam.nombre] || []; agua3.picos = picos || []; let filas = null;
+    if (archivo) filas = await agua3.leer(CARPETA + "horizonte/" + archivo + ".bin").catch(() => null); if (agua3.t !== t) return;
+    // Sin horizonte calculado (los descubiertos): una franja de tierra baja hacia donde está la costa
+    if (!filas) { filas = new Uint16Array(4096 * 15); for (let i = 0; i < 4096; i++) if (desvio(i / 4096 * 360, t.cam.mira) > 92) { filas[i] = 90 + 40 * Math.sin(i / 70) + 25 * Math.sin(i / 23); filas[4096 * 14 + i] = 280; } }
+    mar.horizonte(filas);
+    // Se empieza mirando a lo largo de la costa, hacia el lado con los montes más altos: así se ven a la vez la tierra y el mar
+    const alto = az => { let m = 0; for (let g = -14; g <= 14; g++) { const c = Math.round((az + g + 720) % 360 / 360 * 4096) % 4096; for (let f = 1; f < 5; f++) m = Math.max(m, filas[f * 4096 + c]); } return m; }, c = [-88, -70, -52, 52, 70, 88].map(g => t.cam.mira + g); mar.rumbo = c.reduce((a, b) => alto(b) > alto(a) * 1.05 ? b : a); mar.cabeceo = -5.5; agua3.gira = null; agua3.frente = mar.rumbo;
+    ponerRotulos();
+  }
+  const largo = Math.min(HORAS_MAPA, t.horas.length - 1), barra = $("aBarra"); barra.max = Math.max(1, largo); if (agua3.h > largo) agua3.h = Math.max(0, largo); barra.value = agua3.h;
+  if (largo > 0) { const dias = []; t.horas.slice(0, largo + 1).forEach((d, i) => { if (hora(d.t).startsWith("00") || !i) dias.push([i, d.t]); }); if (dias[1]?.[0] < 22) dias.shift(); $("aDias").replaceChildren(...dias.filter(([i]) => i < largo - 8).map(([i, x]) => { const b = crear("button", DIA_MES.format(x * 1000).replace(",", "")); b.type = "button"; b.style.left = `calc(10px + ${i / largo * 100}%)`; b.onclick = () => { agua3.h = Math.min(largo, i ? i + 12 : 0); ponerHora3(); }; return b; })); }
+  ponerHora3(); $("vMar3d").classList.add("listo");
+  if (!agua3.pintando) { agua3.pintando = true; requestAnimationFrame(cuadroMar3d); }
+}
+function ponerHora3() {
+  const { t, mar } = agua3, d = horaDe3(t, agua3.h), s = deporte, c = t.cam; $("aBarra").value = agua3.h; if (!mar) return;
+  const ms = (d?.t || Date.now() / 1000) * 1000, { sol, luna, fase } = astros(ms), dir = o => [Math.sin(o.rumbo * RAD) * Math.cos(o.alto * RAD), Math.cos(o.rumbo * RAD) * Math.cos(o.alto * RAD), Math.sin(o.alto * RAD)];
+  let i = LUCES3.findIndex(l => l[0] > sol.alto); if (i < 0) i = LUCES3.length - 1; if (!i) i = 1; const A = LUCES3[i - 1], B = LUCES3[i], k = Math.max(0, Math.min(1, (sol.alto - A[0]) / (B[0] - A[0]))), noche = Math.min(1, Math.max(0, (2 - sol.alto) / 11));
+  const j = nubes ? nubes.time.findLastIndex(x => x * 1000 <= ms) : -1, hayNube = j >= 0 && ms / 1000 - nubes.time[j] < 7200, cubierto = hayNube ? (nubes.cloud_cover[j] || 0) / 100 : .2, gris = mar.lineal(noche > .5 ? "#141e27" : "#8fa0a8");
+  const color = n => { const a = mar.lineal(A[n]), b = mar.lineal(B[n]); return a.map((v, m) => { const q = v + (b[m] - v) * k; return q + (gris[m] - q) * cubierto ** 2 * .8; }); }, calido = Math.max(0, 1 - Math.max(0, sol.alto) / 16), fuerza3 = Math.min(1, Math.max(0, (sol.alto + 4) / 6));
+  const kn = d && num(d.viento) ? d.viento : null, olas = !d || !num(d.olas) ? null : c.laguna ? Math.min(.3, (kn || 0) * .012) : d.olas * (c.resguardo || 1), n = d ? nota(s, d, c) : null;
+  mar.poner({ hs: olas ?? .1, periodo: c.laguna ? 1.8 : d?.periodo || 4, dirOlas: c.laguna ? d?.dir ?? c.mira : d?.dirOlas ?? c.mira, fondo: c.laguna ? 0 : (d?.fondo || 0) * (c.resguardo || 1), segFondo: d?.segFondo, dirFondo: d?.dirFondo, viento: (kn ?? 5) / 1.944, dir: d?.dir ?? c.mira, noche, cubierto, luna: luna.alto > 0 ? (1 - Math.cos(2 * Math.PI * fase)) / 2 : 0, solDir: dir(sol), lunaDir: dir(luna),
+    colores: { arriba: color(1), abajo: color(2), sol: [1, 1 - .42 * calido, .93 - .7 * calido].map(v => v * fuerza3), agua: s && c.laguna ? [.02, .13, .13] : [.012, .12, .16] } });
+  // El suricato: con la vela si hay viento para navegar, de pie en la tabla si hay ola, y si no, tumbado
+  const pose = s.viento ? (n ? "wing" : "calma") : n ? "surf" : "calma", K = 1.75 / 142, y0 = { wing: 168, surf: 160, calma: 172 }[pose], g = ((d?.dir ?? 0) + 90) * RAD;
+  mar.bicho = { az: agua3.frente + 3, lejos: pose === "wing" ? 17 : pose === "surf" ? 11 : 13.5, corre: pose === "wing" && !quieto.matches ? 4.5 : 0, eje: [Math.sin(g), Math.cos(g)], caja: [-125 * K, (y0 - 230) * K, 125 * K, (y0 + 80) * K] };
+  if (agua3.pose !== pose) { agua3.pose = pose; const img = new Image(), puesta = vestir(SURICATO[pose]); img.onload = () => { if (agua3.pose === pose) mar.dibujo(img); };
+    img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -80 250 310" width="750" height="930" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#0d2530" stroke-width="15">${SURICATO[pose].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g><g stroke="#ffd27a" stroke-width="6.500">${puesta}</g></svg>`); }
+  // El veredicto y lo que se ve
+  const anillo = 2 * Math.PI * 24, lleno = n === null || !d ? 0 : Math.max(.06, Math.min(1, s.viento ? d.viento / (s.viento.bien * 1.35) : (olas * d.periodo) / (s.fuerza.bien * 1.35))) * (n ? 1 : .5), top = n === 2 && esTop(s, d, c, n);
+  $("aTexto").replaceChildren(); $("aTexto").insertAdjacentHTML("beforeend", `<svg id="aAnillo" class="n${n ?? 0}" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24"/><circle class="va" cx="29" cy="29" r="24" stroke-dasharray="${anillo}" stroke-dashoffset="${anillo * (1 - lleno)}"/><text x="29" y="33.500">${n === null ? "–" : top ? "top" : NOTAS[n]}</text></svg>`);
+  const caja = crear("div"), max = (olas || 0) * 1.6, viento = kn === null ? "Falta la previsión del viento" : `${nudos(kn)}${num(d.dir) && kn >= 1 ? " " + punto(d.dir) : ""}`, ola = olas === null ? "sin dato de olas" : olas < .1 ? "sin olas" : `olas de ${coma(olas)} m${c.laguna ? "" : ` cada ${Math.round(d.periodo)}\u00a0s`}`;
+  caja.append(crear("p", kn === null ? `${ola[0].toUpperCase() + ola.slice(1)}. ${viento}.` : `${viento}, ${ola}.`), crear("p", !d ? "Cargando la previsión…" : c.deportes[s.nombre] ? [kn === null ? "El rizado del agua es supuesto" : pielMar(kn), olas === null || olas < .15 ? "" : `, y olas ${porDonde(olas)}${porDonde(max) !== porDonde(olas) ? `; alguna, ${porDonde(max)}` : ""}`].join("") + "." : `Este spot no es de ${enFrase(s.nombre)}.`)); $("aTexto").append(caja);
+  $("aHora").textContent = d ? `${DIA_MES.format(ms).replace(",", "")}, ${hora(d.t)}` : ""; agua3.d = d; const m = c.deportes[s.nombre] ? mejorDe(t, s) : null; $("aMejor").hidden = !m?.n;
+  agua3.rotulos.forEach(r => { if (r.senal === "v") { r.az = d?.dir; r.el.hidden = !(kn >= 2) || !num(d.dir); } if (r.senal === "o") { r.az = d?.dirOlas; r.el.hidden = !(olas >= .1) || c.laguna || !num(d.dirOlas); } });
+}
+function ponerRotulos() {
+  const caja = $("aRotulos"), l = [], poner = (el, x) => { caja.append(el); l.push({ el, ...x }); }; caja.replaceChildren();
+  ["N", "NE", "E", "SE", "S", "SO", "O", "NO"].forEach((r, i) => poner(crear("span", r, "aRumbo"), { az: i * 45, el0: 0, abajo: true }));
+  for (const [nombre, az, alto, km] of agua3.picos) { const e = crear("div", nombre, "aPico"); e.append(crear("small", `a ${km} km`), crear("i")); poner(e, { az, el0: alto, pico: true }); }
+  for (const [senal, texto] of [["v", "Viento"], ["o", "Olas"]]) { const b = crear("button", texto, "aSenal " + senal); b.type = "button"; b.title = `Mirar hacia donde ${senal === "v" ? "viene el viento" : "vienen las olas"}`; b.onclick = () => { const r = l.find(x => x.senal === senal); agua3.gira = r.az; }; poner(b, { senal, el0: 0 }); }
+  for (const r of l) r.ancho = 0; agua3.rotulos = l;
+}
+function moverRotulos() {
+  const W = $("aLienzo").clientWidth, H = $("aLienzo").clientHeight, ocupados = [], mar = agua3.mar;
+  for (const r of [...agua3.rotulos].sort((a, b) => (b.el0 || 0) - (a.el0 || 0))) {
+    if (r.el.hidden || !num(r.az)) continue; r.ancho ||= r.el.offsetWidth; r.alto ||= r.el.offsetHeight; const q = mar.enPantalla(r.az, r.el0), giro = (r.az - mar.rumbo + 540) % 360 - 180; let x = q ? (q[0] + 1) / 2 * W : giro > 0 ? 9e3 : -9e3, y = q ? (1 - q[1]) / 2 * H : 0;
+    if (r.senal) { // Las señales no se pierden: si quedan fuera, esperan en el borde
+      const fuera = x < r.ancho / 2 + 8 || x > W - r.ancho / 2 - 8, lado = giro > 0 ? 1 : -1, texto = (r.senal === "v" ? "Viento" : "Olas"), con = fuera ? lado > 0 ? texto + " ›" : "‹ " + texto : "↓ " + texto; if (r.texto !== con) { r.texto = con; r.el.textContent = con; r.ancho = r.el.offsetWidth; }
+      x = fuera ? lado > 0 ? W - r.ancho / 2 - 8 : r.ancho / 2 + 8 : x; r.el.style.transform = `translate(${x - r.ancho / 2}px,${H * (r.senal === "v" ? .175 : .235)}px)`; continue;
+    }
+    let ve = x > 4 && x < W - 4; if (r.pico && ve) { x = Math.max(r.ancho / 2 + 4, Math.min(W - r.ancho / 2 - 4, x)); ve = Math.abs(giro) < 60 && !ocupados.some(o => Math.abs(o[0] - x) < (o[1] + r.ancho) / 2 + 4); if (ve) ocupados.push([x, r.ancho]); }
+    r.el.style.visibility = ve ? "visible" : "hidden"; if (ve) r.el.style.transform = `translate(${x - r.ancho / 2}px,${r.abajo ? y + 5 : y - r.alto - 3}px)`;
+  }
+}
+function cuadroMar3d(ahora) {
+  if (vista !== "mar3d" || document.hidden) { agua3.pintando = false; return; } const { mar } = agua3;
+  if (num(agua3.gira)) { const g = (agua3.gira - mar.rumbo + 540) % 360 - 180; if (Math.abs(g) < .3) agua3.gira = null; else mar.rumbo += quieto.matches ? g : g * .075; }
+  else if (agua3.impulso) { mar.rumbo += agua3.impulso; agua3.impulso *= .93; if (Math.abs(agua3.impulso) < .02) agua3.impulso = 0; }
+  mar.pintar(ahora); moverRotulos(); requestAnimationFrame(cuadroMar3d);
+}
+{ const l = $("aLienzo"); let dedo = null;
+  const punto3 = e => [e.offsetX / l.clientWidth * 2 - 1, 1 - e.offsetY / l.clientHeight * 2];
+  l.onpointerdown = e => { if (dedo || !agua3.mar) return; dedo = { id: e.pointerId, x: e.clientX, y: e.clientY }; l.setPointerCapture(e.pointerId); agua3.gira = null; agua3.impulso = 0; $("aInfo").hidden = true; $("aAyuda").setAttribute("aria-expanded", false); agua3.mar.tocar(...punto3(e)); };
+  // Gira algo menos que el dedo: así el dedo va dejando su rastro en el agua
+  l.onpointermove = e => { if (dedo?.id !== e.pointerId) return; const m = agua3.mar, k = 2 * Math.atan(m.campo[0]) / RAD / l.clientWidth * .7, g = -(e.clientX - dedo.x) * k; m.rumbo = (m.rumbo + g + 360) % 360; m.cabeceo = Math.max(-24, Math.min(12, m.cabeceo + (e.clientY - dedo.y) * k * .5)); agua3.impulso = g * .8; dedo.x = e.clientX; dedo.y = e.clientY; m.tocar(...punto3(e)); };
+  l.onpointerup = l.onpointercancel = e => { if (dedo?.id === e.pointerId) dedo = null; };
+  l.onkeydown = e => { const g = { ArrowLeft: -8, ArrowRight: 8 }[e.key]; if (g && agua3.mar) { e.preventDefault(); agua3.gira = agua3.mar.rumbo + g; } };
+  $("aAyuda").onclick = () => { const x = $("aInfo"); x.hidden = !x.hidden; $("aAyuda").setAttribute("aria-expanded", !x.hidden); };
+  $("aBarra").oninput = e => { agua3.h = +e.target.value; ponerHora3(); };
+  $("aSpot").onchange = e => { agua3.t = SITIOS.find(t => t.cam.nombre === e.target.value) || agua3.t; pintarMar3d(true); };
+  const otro3 = n => { const o = [...$("aSpot").options].map(x => x.value), i = o.indexOf(agua3.t.cam.nombre); agua3.t = SITIOS.find(t => t.cam.nombre === o[(i + n + o.length) % o.length]); pintarMar3d(true); }; $("aAntes").onclick = () => otro3(-1); $("aDespues").onclick = () => otro3(1);
+  $("aMejor").onclick = () => { const m = mejorDe(agua3.t, deporte), i = m ? agua3.t.horas.findIndex(d => d.t === m.d.t) : -1; if (i < 0) return; const tope = Math.min(HORAS_MAPA, agua3.t.horas.length - 1); if (i > tope) $("aBarra").max = i; agua3.h = i; ponerHora3(); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && vista === "mar3d" && agua3.mar && !agua3.pintando) { agua3.pintando = true; requestAnimationFrame(cuadroMar3d); } });
+}
+
 /* ----- Menú y apartados. La página se abre en las cámaras; el botón de atrás del móvil vuelve al apartado anterior ----- */
-const VISTAS = { inicio: ["vInicio", "Página principal", "Suricast", "inicio"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"] };
+const VISTAS = { inicio: ["vInicio", "Página principal", "Suricast", "inicio"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], mar3d: ["vMar3d", "El mar en 3D", "El mar en 3D", "mar3d"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"] };
 let vista = "", bajada = 0; // bajada: por dónde ibas en la lista de cámaras
 function mostrar(v) {
   if (!VISTAS[v]) v = "inicio";
@@ -3026,7 +3176,7 @@ function mostrar(v) {
   if (v === "diario") abrirDiario();
   if (v === "spots") pintarSpots();
   if (v === "comparar") pintarComparar();
-  document.body.classList.toggle("enMapa", v === "mapa");
+  document.body.classList.toggle("enMapa", v === "mapa" || v === "mar3d"); if (v === "mar3d") abrirMar3d();
   if (v === "mapa") { if (mapaGl) { mapaGl.resize(); abrirMedi(); abrirZonas(); requestAnimationFrame(animarMapa); } else abrirMapa(); }
   if (v === "inicio") requestAnimationFrame(() => { moverMar(); pintarCielo(); });
   scrollTo(0, v === "camaras" ? bajada : 0);
@@ -3040,7 +3190,7 @@ const verMenu = si => { menu.hidden = !si; abrirMenu.setAttribute("aria-expanded
 abrirMenu.innerHTML = ICONO.menu;
 abrirMenu.onclick = () => verMenu(menu.hidden);
 $("inicio").onclick = () => { verMenu(false); ir("inicio"); scrollTo({ top: 0, behavior: "smooth" }); };
-for (const [k, texto] of [["mapa", "Mapa"], ["spots", "Spots"], ["comparar", "Comparar"], ["camaras", "Webcams"], ["olas", "Previsión"], ["diario", "Diario"]]) {
+for (const [k, texto] of [["mapa", "Mapa"], ["mar3d", "Mar en 3D"], ["spots", "Spots"], ["comparar", "Comparar"], ["camaras", "Webcams"], ["olas", "Previsión"], ["diario", "Diario"]]) {
   const b = document.createElement("button"); b.type = "button"; b.innerHTML = ICONO[VISTAS[k][3]]; b.append(texto); b.onclick = () => ir(k); $("atajos").append(b);
 }
 for (const [k, [, texto, , icono]] of Object.entries(VISTAS)) {
@@ -3063,7 +3213,7 @@ $("recargar").onclick = () => location.reload();
 let oculta = 0;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) oculta = Date.now();
-  else if (oculta && Date.now() - oculta > 120000 && vista !== "diario" && vista !== "mapa") return location.reload();
+  else if (oculta && Date.now() - oculta > 120000 && vista !== "diario" && vista !== "mapa" && vista !== "mar3d") return location.reload();
   actualizar();
 });
 
