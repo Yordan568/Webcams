@@ -175,6 +175,8 @@
   .datos { margin:10px 0 0; font-size:14px; line-height:1.45; }
   .datos dt { margin-top:8px; font-size:13px; color:var(--soft); } .datos dd { margin:0; }
   #lienzo { position:relative; margin-top:10px; border-radius:12px; overflow:hidden; }
+  #lienzo .cifrasMapa { position:absolute; inset:0; background:none; pointer-events:none; }
+  #lienzo .cifrasMapa text { fill:#f0f6f7; font-size:12px; font-weight:600; paint-order:stroke; stroke:#0d2530; stroke-width:4px; stroke-linejoin:round; }
   #lienzo canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   .reloj { display:flex; align-items:center; gap:10px; margin-top:6px; font-size:14px; font-variant-numeric:tabular-nums; }
   .reloj input { flex:1; min-width:0; height:44px; accent-color:var(--accent); }
@@ -1036,7 +1038,7 @@ function pintarMapa() {
   varias.replaceChildren(pista);
   mapa.innerHTML = `<div id="lienzo"><svg viewBox="0 0 343 430" role="img" aria-label="Mapa de la costa con ${enSpots ? "los spots" : "las cámaras"}"><path d="${TIERRA}"/>${
     CIUDADES.map(([n, lat, lon]) => { const [x, y] = enMapa({ lat, lon }); return `<text x="${x - 12}" y="${y + 4}" text-anchor="end">${n}</text>`; }).join("")}${
-    visibles.map(({ t, f }) => { const [x, y] = enMapa(t.cam); return `<circle class="${f ? "n" + f.n : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f?.n ? 7 : 5}"/>`; }).join("")}</svg><canvas aria-hidden="true"></canvas></div>`;
+    visibles.map(({ t, f }) => { const [x, y] = enMapa(t.cam); return `<circle class="${f ? "n" + f.n : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${f?.n ? 7 : 5}"/>`; }).join("")}</svg><canvas aria-hidden="true"></canvas><svg class="cifrasMapa" viewBox="0 0 343 430" aria-hidden="true"></svg></div>`;
   const dibujo = mapa.querySelector("svg");
   ponerReloj(visibles.at(-1)?.f);
   dibujo.onclick = e => {
@@ -1065,13 +1067,13 @@ function calcularCampo() {
   const olas = !deporte.viento, puntos = [];
   for (const t of [...tarjetas, ...SITIOS]) {
     const d = (t.horas || []).find(d => d.t === horaMapa), v = olas ? d?.olas : d?.viento, g = olas ? d?.dirOlas : d?.dir;
-    if (num(v) && num(g)) { const [x, y] = enMapa(t.cam), a = (g + 180) * Math.PI / 180; puntos.push([x, y, Math.sin(a) * v, -Math.cos(a) * v, t.cam.deportes ? 5 : 1]); }
+    if (num(v) && num(g)) { const [x, y] = enMapa(t.cam), a = (g + 180) * Math.PI / 180; puntos.push([x, y, Math.sin(a) * v, -Math.cos(a) * v, t.cam.deportes ? 5 : 1, v, d.periodo || 0]); }
   }
   const celdas = [];
   for (let y = 0; y <= 430; y += MALLA) for (let x = 0; x <= 348; x += MALLA) {
-    let p = 0, u = 0, v = 0, cerca = 1e9;
-    for (const [a, b, c, d, e] of puntos) { const q = (a - x) ** 2 + (b - y) ** 2, w = e / (q + 60); cerca = Math.min(cerca, q); p += w; u += c * w; v += d * w; }
-    celdas.push(cerca < 1600 ? [u / p, v / p] : null);
+    let p = 0, u = 0, v = 0, alto = 0, seg = 0, cerca = 1e9;
+    for (const [a, b, c, d, e, h, s] of puntos) { const q = (a - x) ** 2 + (b - y) ** 2, w = e / (q + 60); cerca = Math.min(cerca, q); p += w; u += c * w; v += d * w; alto += h * w; seg += s * w; }
+    celdas.push(cerca < 1600 ? [u / p, v / p, alto / p, seg / p] : null);
   }
   campo = puntos.length ? { celdas, olas, ancho: Math.floor(348 / MALLA) + 1 } : null;
   campo && (campo.libres = celdas.flatMap((c, i) => c ? [i] : []));
@@ -1082,14 +1084,41 @@ function nacer(m) {
   m.x = (i % campo.ancho + Math.random() - .5) * MALLA; m.y = (Math.floor(i / campo.ancho) + Math.random() - .5) * MALLA; m.vida = 30 + Math.random() * 60;
   return m;
 }
-// Verde y amarillo, como los colores del wingfoil; las olas, en azul claro
-const tinte = v => campo.olas ? `rgba(181,232,242,${Math.min(.95, .35 + v * .4)})` : v > WINGFOIL.vientoMax ? "#f0776c" : v >= WINGFOIL.viento.bien ? "#5fe0a0" : v >= WINGFOIL.viento.justo ? "#ffd27a" : "#86a3ab";
+// El viento, con los colores del wingfoil
+const tinte = v => v > WINGFOIL.vientoMax ? "#f0776c" : v >= WINGFOIL.viento.bien ? "#5fe0a0" : v >= WINGFOIL.viento.justo ? "#ffd27a" : "#86a3ab";
+// Grupos de tres crestas que avanzan con las olas: largas y gruesas si son altas, separadas si el periodo es largo.
+// El color es el de la tabla: naranja desde 6 segundos y verde a partir de 8
+function crestas(ctx, k) {
+  ctx.clearRect(0, 0, 343, 430); ctx.lineCap = "round";
+  for (const m of motas) {
+    const c = m.vida > 0 && m.x >= 0 && m.x <= 343 && m.y >= 0 && m.y <= 430 ? enCampo(m.x, m.y) : null;
+    if (!c) { nacer(m); m.vida = m.total = 60 + Math.random() * 90; continue; }
+    const [u, v, alto, seg] = c, n = Math.hypot(u, v) || 1, dx = u / n, dy = v / n, medio = 2.5 + Math.min(3, alto) * 5, hueco = 1 + seg * .95;
+    m.vida -= k; m.x += dx * k * (.05 + seg * .035); m.y += dy * k * (.05 + seg * .035);
+    ctx.strokeStyle = seg > PERIODO.verde ? "#3fd98b" : seg >= PERIODO.naranja ? "#ffa033" : "#b5e8f2"; ctx.lineWidth = .8 + Math.min(3, alto) * 1.1;
+    for (let i = 0; i < 3; i++) {
+      const x = m.x - dx * hueco * i, y = m.y - dy * hueco * i;
+      // Aparecen y se apagan poco a poco; la primera cresta es la más clara
+      ctx.globalAlpha = Math.max(0, Math.min(1, m.vida / 20, (m.total - m.vida) / 20)) * [.95, .6, .35][i];
+      ctx.beginPath(); ctx.moveTo(x - dy * medio, y + dx * medio); ctx.quadraticCurveTo(x + dx * medio * .7, y + dy * medio * .7, x + dy * medio, y - dx * medio); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+// Cifras de la hora elegida junto a cada zona, encima del dibujo
+function ponerCifras() {
+  const g = mapa.querySelector(".cifrasMapa");
+  if (g) g.innerHTML = !campo ? "" : ZONAS.filter(z => z.nombre !== "Benidorm y Campello").map(z => {
+    const [x, y] = enMapa(z), c = enCampo(x, y);
+    return c ? `<text x="${Math.min(x + 32, 283).toFixed(0)}" y="${(y + (z.nombre === "Cabo de Gata" ? 22 : 4)).toFixed(0)}">${campo.olas ? `${coma(c[2])} m · ${Math.round(c[3])} s` : nudos(c[2])}</text>` : "";
+  }).join("");
+}
 function paso(ctx, k) {
   ctx.lineWidth = 1.4; ctx.lineCap = "round";
   for (const m of motas) {
     const c = m.vida-- > 0 && m.x >= 0 && m.x <= 343 && m.y >= 0 && m.y <= 430 ? enCampo(m.x, m.y) : null;
     if (!c) { nacer(m); continue; }
-    const v = Math.hypot(...c), f = campo.olas ? (.25 + v * .5) / (v || 1) : (.12 + v * .055) / (v || 1), x = m.x + c[0] * f * k, y = m.y + c[1] * f * k;
+    const v = Math.hypot(c[0], c[1]), f = (.12 + v * .055) / (v || 1), x = m.x + c[0] * f * k, y = m.y + c[1] * f * k;
     ctx.strokeStyle = tinte(v); ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(x, y); ctx.stroke();
     m.x = x; m.y = y;
   }
@@ -1102,7 +1131,9 @@ function animar() {
   lienzo.width = lienzo.clientWidth * e; lienzo.height = lienzo.clientHeight * e;
   ctx.setTransform(escala * e, 0, 0, escala * e, 0, 0);
   if (campo.olas) { const mar = new Path2D(TIERRA); mar.rect(0, 0, 343, 430); ctx.clip(mar, "evenodd"); } // las olas, solo en el agua
-  motas = Array.from({ length: campo.olas ? 420 : 260 }, () => nacer({}));
+  motas = Array.from({ length: campo.olas ? 75 : 260 }, () => nacer({}));
+  if (campo.olas) for (const m of motas) { m.total = 60 + Math.random() * 90; m.vida = Math.random() * m.total; }
+  if (quieto.matches && campo.olas) { for (const m of motas) m.vida = m.total / 2; return crestas(ctx, 0); }
   if (quieto.matches) { for (let i = 0; i < 14; i++) paso(ctx, 1); return; } // sin movimiento: solo los trazos
   let antes = 0;
   const seguir = ahora => {
@@ -1110,6 +1141,8 @@ function animar() {
     cuadro = requestAnimationFrame(seguir);
     if (document.hidden || prevision.open || ahora - antes < 30) return; // unos 30 cuadros por segundo; con la ventana abierta, en pausa
     const k = Math.min(2, (ahora - antes) / 33) || 1; antes = ahora;
+    if (!campo) return;
+    if (campo.olas) return crestas(ctx, k);
     ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.07)"; ctx.fillRect(0, 0, 343, 430);
     ctx.globalCompositeOperation = "source-over";
     paso(ctx, k);
@@ -1124,7 +1157,7 @@ function ponerReloj(mejor) {
   // Al cambiar de día se empieza por la mejor hora del deporte
   if (dia !== diaMapa || !horas.includes(horaMapa)) { diaMapa = dia; horaMapa = horas.includes(mejor?.d.t) ? mejor.d.t : horas.find(t => +HORA.format(t * 1000).slice(0, 2) >= 12) ?? horas[0]; }
   caja.className = "reloj"; barra.type = "range"; barra.min = 0; barra.max = horas.length - 1; barra.value = horas.indexOf(horaMapa);
-  const poner = i => { horaMapa = horas[i]; barra.value = i; texto.textContent = hora(horaMapa); barra.setAttribute("aria-valuetext", texto.textContent); calcularCampo(); };
+  const poner = i => { horaMapa = horas[i]; barra.value = i; texto.textContent = hora(horaMapa); barra.setAttribute("aria-valuetext", texto.textContent); calcularCampo(); ponerCifras(); };
   const boton = si => { play.innerHTML = si ? ICONO.pausa : ICONO.play; play.setAttribute("aria-label", si ? "Parar" : "Ver cómo cambia durante el día"); };
   const parar = () => { clearInterval(marcha); marcha = null; boton(false); };
   barra.setAttribute("aria-label", "Hora del mapa");
@@ -1137,7 +1170,7 @@ function ponerReloj(mejor) {
   };
   boton(false); poner(+barra.value); caja.append(play, barra, texto);
   const nota = document.createElement("p"); nota.style.cssText = "margin:0;font-size:13px;color:var(--soft)";
-  nota.textContent = !campo ? `Sin datos de ${deporte.viento ? "viento" : "olas"} a esta hora.` : deporte.viento ? "El viento se mueve hacia donde sopla: verde, bien para wingfoil; amarillo, justo; gris, poco." : "Las olas avanzan hacia donde van: más rápidas y claras cuanto más altas.";
+  nota.textContent = !campo ? `Sin datos de ${deporte.viento ? "viento" : "olas"} a esta hora.` : deporte.viento ? "El viento se mueve hacia donde sopla: verde, bien para wingfoil; amarillo, justo; gris, poco." : "Cada grupo de crestas avanza con las olas: largas y gruesas si son altas, más separadas si el periodo es largo. Naranja, de 6 a 8 s; verde, más de 8 s.";
   mapa.append(caja, nota);
   requestAnimationFrame(animar);
 }
