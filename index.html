@@ -88,8 +88,9 @@
   #menu button { width:100%; justify-content:flex-start; gap:12px; padding:0 12px; font-size:16px; }
   #menu [aria-current=page] { background:var(--line); font-weight:600; }
   #inicio { padding:0; border-radius:12px; }
-  #atajos { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:0 12px 12px; }
-  #atajos button { flex-direction:column; gap:4px; min-width:0; padding:10px 0; border-radius:14px; background:var(--card); font-size:13px; }
+  #atajos { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 12px 12px; }
+  #atajos button { flex-direction:column; gap:4px; min-width:0; padding:10px 0; border-radius:14px; background:var(--card); font-size:12px; }
+  @media (max-width:345px) { #atajos { gap:4px; } #atajos button { font-size:11px; } }
   #ahora h2 { margin:0; font-size:15px; } #ahora dl { display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between; gap:0 10px; margin:8px 0 0; }
   #ahora dt { font-size:12px; color:var(--soft); } #ahora dd { margin:2px 0 0; font-size:20px; font-weight:600; line-height:1.15; white-space:nowrap; } #ahora small { display:block; font-size:12px; font-weight:400; color:var(--soft); }
   #resumen { display:block; position:relative; width:calc(100% - 24px); max-width:560px; height:158px; margin:0 12px 12px; padding:0; border-radius:14px; background:#17353f; overflow:hidden; text-align:left; }
@@ -272,6 +273,24 @@
   .corredor { width:58px; height:80px; transition:opacity .4s; } .corredor.lejos { opacity:0 !important; } .corredor svg { width:100%; height:100%; stroke:#ffd27a; overflow:visible; } .corredor .sombra { stroke:#0d2530; stroke-width:17; } .enViaje .corredor { width:88px; height:122px; } .enViaje .clavo b { opacity:.85; }
   .conRuta .mSpot span, .conRuta .mCifra { visibility:hidden; } .enViaje #mDeportes, .enViaje #mLeyenda, .enViaje #mLado, .enViaje #mTiempo { opacity:0; pointer-events:none; visibility:hidden; } #mDeportes, #mLeyenda, #mLado { transition:opacity .5s; }
   @media (max-height:660px) { #mLado { gap:5px; } #mLado button { width:40px; height:40px; min-height:0; } }
+  #mAro { position:absolute; width:76px; height:76px; margin:-38px; border-radius:50%; border:3px solid var(--accent); opacity:0; transform:scale(1.5); pointer-events:none; } #mAro.ver { opacity:1; transform:scale(.62); transition:transform .5s ease-in .12s, opacity .2s .12s; }
+  #mAvisito { position:absolute; z-index:4; left:50%; top:45%; transform:translateX(-50%); width:max-content; max-width:80%; margin:0; padding:9px 16px; border-radius:20px; background:#0d2530e6; font-size:14px; text-align:center; opacity:0; pointer-events:none; transition:opacity .3s; } #mAvisito.ver { opacity:1; }
+  .hallazgo i { display:block; width:18px; height:18px; border:3px solid #fff; border-radius:50%; background:var(--accent); animation:late 1.6s infinite; } @keyframes late { 0% { box-shadow:0 0 0 0 #ffd27acc; } 100% { box-shadow:0 0 0 26px #ffd27a00; } }
+  .kViento { color:#5fe0a0; } .kOlas { color:#8fe3f5; }
+  #spDeportes { margin:4px 12px 0; } #spLista { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:8px; margin:0 12px 14px; } .spGrupo { grid-column:1/-1; margin:8px 2px 0; }
+  .spTarjeta { justify-content:flex-start; align-items:center; gap:12px; min-width:0; padding:8px 12px 8px 8px; border-radius:14px; background:var(--card); text-align:left; } .spTarjeta .rosa { flex:none; width:84px; height:84px; stroke:none; }
+  .spDatos { flex:1; min-width:0; display:grid; gap:2px; } .spDatos b { font-size:16px; } .spDatos small { font-size:13px; color:var(--soft); } .spMejor { display:flex; flex-wrap:wrap; align-items:center; gap:2px 7px; font-size:13px; }
+  .spDias { display:flex; gap:4px; margin-top:4px; } .spDias i { flex:1; max-width:28px; height:18px; border-radius:5px; background:var(--c,var(--line)); color:#0d2530; font-size:11px; font-style:normal; font-weight:700; text-align:center; line-height:18px; } .spDias .n0 { --c:#3f6673; color:#cfe0e4; }
+  #ficha .rosa { flex:none; width:132px; height:132px; } .rosa { stroke:none; } #fichaZona { margin:2px 0 0; font-size:14px; color:var(--soft); } #fichaCuerpo > p { margin:10px 0 0; font-size:14px; line-height:1.4; } #fichaCuerpo .soft { color:var(--soft); font-size:13px; }
+  .fiArriba { display:flex; align-items:center; gap:14px; margin-top:8px; } .fiArriba p { margin:0 0 5px; font-size:14px; line-height:1.3; } .fiRatos { margin-top:12px; } .fiRatos h3 { margin:0 0 4px; font-size:15px; } .fiRatos p { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; margin:0; padding:7px 0; border-top:1px solid var(--line); font-size:14px; } .fiRatos b { min-width:66px; }
+  #coDeportes { margin:4px 12px 0; } #coSpots { display:flex; flex-wrap:wrap; gap:6px; margin:10px 12px 0; } #coSpots button { gap:7px; min-height:44px; padding:0 13px; border-radius:22px; background:var(--card); font-size:14px; } #coSpots button b { color:var(--soft); font-size:17px; line-height:1; } #coSpots select { min-height:44px; width:142px; padding:0 8px 0 12px; border:1px dashed #ffd27a99; border-radius:22px; background:none; color:var(--accent); font:inherit; font-size:14px; } #coSpots option, #coSpots optgroup { background:#0d2530; color:var(--text); }
+  #coDias { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:10px 12px 0; } #coDias button { flex-direction:column; gap:5px; min-width:0; min-height:50px; padding:4px 0; border-radius:12px; background:var(--card); font-size:12px; white-space:nowrap; } #coDias i { width:22px; height:5px; border-radius:3px; background:var(--c,var(--line)); } #coDias .n0 { --c:#3f6673; } #coDias [aria-pressed=true] { box-shadow:inset 0 0 0 2px #f0f6f7; font-weight:600; }
+  #coTexto { min-height:42px; margin:12px 14px 8px; font-size:15px; line-height:1.4; } #coTabla { margin:0 12px 10px; }
+  .coRejilla { display:grid; grid-template-columns:38px repeat(var(--n),minmax(0,1fr)); gap:4px; } .coRejilla > span { align-self:center; font-size:13px; color:var(--soft); font-variant-numeric:tabular-nums; } .coRejilla > button { align-items:flex-end; min-width:0; min-height:44px; padding:0 2px 4px; font-size:13px; font-weight:600; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
+  .coCelda { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; min-height:42px; border-radius:9px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--c,transparent); line-height:1.1; } .coCelda.n0 { --c:transparent; color:var(--soft); } .coCelda.gana { background:var(--c); color:#0d2530; } .coCelda b { white-space:nowrap; font-size:16px; font-variant-numeric:tabular-nums; } .coCelda small { display:block; font-size:11px; white-space:nowrap; } .coCelda .flecha { margin-left:5px; } .coCelda.gana .flecha { color:#0d2530; } .coRejilla > button { flex-direction:column; justify-content:flex-end; align-items:center; } .coRejilla > button small { font-size:11px; font-weight:400; color:var(--soft); } @media (max-width:345px) { #coDias button { font-size:11px; letter-spacing:-.03em; } .coCelda b { font-size:14px; } .coCelda .flecha { margin-left:3px; } } .coVacia { color:var(--soft); font-size:12px; text-align:center; }
+  .fiBotones { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; } .fiBotones button, .fiBotones a { display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border:1px solid var(--line); border-radius:21px; color:var(--text); font-size:14px; text-decoration:none; }
+  .fiGuardar { display:grid; gap:8px; margin-top:10px; } .fiGuardar input { min-height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--line); background:#0d2530; color:var(--text); font:inherit; font-size:16px; } .fiAviso { margin:0; font-size:13px; color:#ffb59d; } .fiAviso:empty { display:none; }
+  .enMapa #ficha { max-height:66dvh; } .enMapa #ficha::backdrop { background:#0004; }
   .mNombre, .mCifra, .mSpot span { font-size:12px; font-weight:600; white-space:nowrap; text-shadow:0 0 3px #0d2530, 0 0 3px #0d2530, 0 0 6px #0d2530; } .mNombre { padding-right:6px; color:#ffeccb; }
   .mCifra { display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 4px; border-radius:11px; background:#0d2530b8; font-size:13px; text-shadow:none; } .mCifra svg { stroke:#f0f6f7; filter:drop-shadow(0 0 2px #0d2530); }
   .mSpot, .mCam { pointer-events:auto !important; padding:0; min-height:0; width:36px; height:36px; background:none; } .mSpot i { display:block; width:14px; height:14px; border-radius:50%; border:2px solid #0d2530; background:var(--c,var(--soft)); box-shadow:0 0 0 1px #ffffff66; }
@@ -326,7 +345,8 @@
   <div id="mDeportes" class="deportes"></div>
   <div id="mLeyenda"><div id="mCapa" role="group" aria-label="Qué se ve en el mar"><button type="button" data-capa="viento">Viento</button><button type="button" data-capa="olas">Olas</button></div><div id="mEscala" role="img"></div></div>
   <div id="mLado"><button id="mNorte" type="button" aria-label="Poner el norte arriba"><svg viewBox="0 0 24 24"><path d="M12 3l4 9H8z" fill="#f0776c" stroke="none"/><path d="M12 21l4-9H8z" fill="#f0f6f7" stroke="none"/></svg></button><button id="mInclina" type="button" aria-label="Inclinar o poner plano">3D</button><button id="mLejos" type="button" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="mCamaras" type="button" aria-label="Ver las webcams" aria-pressed="false"></button><button id="mRuta" type="button" aria-label="Rutas de downwind" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5.500" cy="18.500" r="2"/><path d="M7.500 18.500h7a3.500 3.500 0 0 0 0-7h-5a3.500 3.500 0 0 1 0-7h9M15.500 1.500l3 3-3 3"/></svg></button><button id="mAyuda" type="button" aria-label="Qué se ve en el mapa">?</button></div>
-  <div id="mInfo" hidden><p><b>Moverse.</b> Arrastra con un dedo, pellizca para acercarte y desliza dos dedos a la vez hacia arriba para inclinar. Toca un spot para volar hasta él.</p><p><b>Viento u olas.</b> Con los botones de arriba eliges qué ver. Al cambiar de deporte se pone solo: viento con wingfoil, olas con surf y SUP foil.</p><p><b>Viento.</b> Los trazos van hacia donde sopla. Cuanto más viento, más trazos, más largos y más rápidos. El color dice los nudos: azul, no llega a 8; verde, de 10 a 16; amarillo, unos 20; naranja, 25; rojo, 30 o más.</p><p><b>Olas.</b> Van hacia donde marca la previsión, con más separación cuanto más largo es el periodo. Se mueven algo más rápido que en la realidad, para que se vea la dirección. De lejos, el color es la altura: de azul, poca, a amarillo y rojo, mucha. De cerca se ve cómo se doblan, qué tapan los cabos y dónde rompen. Es una simulación: la orilla es real, pero supone fondo de arena y no conoce rocas ni bancos.</p><p><b>Rutas de downwind.</b> El botón de la flecha en curva. Elige salida y llegada en las listas, arrastra las banderas o toca un spot para que sea la llegada. Verde, empuja bien; amarillo, justo; rojo, ese tramo no. Encima de la barra de horas se marcan los ratos que salen. Con wingfoil hacen falta unos 8 nudos y olas de 0,4 m; con SUP foil, y también con surf, 12 nudos y 0,4 m, siempre por detrás. El tiempo es a ojo, entre 15 y 22 km/h. Es una previsión en mar abierto: no conoce corrientes, barcos ni zonas prohibidas, y junto a la costa puede cambiar. Con viento que saca mar adentro, mejor no.</p><p><b>De dónde sale.</b> En la costa, la media de cuatro modelos; mar adentro, el europeo. Motor: MapLibre. Fotos: PNOA, CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noopener">scne.es</a>. Alturas: EU-DEM (Copernicus, Unión Europea), SRTM y GMTED2010 (USGS), ETOPO1 (NOAA). Orilla: ESA WorldCover 2021, contiene datos de Copernicus Sentinel. </p></div>
+  <i id="mAro" aria-hidden="true"></i><p id="mAvisito" role="status"></p>
+  <div id="mInfo" hidden><p><b>Moverse.</b> Arrastra con un dedo, pellizca para acercarte y desliza dos dedos a la vez hacia arriba para inclinar. Toca un spot para volar hasta él.</p><p><b>Descubrir una playa.</b> Mantén el dedo quieto sobre ella. La orientación sale de la línea de costa, y el viento y las olas que le sirven son una estimación.</p><p><b>Viento u olas.</b> Con los botones de arriba eliges qué ver. Al cambiar de deporte se pone solo: viento con wingfoil, olas con surf y SUP foil.</p><p><b>Viento.</b> Los trazos van hacia donde sopla. Cuanto más viento, más trazos, más largos y más rápidos. El color dice los nudos: azul, no llega a 8; verde, de 10 a 16; amarillo, unos 20; naranja, 25; rojo, 30 o más.</p><p><b>Olas.</b> Van hacia donde marca la previsión, con más separación cuanto más largo es el periodo. Se mueven algo más rápido que en la realidad, para que se vea la dirección. De lejos, el color es la altura: de azul, poca, a amarillo y rojo, mucha. De cerca se ve cómo se doblan, qué tapan los cabos y dónde rompen. Es una simulación: la orilla es real, pero supone fondo de arena y no conoce rocas ni bancos.</p><p><b>Rutas de downwind.</b> El botón de la flecha en curva. Elige salida y llegada en las listas, arrastra las banderas o toca un spot para que sea la llegada. Verde, empuja bien; amarillo, justo; rojo, ese tramo no. Encima de la barra de horas se marcan los ratos que salen. Con wingfoil hacen falta unos 8 nudos y olas de 0,4 m; con SUP foil, y también con surf, 12 nudos y 0,4 m, siempre por detrás. El tiempo es a ojo, entre 15 y 22 km/h. Es una previsión en mar abierto: no conoce corrientes, barcos ni zonas prohibidas, y junto a la costa puede cambiar. Con viento que saca mar adentro, mejor no.</p><p><b>De dónde sale.</b> En la costa, la media de cuatro modelos; mar adentro, el europeo. Motor: MapLibre. Fotos: PNOA, CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noopener">scne.es</a>. Alturas: EU-DEM (Copernicus, Unión Europea), SRTM y GMTED2010 (USGS), ETOPO1 (NOAA). Orilla: ESA WorldCover 2021, contiene datos de Copernicus Sentinel. </p></div>
   <div id="mAbajo"><div id="mLinea"><button id="mAntes" type="button" aria-label="Spot anterior, hacia el norte">‹</button><div id="mFicha" aria-live="polite"></div><button id="mDespues" type="button" aria-label="Spot siguiente, hacia el sur">›</button></div>
     <div id="mPanel" hidden>
       <div id="rMedio"><div class="rFila"><select id="rDe" aria-label="Salida"></select><button id="rGirar" type="button" aria-label="Cambiar el sentido"><svg viewBox="0 0 24 24"><path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4"/></svg></button><select id="rA" aria-label="Llegada"></select><button id="rCerrar" type="button" aria-label="Cerrar las rutas">×</button></div>
@@ -334,6 +354,20 @@
       <div id="rBotones"><button id="rCorrer" type="button">Recorrerla</button><button id="rMejor" type="button"></button><button id="rOtra" type="button">Buscar otra</button></div>
       <div id="rViaje" hidden><div id="rCuenta"></div><button id="rParar" type="button">Parar</button></div></div>
     <div id="mTiempo"><button id="mPlay" type="button"></button><div id="mCarril"><input id="mBarra" type="range" min="0" max="119" step="0.05" value="0" aria-label="Día y hora del mapa"><div id="mVentanas" aria-hidden="true"></div><div id="mDias"></div></div></div><p id="mPie"><output id="mHora"></output><span>Fotos © PNOA-IGN, scne.es · Copernicus · ESA</span></p></div>
+</section>
+<section id="vSpots" hidden>
+  <div id="spDeportes" class="deportes"></div>
+  <p class="nota">En cada rosa, la tierra y el mar de ese sitio. Borde <b class="kViento">verde</b>: viento que sirve. Borde <b class="kOlas">azul</b>: olas que entran. Las flechas son lo de ahora.</p>
+  <div id="spLista"></div>
+  <div class="panel"><h2>Descubrir uno nuevo</h2><p>En el mapa, mantén el dedo quieto sobre cualquier playa o cala: verás hacia dónde mira, qué le sirve y su mejor rato. Si te gusta, se guarda aquí.</p><button id="spMapa" class="principal" type="button">Abrir el mapa</button></div>
+</section>
+<section id="vComparar" hidden>
+  <div id="coDeportes" class="deportes"></div>
+  <div id="coSpots"></div>
+  <div id="coDias" role="group" aria-label="Día"></div>
+  <p id="coTexto" aria-live="polite"></p>
+  <div id="coTabla"></div>
+  <p class="nota">En color lleno, el mejor de cada hora. Con borde, también sirve: verde es bien y amarillo, justo. En gris no llega, o el viento o la ola no entran bien allí. Las flechas apuntan hacia donde va el viento o la ola.</p>
 </section>
 <section id="vDiario" hidden>
   <div id="dParecidos" class="panel" hidden></div>
@@ -357,6 +391,10 @@
     <p id="dCopia" role="status"></p></div>
 </section>
 <footer><span id="hora">Cargando viento y olas…</span> Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Viento de tierra o de mar: según la orientación aproximada de cada playa. Los colores son una estimación hecha con la previsión. Spots para probar: datos de <a href="https://web.kite-and-windsurfing-guide.com/de/europa/spanien/costa-blanca-alicante.html" target="_blank" rel="noopener">Kite and Windsurfing Guide</a>; confirma allí mismo las normas de cada playa. Las fuentes del mapa están en su botón «?». Fotos de archivo de Arenal-Bol, Villa Gadea y Muchavista: Turisme Comunitat Valenciana.</footer>
+<dialog id="ficha" class="hoja" aria-labelledby="fichaNombre">
+  <header><div style="flex:1"><h2 id="fichaNombre"></h2><p id="fichaZona"></p></div><button class="cerrar" type="button">Cerrar</button></header>
+  <div id="fichaCuerpo"></div>
+</dialog>
 <dialog id="prevision" class="hoja" aria-labelledby="prevNombre">
   <header><div style="flex:1"><h2 id="prevNombre"></h2><p>Previsión para la zona, no medición</p></div>
     <button class="cerrar" type="button">Cerrar</button></header>
@@ -612,6 +650,7 @@ const $ = id => document.getElementById(id);
 const lista = $("lista"), filtros = $("filtros"), grande = $("grande"), grandeImg = $("grandeImg");
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICONO = {
+  comparar: svg('<path d="M6 20V10M12 20V4M18 20v-7"/>'),
   estrella: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>'),
   menu:     svg('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>'),
   inicio:   svg('<path d="M4 11.500L12 4.500l8 7M6 10v9h12v-9M10 19v-5h4v5"/>'),
@@ -945,6 +984,8 @@ async function tiempo() {
   // Solo se reordena al llegar los primeros datos: más tarde movería las cámaras mientras las miras
   pintarAvance();
   pintarParecidos();
+  pintarSpots(); pintarComparar();
+  { let n = null; try { n = sessionStorage.getItem("abreSpot"); sessionStorage.removeItem("abreSpot"); } catch {} const t = n && SITIOS.find(t => t.cam.nombre === n); if (t && vista === "spots") abrirSpot(t); }
   if (primera && orden !== "costa") ordenar();
   $("hora").textContent = hay ? `Viento y olas: previsión para la zona, consultada a las ${HORA.format(cuando)}.` : "Viento y olas no disponibles ahora.";
 }
@@ -964,6 +1005,11 @@ const delDia = (t, dia) => (t.horas || []).filter(d => FECHA.format(d.t * 1000) 
 // El deporte se recuerda; el día empieza en hoy, o en mañana si ya no quedan horas de luz
 let diaAvance = null, deporte = DEPORTES.find(s => s.nombre === leer("deporte", "").replace("Surf foil", "SUP foil")) || DEPORTES[0];
 // Dónde ir: entre los spots o entre las playas con webcam. Se recuerda
+// Los spots descubiertos en el mapa, guardados en este navegador. "nuevo" mientras no haya ninguna sesión allí
+const esMiSpot = c => c && typeof c.nombre === "string" && c.nombre.trim() && c.nombre.length <= 40 && [c.lat, c.lon, c.mira, c.abre].every(num) && c.lat > 36 && c.lat < 41 && c.lon > -3.2 && c.lon < 1.5 && c.deportes && typeof c.deportes === "object";
+const leerMisSpots = () => { const nombres = new Set(SPOTS.filter(c => !c.mio).map(c => c.nombre)); return [].concat(leer("misSpots", [])).filter(c => esMiSpot(c) && !nombres.has(c.nombre) && nombres.add(c.nombre)); };
+const misSpots = leerMisSpots(), yaIdos = new Set([].concat(leer("diario", [])).map(s => s?.sitio));
+for (const c of misSpots) { const a = c.deportes.Wingfoil; SPOTS.push({ nombre: c.nombre, zona: String(c.zona || ""), lat: c.lat, lon: c.lon, mira: c.mira, abre: c.abre, ...(c.laguna ? { laguna: 1 } : {}), mio: 1, ...(yaIdos.has("spot|" + c.nombre) ? {} : { nuevo: 1 }), deportes: { ...(Array.isArray(a) && a.length === 2 && a.every(num) ? { Wingfoil: a } : {}), ...(c.laguna ? {} : { Surf: 1, "SUP foil": 1 }) } }); }
 const SITIOS = SPOTS.map(cam => ({ cam, horas: [] }));
 let conjunto = leer("donde", "spots") === "webcams" ? "webcams" : "spots";
 const lugares = () => conjunto === "spots" ? SITIOS : tarjetas;
@@ -1093,8 +1139,9 @@ function pintarCinta() {
   caja.replaceChildren(...partes);
 }
 
-$("resumen").onclick = async () => {
+$("resumen").onclick = async e => {
   // Vuela al sitio del plan, a la hora que se anuncia
+  if (e?.clientX && sobreBicho(e)) return hacerTruco();
   const p = hoy; if (p?.n) { deporte = p.s; guardar("deporte", deporte.nombre); diaAvance = p.dia; pintarAvance(); }
   ir("mapa"); await abrirMapa();
   if (p?.n && mapaGl) { ponerHora(p.d.t); if (SITIOS.includes(p.t)) volarA(p.t); }
@@ -1109,6 +1156,24 @@ const SURICATO = {
   wing: `<g transform="translate(0 -34)">` + CUERPO + OJO + COLA + TABLA + `<path d="M96-26C150-44 206 4 200 86 176 46 140 0 96-26z" fill="#ffd27a55"/><path d="M96-26C150-44 206 4 200 86" stroke-width="10"/><path d="M132 26L176 82M132 26l14-24M176 82l18-16" stroke-width="4"/><path d="M110 76c16 2 28-8 34-30M112 94c22 0 44-8 54-22"/><path d="M104 171l-4 48M74 219h52M114 212h22" stroke-width="6"/></g>`,
   calma: `<g transform="translate(14 226) rotate(-90)">` + CUERPO + `<path d="M110 80c12 8 10 24-6 32"/><path d="M104 34L88 30" stroke-width="4"/></g><path d="M6 166c50-7 130-7 186-1-20 14-150 16-186 1z"/>`,
 };
+// Lo que lleva puesto: chubasquero si llueve, gorro en Navidad, gafas de sol en verano, y neopreno con el agua por debajo de 19 grados
+const TORSO = "M85 60C84 88 69 104 67 114 65 126 69 134 73 141L107 134C113 118 115 100 113 86 111 74 108 68 111 62 102 66 92 65 85 60z";
+function ropa() {
+  const f = FECHA.format(Date.now()).slice(5), h = +HORA.format(Date.now()).slice(0, 2), i = nubes ? nubes.time.findLastIndex(t => t * 1000 <= Date.now()) : -1, llueve = (nubes?.precipitation[i] || 0) >= .1, agua = SITIOS[0].horas[0]?.agua;
+  return [llueve ? "lluvia" : num(agua) && agua < 19 ? "neopreno" : "", llueve ? "" : f >= "12-08" || f <= "01-06" ? "gorro" : f >= "06-15" && f <= "09-15" && h >= 9 && h < 21 ? "gafas" : ""].filter(Boolean);
+}
+function vestir(dibujo, puesto = ropa()) {
+  let detras = "", delante = "";
+  if (puesto.includes("neopreno")) detras += `<path d="${TORSO}" fill="#2b7f97" stroke="none"/><path d="M85 61C93 67 103 67 111 63" stroke="#8fe3f5" stroke-width="5"/>`;
+  if (puesto.includes("lluvia")) { detras += `<path d="${TORSO}" fill="#e0a92e" stroke="none"/>`; delante += `<path d="M124 23C108 2 80 6 76 30 73 48 80 58 87 66L113 62C101 52 100 32 124 23z" fill="#e0a92e" stroke="#fff0c2" stroke-width="5"/>`; }
+  if (puesto.includes("gorro")) delante += `<path d="M82 22C78 6 82 -10 62 -13 88 -28 114 -12 121 16z" fill="#d9483e" stroke="none"/><path d="M80 26C92 17 110 12 124 17" stroke="#f0f6f7" stroke-width="10"/><circle cx="60" cy="-11" r="7.500" fill="#f0f6f7" stroke="none"/>`;
+  if (puesto.includes("gafas")) delante += `<path d="M96 28L130 31C129 43 118 47 109 44 101 41 97 36 96 28z" fill="#0d2530" stroke="#f0f6f7" stroke-width="4"/><path d="M96 29L85 27" stroke="#f0f6f7" stroke-width="4"/><path d="M106 34l7 5" stroke="#8fe3f5" stroke-width="3"/>`;
+  return dibujo.replace(CUERPO, detras + CUERPO + delante);
+}
+let ropaPuesta = "";
+function cambiarRopa() {
+  const x = $("mar").querySelector(".puesto"), clave = escena ? ropa().join() + escena.modo : ""; if (!x || ropaPuesta === clave && x.childNodes.length) return; ropaPuesta = clave; x.innerHTML = vestir(SURICATO[escena.modo]);
+}
 let hoy = null, escena = null, ola = 0;
 // El mejor deporte del día. Si empatan, el elegido en el mapa
 function planDeHoy() {
@@ -1139,7 +1204,7 @@ function pintarHoy() {
   // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
   escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 2.5 + (p.d.olas || .2) * 9), cada: Math.max(2.5, p.d.periodo || 4), viento: p.d.viento || 0 };
   const mar = $("mar");
-  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="bicho"><g class="sombra">${SURICATO[escena.modo].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g>${SURICATO[escena.modo]}</g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/>`;
+  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="bicho"><g class="sombra">${SURICATO[escena.modo].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g><g class="puesto"></g></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><g class="salpica" fill="#f0f6f7"></g>`;
   if (escena.viento >= 7) mar.querySelector(".rachas").innerHTML = Array.from({ length: Math.min(12, Math.round(escena.viento / 2.2)) }, (_, i) => `<path data-y="${30 + i * 37 % 48}" data-x="${i * 97 % 400}" opacity="${.25 + i % 3 * .15}"/>`).join("");
   moverMar(); pedirCielo();
 }
@@ -1174,7 +1239,7 @@ async function pedirCielo() {
 }
 function pintarCielo(ms = Date.now()) {
   const mar = $("mar"), cielo = mar.querySelector(".cielo"), ancho = mar.clientWidth;
-  if (!cielo || !ancho) return;
+  cambiarRopa(); if (!cielo || !ancho) return;
   const { sol, luna, fase } = astros(ms), i = nubes ? nubes.time.findLastIndex(t => t * 1000 <= ms) : -1, cubierto = (nubes?.cloud_cover[i] || 0) / 100, lluvia = nubes?.precipitation[i] || 0;
   let n = CIELOS.findIndex(c => c[0] > sol.alto); if (n < 0) n = CIELOS.length - 1; if (!n) n = 1;
   const a = CIELOS[n - 1], b = CIELOS[n], k = Math.max(0, Math.min(1, (sol.alto - a[0]) / (b[0] - a[0]))), noche = Math.max(0, Math.min(1, (-4 - sol.alto) / 8));
@@ -1202,12 +1267,16 @@ function colocarNubes(t) {
   for (const g of mar.querySelectorAll(".nubes g")) g.setAttribute("transform", `translate(${((+g.dataset.x + t * (1 + (escena?.viento || 0) * .25)) % (ancho + 100) - 50).toFixed(1)} ${g.dataset.y}) scale(${g.dataset.e})`);
 }
 setInterval(() => { if (!document.hidden && vista === "inicio" && escena) pedirCielo(); }, 60000);
+// Al tocar el suricato salta la ola, con una vuelta si va de pie; cada rato, lo hace solo
+let truco = null, proximoTruco = performance.now() + 9000;
+const sobreBicho = e => { const c = $("mar").querySelector(".bicho")?.getBoundingClientRect(); return !quieto.matches && c?.width && e.clientX > c.left - 10 && e.clientX < c.right + 10 && e.clientY > c.top - 10 && e.clientY < c.bottom + 10; };
+function hacerTruco() { if (truco) return; truco = { t0: performance.now(), dura: escena?.modo === "calma" ? 750 : escena?.modo === "wing" ? 1500 : 1150, lado: Math.random() < .5 ? -1 : 1 }; proximoTruco = performance.now() + 22000 + Math.random() * 15000; navigator.vibrate?.(10); }
 function moverMar() {
   cancelAnimationFrame(ola);
   const mar = $("mar"), e = escena, ancho = mar.clientWidth;
   if (!e || vista !== "inicio" || !ancho) return;
   mar.setAttribute("viewBox", `0 0 ${ancho} 118`);
-  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), bicho = mar.querySelector(".bicho"), rachas = [...mar.querySelectorAll(".rachas path")];
+  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), bicho = mar.querySelector(".bicho"), salpica = mar.querySelector(".salpica"), rachas = [...mar.querySelectorAll(".rachas path")];
   const largo = 60 + e.cada * 16, donde = ancho * .74, vuela = e.modo === "wing" ? 13 : 0;
   // Crestas algo más afiladas que los valles, como las de verdad
   const y = (x, t, a, l, base, fase) => { const q = (x / l - t / e.cada) * 2 * Math.PI + fase; return base - a * (Math.sin(q) - .22 * Math.cos(2 * q)); };
@@ -1218,7 +1287,17 @@ function moverMar() {
     medio.setAttribute("d", linea(t * .85, e.alto * .85, largo * .85, 90, 3) + cierre);
     frente.setAttribute("d", f + cierre); espuma.setAttribute("d", f);
     const alto = y(donde, t, e.alto, largo, 98, 0), giro = Math.atan2(y(donde + 14, t, e.alto, largo, 98, 0) - y(donde - 14, t, e.alto, largo, 98, 0), 28) * 57.3 * (vuela ? .3 : .7);
-    bicho.setAttribute("transform", `translate(${donde} ${(vuela ? 98 + (alto - 98) * .4 : alto) - vuela + 3}) rotate(${giro.toFixed(1)}) scale(${vuela ? .32 : .36}) translate(-100 -172)`);
+    const ya = performance.now(); if (!truco && ya > proximoTruco && !quieto.matches) hacerTruco();
+    let salto = 0, vuelta = 0, gotas = "";
+    if (truco) {
+      const q = (ya - truco.t0) / truco.dura, calma = e.modo === "calma";
+      if (q < 1) { salto = Math.sin(Math.PI * q) * (calma ? 12 : vuela ? 50 : 38); vuelta = calma ? Math.sin(q * Math.PI * 3) * 8 : 360 * truco.lado * (q < .5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2); }
+      // Salpica al salir y al caer
+      for (const [k, desde] of [[0, 0], [1, 1]]) { const s = (ya - truco.t0 - desde * truco.dura) / 620; if (s > 0 && s < 1) for (let i = 0; i < 12; i++) { const v = (i - 5.5) * 7 + (i * 37 % 9), alza = 26 + i * 53 % 22; gotas += `<circle cx="${(donde + v * s * (1 + k * .5)).toFixed(1)}" cy="${(alto - alza * s * 2.2 + 62 * s * s).toFixed(1)}" r="${(2.4 * (1 - s) + .4).toFixed(1)}" opacity="${(1 - s).toFixed(2)}"/>`; } }
+      if (q > 1.7) truco = null;
+    }
+    salpica.innerHTML = gotas;
+    bicho.setAttribute("transform", `translate(${donde} ${((vuela ? 98 + (alto - 98) * .4 : alto) - vuela + 3 - salto).toFixed(1)}) rotate(${(giro * (1 - Math.min(1, salto / 12))).toFixed(1)}) rotate(${vuelta.toFixed(1)} 0 -24) scale(${vuela ? .32 : .36}) translate(-100 -172)`);
     for (const r of rachas) { const x = (+r.dataset.x + t * (20 + e.viento * 7)) % (ancho + 60) - 50; r.setAttribute("d", `M${x.toFixed(1)} ${r.dataset.y}h${14 + e.viento}`); }
   };
   pintar(0);
@@ -1410,7 +1489,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 in vec2 p; out vec4 sale;
 uniform sampler2D campoA, campoB, tMedi, tGeneral, tCerca, tRompe, tColor;
 uniform vec4 rReja, rMedi, rGeneral, rCerca, rRompe; // esquina y tamaño, respecto al punto de referencia
-uniform ivec2 ref; uniform float t, mpt, zoom, escala, noche, ver, segRompe, esViento, hayCerca, porPixel, hayFotos; uniform vec3 luz;
+uniform ivec2 ref; uniform float t, mpt, zoom, escala, noche, ver, segRompe, esViento, hayCerca, porPixel, hayFotos; uniform vec3 luz, camara, astro, colorAstro; uniform float brilla, grano;
 const float PI2 = 6.2831853;
 float azar(ivec2 c) { uvec2 q = uvec2(c + 100000) * uvec2(1597334673u, 3812015801u); uint n = (q.x ^ q.y) * 1597334673u; return float(n >> 8) / 16777216.; }
 float ruido(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); ivec2 c = ivec2(i); return mix(mix(azar(c), azar(c + ivec2(1, 0)), f.x), mix(azar(c + ivec2(0, 1)), azar(c + ivec2(1, 1)), f.x), f.y); }
@@ -1470,7 +1549,11 @@ void main() {
   if (esViento > .5) { blanco *= mix(.05, .3, cercania); sombra *= mix(.18, .5, cercania); }
   blanco = clamp(blanco, 0., 1.); vec3 color = tinte * tapa; float alfa = tapa;
   color = mix(color, vec3(.01, .1, .17), sombra); alfa = max(alfa, alfa + (1. - alfa) * sombra); color = mix(color, luz, blanco * .92); alfa = mix(alfa, 1., blanco * .92);
-  float l = 1. - (esViento > .5 ? .3 : .58) * noche; agua *= fin; sale = vec4(color * l * agua, alfa * agua);
+  // El reflejo del sol o de la luna: brilla donde el agua, algo inclinada por el rizo, lo devuelve hacia quien mira
+  vec3 mirada = normalize(vec3(camara.xy - p, camara.z)); vec2 cuesta = (mirada.xy + astro.xy) / max(.02, mirada.z + astro.z); float c2 = dot(cuesta, cuesta), espejo = brilla > .01 ? brilla * (1. - .5 * smoothstep(.2, .6, astro.z)) * (.5 * exp(-c2 / .012) + .1 * exp(-c2 / .06)) : 0.;
+  if (espejo > .004) { // Destellos: rayitas tumbadas, finas a lo lejos y algo mayores de cerca, que se encienden y se apagan
+    float cercaCam = clamp(length(camara) / max(1e-6, length(vec3(camara.xy - p, camara.z))), .35, 1.7); vec2 g = gl_FragCoord.xy / (grano * cercaCam) * vec2(.42, 1.5); float a = ruido(g + vec2(t * .7, t * 1.6)), b = ruido(g * 2.1 + vec2(-t * 1.1, t * .9) + 40.), chispa = pow(smoothstep(.42, .98, a * .6 + b * .55), 1.5); espejo *= .32 + 3.4 * chispa; }
+  float l = 1. - (esViento > .5 ? .3 : .58) * noche; agua *= fin; espejo = min(1., espejo) * smoothstep(0., 60., d); sale = vec4(mix(color * l, colorAstro, espejo) * agua, mix(alfa, 1., espejo) * agua);
 }`;
 function capaMar() {
   let gl, prog, uni = {}, malla, trazos, cinta, antes = 0, reloj = 1, tex = {}, vistas = { reja: -1, cerca: -1, rompe: null };
@@ -1522,6 +1605,9 @@ function capaMar() {
       const ahora = performance.now(), dt = quieto.matches ? 0 : Math.min(.07, (ahora - antes) / 1000); antes = ahora; reloj = (reloj + dt * (1.6 - .4 * Math.min(1, Math.max(0, (z - 11) / 3)))) % 3600; gl.uniform1f(uni.t, reloj);
       gl.uniform1f(uni.zoom, z); gl.uniform1f(uni.escala, z - 9.8); gl.uniform1f(uni.hayFotos, hayFotos ? 1 : 0); gl.uniform1f(uni.porPixel, mpt / (512 * 2 ** (z - 12))); gl.uniform1f(uni.ver, r.ver); gl.uniform1f(uni.segRompe, v?.seg || 5); gl.uniform1f(uni.hayCerca, cerca.d && z > 10.3 ? 1 : 0);
       gl.uniform1f(uni.esViento, capa === "viento" && !ruta.viaje ? 1 : 0); gl.uniform1f(uni.noche, cielo3.noche); gl.uniform3f(uni.luz, ...cielo3.luz);
+      // Dónde está la cámara, en teselas: a la altura que da el campo de visión del mapa
+      { const px = 1 / (512 * 2 ** (z - 12)), lejosCam = $("mapaGl").clientHeight / 2 / Math.tan((mapaGl.getVerticalFieldOfView?.() ?? 36.87) * RAD / 2) * px, i = mapaGl.getPitch() * RAD, b = mapaGl.getBearing() * RAD, q = cielo3.astro;
+        gl.uniform3f(uni.camara, cx - R[0] - Math.sin(b) * Math.sin(i) * lejosCam, cy - R[1] + Math.cos(b) * Math.sin(i) * lejosCam, Math.cos(i) * lejosCam); gl.uniform3f(uni.astro, ...q.dir); gl.uniform3f(uni.colorAstro, ...q.color); gl.uniform1f(uni.brilla, q.fuerza * (capa === "viento" && !ruta.viaje ? .55 : 1)); gl.uniform1f(uni.grano, 1.7 * mapaGl.getPixelRatio()); }
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
       gl.bindVertexArray(malla); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (capa === "viento" || ruta.viaje) { const n = moverAire(M, dt), { p, u, v: caja, datos } = trazos, medio = [c.lng, c.lat];
@@ -1614,10 +1700,13 @@ function moverAire(M, dt) {
 }
 
 /* Luz: la hora del mapa pone el sol, el cielo y la noche */
-const cielo3 = { noche: 0, luz: [.94, .98, 1] };
+const cielo3 = { noche: 0, luz: [.94, .98, 1], astro: { dir: [0, 0, 1], color: [1, 1, 1], fuerza: 0 } };
 let nocheAntes = -1;
 function ponerLuz() {
-  const { sol } = astros(horaMapa * 1000), n = Math.min(1, Math.max(0, (3 - sol.alto) / 11)), bajo = Math.max(0, 1 - Math.abs(sol.alto - 2) / 9);
+  const { sol, luna, fase } = astros(horaMapa * 1000), deSol = sol.alto > -1, a = deSol ? sol : luna, h = a.alto * RAD, calido = Math.max(0, 1 - Math.max(0, sol.alto) / 16);
+  // De día, blanco; al salir y ponerse, dorado; de noche, la luna según lo llena que esté
+  cielo3.astro = { dir: [Math.sin(a.rumbo * RAD) * Math.cos(h), -Math.cos(a.rumbo * RAD) * Math.cos(h), Math.sin(h)], color: deSol ? [1, .97 - .17 * calido, .88 - .4 * calido] : [.86, .92, 1], fuerza: deSol ? Math.min(1, (sol.alto + 1) / 3) : Math.min(1, Math.max(0, luna.alto) / 5) * (1 - Math.cos(2 * Math.PI * fase)) / 2 * .8 };
+  const n = Math.min(1, Math.max(0, (3 - sol.alto) / 11)), bajo = Math.max(0, 1 - Math.abs(sol.alto - 2) / 9);
   cielo3.noche = n; cielo3.luz = [.95 + .05 * bajo, .98 - .12 * bajo, 1 - .3 * bajo];
   if (!mapaGl?.getLayer("noche") || Math.abs(n - nocheAntes) < .02 && nocheAntes >= 0 && sol.alto > 25) return;
   nocheAntes = n; const mezcla = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
@@ -1671,7 +1760,7 @@ async function crearMapa() {
   await new Promise((si, no) => { m.once("style.load", si); setTimeout(no, 20000, Error("tarda demasiado")); });
   mar3 = capaMar(); m.addLayer(mar3);
   ponerMarcas(L); datosMapa(); abrirMedi(); abrirZonas();
-  m.on("moveend", alParar); m.on("zoom", verMarcas); m.on("rotate", () => { $("mNorte").style.transform = `rotate(${-m.getBearing()}deg)`; }); m.on("click", () => { $("mInfo").hidden = true; });
+  m.on("moveend", alParar); m.on("zoom", verMarcas); m.on("rotate", () => { $("mNorte").style.transform = `rotate(${-m.getBearing()}deg)`; }); gestos(m);
   m.on("dragstart", () => { elegido = null; pintarFicha(); });
   $("mCarga").hidden = true; verMarcas(); animarMapa(); return m;
 }
@@ -1972,7 +2061,7 @@ function moverBicho(dt) {
   ruta.avance += dt * ruta.km / 1.6; const n = ruta.ahora?.n, v = ruta.viaje;
   if (!v) ruta.yo = n && !quieto.matches ? (ruta.yo + dt * ruta.km / 11) % (ruta.km * 1.06) : n ? ruta.km / 2 : 0;
   const cara = !n ? "calma" : deporte.viento ? "wing" : "surf", p = enRuta(n ? ruta.yo : ruta.km / 2), q = enRuta((n ? ruta.yo : ruta.km / 2) + .3), el = bicho3.getElement();
-  if (cara !== caraBicho) { caraBicho = cara; el.innerHTML = `<svg viewBox="-6 -70 220 300" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g class="sombra">${SURICATO[cara].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g>${SURICATO[cara]}</svg>`; }
+  if (cara !== caraBicho) { caraBicho = cara; el.innerHTML = `<svg viewBox="-6 -70 220 300" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g class="sombra">${SURICATO[cara].replace(/ (stroke-width|fill)="[^"]*"/g, "")}</g>${vestir(SURICATO[cara])}</svg>`; }
   bicho3.setLngLat([lonDe(p.x), latDe(p.y)]); if (!el.isConnected) bicho3.addTo(mapaGl);
   const g = mapaGl.getBearing() * RAD, dx = (q.x - p.x) * Math.cos(g) + (q.y - p.y) * Math.sin(g); el.firstChild.style.transform = dx < -1e-4 && n && !v ? "scaleX(-1)" : "";
   el.classList.toggle("lejos", ruta.avance < ruta.km);
@@ -2638,7 +2727,7 @@ $("dForma").onsubmit = async e => {
   decir(completa(diario.find(x => x.id === s.id) || {}) ? "Sesión guardada. Más abajo puedes decir si había más o menos de lo previsto." : "Sesión guardada. Faltan datos de esa hora y se pedirán otra vez solos.");
 };
 $("dCopiar").onclick = () => {
-  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify({ tipo: "diario-mis-webcams", sesiones: diario, favoritas }, null, 1)], { type: "application/json" }));
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify({ tipo: "diario-mis-webcams", sesiones: diario, favoritas, spots: misSpots }, null, 1)], { type: "application/json" }));
   a.href = url; a.download = `diario-webcams-${diaDe(0)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
   guardar("copia", { cuando: Date.now() / 1000, ids: diario.map(s => s.id) }); pintarDiario();
   $("dCopia").textContent = "Copia guardada en Descargas. Súbela a Drive o envíatela para tenerla fuera del móvil.";
@@ -2655,8 +2744,9 @@ $("dArchivo").onchange = async e => {
     if (!guardarDiario()) { diario = antes; throw 0; }
     const favs = (Array.isArray(x.favoritas) ? x.favoritas : []).filter(k => typeof k === "string" && !favoritas.includes(k));
     if (favs.length) { favoritas = [...favoritas, ...favs]; guardar("favoritas", favoritas); filtrar(); }
+    const mas = (Array.isArray(x.spots) ? x.spots : []).filter(c => esMiSpot(c) && !SPOTS.some(y => y.nombre === c.nombre)); if (mas.length) { guardar("misSpots", [...misSpots, ...mas]); setTimeout(() => location.reload(), 2500); }
     cambioDiario();
-    $("dCopia").textContent = nuevas.length ? `Recuperadas ${nuevas.length === 1 ? "1 sesión" : nuevas.length + " sesiones"}.` : "Esa copia no tiene sesiones nuevas.";
+    $("dCopia").textContent = mas.length ? `Recuperadas las sesiones y ${plural(mas.length, "spot tuyo", "spots tuyos")}. Recargando…` : nuevas.length ? `Recuperadas ${nuevas.length === 1 ? "1 sesión" : nuevas.length + " sesiones"}.` : "Esa copia no tiene sesiones nuevas.";
   } catch { $("dCopia").textContent = "Ese archivo no es una copia del diario."; }
 };
 addEventListener("storage", e => { if (e.key === "diario") { diario = leerDiario(); cambioDiario(); } });
@@ -2665,8 +2755,165 @@ aprender();
 completarPendientes();
 if (diario.some(s => s.r === 2 && s.sitio.startsWith("zona|"))) abrirZonas(); // sus días parecidos necesitan la previsión por zonas
 
+/* ----- Spots: la ficha de cada uno, la lista y los que se descubren en el mapa -----
+   Los descubiertos se guardan en este navegador ("misSpots"). Al guardar o quitar uno, la página se recarga para que entre en todas partes */
+const ficha = $("ficha"), EN_RUMBO = ["norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste"], alRumbo = g => EN_RUMBO[Math.round(((g % 360) + 360) % 360 / 45) % 8];
+const polar = (g, r) => { const a = (g - 90) * RAD; return (Math.cos(a) * r).toFixed(1) + " " + (Math.sin(a) * r).toFixed(1); };
+const sector = (a, b, r, r0) => { const ancho = Math.min(359.9, ((b - a) % 360 + 360) % 360 || 359.9), f = a + ancho, g = ancho > 180 ? 1 : 0; return `M${polar(a, r)}A${r} ${r} 0 ${g} 1 ${polar(f, r)}` + (r0 ? `L${polar(f, r0)}A${r0} ${r0} 0 ${g} 0 ${polar(a, r0)}z` : "L0 0z"); };
+// La rosa de un spot: tierra y mar, de dónde le sirve el viento (verde), de dónde le entran olas (azul) y lo que hay ahora (flechas)
+function rosa(cam, d) {
+  const arco = cam.deportes.Wingfoil, olas = cam.deportes.Surf || cam.deportes["SUP foil"], abre = cam.abre || 90;
+  const flecha = (g, color, r) => `<g transform="rotate(${Math.round(g)})"><path d="M0 ${-r}V${-r + 21}M-5 ${-r + 14}L0 ${-r + 21}L5 ${-r + 14}" stroke="#0d2530" stroke-width="7"/><path d="M0 ${-r}V${-r + 21}M-5 ${-r + 14}L0 ${-r + 21}L5 ${-r + 14}" stroke="${color}" stroke-width="3.2"/></g>`;
+  return `<svg class="rosa" viewBox="-62 -62 124 124" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle r="46" fill="#1f5a6d"/><path d="${sector(cam.mira + 90, cam.mira + 270, 46)}" fill="#8a7a55"/><path d="M${polar(cam.mira + 90, 46)}L${polar(cam.mira + 270, 46)}" stroke="#f0dfae" stroke-width="4"/>
+    ${olas ? `<path d="${sector(cam.mira - abre, cam.mira + abre, 53, 48.5)}" fill="#8fe3f5"/>` : ""}${arco ? `<path d="${sector(arco[0], arco[1], 60, 55)}" fill="#5fe0a0"/>` : ""}
+    ${d && olas && num(d.dirOlas) ? flecha(d.dirOlas, "#8fe3f5", 40) : ""}${d && num(d.dir) ? flecha(d.dir, "#ffd27a", 40) : ""}<text y="-32" text-anchor="middle" font-size="10" font-weight="700" fill="#f0f6f7" stroke="#0d2530" stroke-width="2.500" paint-order="stroke">N</text></svg>`;
+}
+const DIAS_SPOT = 7, semanaDe = (t, s) => Array.from({ length: DIAS_SPOT }, (_, i) => franja(s, t, diaDe(i)));
+const mejorDe = (t, s) => semanaDe(t, s).filter(Boolean).reduce((a, b) => !a || puntos(b, s) > puntos(a, s) ? b : a, null);
+const cuandoFranja = f => `${DIA_MES.format(f.d.t * 1000).replace(",", "")}, ${tramoTxt(f)}`, queHay = (f, s) => s.viento ? `${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}` : olasTxt(f.d);
+const sesionesEn = t => diario.filter(s => s.sitio === "spot|" + t.cam.nombre);
+const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+
+function pintarSpots() {
+  if (vista !== "spots") return;
+  const caja = $("spLista"), s = deporte, grupos = [["Mis spots", t => !t.cam.nuevo && !t.cam.mio], ["Descubiertos por ti", t => t.cam.mio], ["Para probar", t => t.cam.nuevo && !t.cam.mio]], partes = [];
+  $("spDeportes").replaceChildren(...DEPORTES.map(x => { const b = crear("button", x.nombre); b.type = "button"; b.setAttribute("aria-pressed", x === s); b.onclick = () => { deporte = x; guardar("deporte", x.nombre); pintarAvance(); pintarSpots(); }; return b; }));
+  for (const [titulo, es] of grupos) {
+    const l = enCosta.filter(es); if (!l.length) continue; partes.push(crear("h2", titulo, "spGrupo"));
+    for (const t of l) {
+      const b = crear("button", "", "spTarjeta"), x = crear("span", "", "spDatos"), m = t.cam.deportes[s.nombre] ? mejorDe(t, s) : null, n = sesionesEn(t).length; b.type = "button";
+      b.innerHTML = rosa(t.cam, t.horas[0]); x.append(crear("b", t.cam.nombre), crear("small", t.cam.zona + (n ? ` · ${plural(n, "sesión", "sesiones")}` : "")));
+      const linea = crear("span", "", "spMejor");
+      if (!t.cam.deportes[s.nombre]) linea.append(`No es de ${enFrase(s.nombre)}`); else if (!m) linea.append("Sin datos ahora"); else if (!m.n) linea.append("Nada en siete días"); else linea.append(crear("span", NOTAS[m.n], "chapa n" + m.n), cuandoFranja(m).replaceAll(":00", "") + " h");
+      x.append(linea);
+      if (m) { const p = crear("span", "", "spDias"); p.append(...semanaDe(t, s).map((f, i) => { const q = crear("i", "", f ? "n" + f.n : ""); q.append(crear("span", DIA_MES.format(Date.now() + i * 86400000).slice(0, 1).toUpperCase())); return q; })); x.append(p); }
+      b.append(x); b.onclick = () => abrirSpot(t); partes.push(b);
+    }
+  }
+  caja.replaceChildren(...partes);
+}
+
+/* ----- Comparar: hasta cuatro spots, hora a hora ----- */
+const TOPE_COMPARA = 4;
+let comparo = leer("comparo", null), diaCompara = null;
+// Sin elegir ninguno, los tres de siempre con mejor semana para ese deporte
+function losComparados() {
+  if (Array.isArray(comparo)) return comparo.map(n => SITIOS.find(t => t.cam.nombre === n)).filter(Boolean).slice(0, TOPE_COMPARA);
+  const p = t => puntos(mejorDe(t, deporte)); return enCosta.filter(t => !t.cam.nuevo && t.cam.deportes[deporte.nombre]).sort((a, b) => p(b) - p(a)).slice(0, 3);
+}
+function elegirComparados(l) { comparo = l.map(t => t.cam.nombre); guardar("comparo", comparo); pintarComparar(); }
+function comparar(t) { const l = losComparados().filter(x => x !== t).slice(0, TOPE_COMPARA - 1); elegirComparados([...l, t]); ir("comparar"); }
+function pintarComparar() {
+  if (vista !== "comparar") return;
+  const s = deporte, l = losComparados(), boton = (texto, f) => { const b = crear("button", texto); b.type = "button"; b.onclick = f; return b; };
+  $("coDeportes").replaceChildren(...DEPORTES.map(x => { const b = boton(x.nombre, () => { deporte = x; guardar("deporte", x.nombre); pintarAvance(); pintarComparar(); }); b.setAttribute("aria-pressed", x === s); return b; }));
+  const mas = crear("select"); mas.setAttribute("aria-label", "Añadir un spot"); mas.append(new Option(l.length ? "+ Añadir spot" : "+ Elige un spot", ""));
+  for (const [titulo, es] of [["Mis spots", t => !t.cam.nuevo && !t.cam.mio], ["Descubiertos por ti", t => t.cam.mio], ["Para probar", t => t.cam.nuevo && !t.cam.mio]]) { const g = crear("optgroup"); g.label = titulo; g.append(...enCosta.filter(t => es(t) && !l.includes(t)).map(t => new Option(t.cam.nombre))); if (g.children.length) mas.append(g); }
+  mas.onchange = () => { const t = SITIOS.find(t => t.cam.nombre === mas.value); if (t) elegirComparados([...l, t]); };
+  $("coSpots").replaceChildren(...l.map(t => { const b = boton(t.cam.nombre, () => elegirComparados(l.filter(x => x !== t))); b.append(crear("b", "×")); b.setAttribute("aria-label", "Quitar " + t.cam.nombre); return b; }), ...(l.length < TOPE_COMPARA ? [mas] : []));
+  diaCompara ??= SITIOS.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1;
+  const ranking = n => l.map(t => franja(s, t, diaDe(n))).filter(Boolean).sort((a, b) => puntos(b) - puntos(a)), diaTxt = n => DIA.format(Date.now() + n * 86400000);
+  $("coDias").replaceChildren(...Array.from({ length: 7 }, (_, n) => { const f = ranking(n)[0], b = boton("", () => { diaCompara = n; pintarComparar(); }); b.append(DIA_MES.format(Date.now() + n * 86400000), crear("i", "", f ? "n" + f.n : "")); b.setAttribute("aria-pressed", n === diaCompara); b.setAttribute("aria-label", `${diaTxt(n)}: ${f ? NOTAS[f.n] : "sin datos"}`); return b; }));
+  const orden = ranking(diaCompara), a = orden[0], b2 = orden[1], cuando = ["Hoy", "Mañana"][diaCompara] || "El " + diaTxt(diaCompara), horas = f => `de ${hora(f.desde).slice(0, 2)} a ${hora(f.hasta).slice(0, 2)} h`, texto = [];
+  if (!l.length) texto.push("Elige los spots que quieras comparar, hasta cuatro.");
+  else if (!a) texto.push(!l.some(t => t.cam.deportes[s.nombre]) ? `${l.length > 1 ? "Estos spots no son" : "Este spot no es"} de ${enFrase(s.nombre)}. Cambia alguno para comparar.` : hayDatos ? `${cuando} no hay datos de ${enFrase(s.nombre)} para estos spots.` : "Cargando la previsión…");
+  else if (!a.n) texto.push(crear("span", "no", "chapa n0"), ` ${cuando} ninguno llega para ${enFrase(s.nombre)}.`);
+  else { texto.push(crear("span", NOTAS[a.n], "chapa n" + a.n), ` ${cuando}, ${l.length > 1 ? "mejor " : ""}`, crear("b", a.t.cam.nombre), `, ${horas(a)}: ${queHay(a, s)}.`); if (b2?.n) texto.push(` Después, ${b2.t.cam.nombre}, ${horas(b2)}.`); }
+  $("coTexto").replaceChildren(...texto);
+  const tabla = crear("div", "", "coRejilla"), dia = diaDe(diaCompara), ts = [...new Set(l.flatMap(t => delDia(t, dia).filter(esLuz).map(d => d.t)))].sort((a, b) => a - b);
+  tabla.style.setProperty("--n", l.length || 1);
+  if (ts.length) {
+    tabla.append(crear("span"), ...l.map(t => { const b = boton(t.cam.nombre, () => abrirSpot(t)); if (!t.cam.deportes[s.nombre]) b.append(crear("small", "no es de " + enFrase(s.nombre))); return b; }));
+    for (const h of ts) {
+      const c = l.map(t => { const d = t.horas.find(d => d.t === h); return { d, n: d ? nota(s, d, t.cam) : null }; }), v = c.map(x => x.n ? x.n * 1e4 + Math.round(fuerza(s, x.d) * (s.viento ? 1 : 10)) : 0), tope = Math.max(...v);
+      tabla.append(crear("span", hora(h).slice(0, 2) + " h"), ...c.map(({ d, n }, i) => {
+        if (n === null) return crear("span", "–", "coVacia");
+        const x = crear("div", "", `coCelda n${n}${l.length > 1 && tope && v[i] === tope ? " gana" : ""}`), y = crear("b", s.viento ? Math.round(d.viento) : coma(d.olas) + " m"), g = s.viento ? d.dir : d.dirOlas;
+        if (num(g)) y.append(flecha(g)); x.append(y, crear("small", s.viento ? (num(d.racha) ? "racha " + Math.round(d.racha) : "nudos") : `cada ${Math.round(d.periodo)} s`));
+        x.setAttribute("role", "img"); x.setAttribute("aria-label", `${l[i].cam.nombre}, ${hora(h)}: ${NOTAS[n]}, ${s.viento ? nudos(d.viento) : `${coma(d.olas)} m cada ${Math.round(d.periodo)} s`}`); return x; }));
+    }
+  }
+  $("coTabla").replaceChildren(tabla);
+}
+
+function abrirSpot(t) {
+  const c = t.cam, d = t.horas[0], caja = $("fichaCuerpo"), partes = [], boton = (texto, f, clase = "") => { const b = crear("button", texto, clase); b.type = "button"; b.onclick = f; return b; };
+  $("fichaNombre").textContent = t.hallado ? "¿Qué tal esta playa?" : c.nombre; $("fichaZona").textContent = t.hallado ? c.zona : c.zona + (c.mio ? " · descubierto por ti" : c.nuevo ? " · para probar" : "");
+  const arriba = crear("div", "", "fiArriba"), txt = crear("div"); arriba.innerHTML = rosa(c, d);
+  txt.append(crear("p", `Mira al ${alRumbo(c.mira)}.`));
+  if (c.deportes.Wingfoil) { const p = crear("p", `Viento que sirve: del ${alRumbo(c.deportes.Wingfoil[0])} al ${alRumbo(c.deportes.Wingfoil[1])}.`, "kViento"); txt.append(p); }
+  if (c.deportes.Surf || c.deportes["SUP foil"]) txt.append(crear("p", (c.abre || 90) < 35 ? "Muy resguardada: entran pocas olas." : `Olas que entran: del ${alRumbo(c.mira - (c.abre || 90))} al ${alRumbo(c.mira + (c.abre || 90))}.`, "kOlas"));
+  else if (c.laguna) txt.append(crear("p", "Agua plana: es una laguna."));
+  if (d) txt.append(crear("p", `Ahora: ${num(d.viento) ? nudos(d.viento) + (num(d.dir) ? " " + punto(d.dir) : "") : "sin viento previsto"}${!c.laguna && num(d.olas) ? `, olas de ${coma(d.olas)} m` : ""}.`));
+  arriba.append(txt); partes.push(arriba);
+  const lista = crear("div", "", "fiRatos"); lista.append(crear("h3", t.hallado ? "Su mejor rato en cinco días" : "Su mejor rato en siete días"));
+  for (const s of DEPORTES) if (c.deportes[s.nombre]) { const f = mejorDe(t, s), l = crear("p"); l.append(crear("b", s.nombre), f ? crear("span", NOTAS[f.n], "chapa n" + f.n) : "", f?.n ? `${cuandoFranja(f).replaceAll(":00", "")} h · ${queHay(f, s)}` : f ? "ningún rato llega" : "sin datos"); lista.append(l); }
+  partes.push(lista);
+  if (c.sabe) partes.push(crear("p", c.sabe));
+  for (const f of fallos(c.nombre)) partes.push(crear("p", f));
+  const ss = sesionesEn(t), buenas = ss.filter(s => s.r === 2).length; if (ss.length) partes.push(crear("p", `Has ido ${plural(ss.length, "vez", "veces")}, ${buenas ? plural(buenas, "buena", "buenas") : "ninguna buena todavía"}. La última, el ${fechaCorta(Math.max(...ss.map(s => s.t)))}.`));
+  const web = tarjetas.map(x => [lejos(x.cam, c), x]).sort((a, b) => a[0] - b[0])[0], fila = crear("div", "", "fiBotones"), cerrar = () => ficha.close();
+  if (t.hallado) {
+    const forma = crear("form", "", "fiGuardar"), i = crear("input"), a = crear("p", "", "fiAviso"); i.maxLength = 40; i.required = true; i.value = c.nombre; i.setAttribute("aria-label", "Nombre del spot"); i.enterKeyHint = "done";
+    const g = boton("Guardar en mis spots", null, "principal"); g.type = "submit"; forma.append(i, g, a);
+    forma.onsubmit = e => { e.preventDefault(); const nombre = i.value.trim(); if (!nombre) return; if (LUGARES.some(l => l[1].nombre.toLowerCase() === nombre.toLowerCase())) return void (a.textContent = "Ya hay un sitio con ese nombre. Ponle otro.");
+      const { zona, lat, lon, mira, abre, laguna, deportes } = c; guardar("misSpots", [...misSpots, { nombre, zona, lat, lon, mira, abre, laguna, deportes }]);
+      if (leerMisSpots().length <= misSpots.length) return void (a.textContent = "El navegador no me deja guardarlo."); recargarEnSpots(nombre); };
+    partes.push(crear("p", "La orientación sale de la línea de costa y la previsión, de los puntos cercanos. No sé si hay rocas, accesos o zonas prohibidas: míralo antes de ir.", "soft"), forma);
+  } else fila.append(boton("Previsión", () => { cerrar(); abrirPrevision(t, 0); }), boton("Apuntar sesión", () => { cerrar(); ir("diario"); $("dSitio").value = "spot|" + c.nombre; }), boton("Comparar", () => { cerrar(); comparar(t); }));
+  fila.append(boton("Verlo en el mapa", async () => { cerrar(); ir("mapa"); await abrirMapa(); if (mapaGl) { if (ruta.on) verRuta(false); volarA(t); } }));
+  if (web && web[0] < 8) fila.append(boton(`Webcam: ${web[1].cam.nombre}`, () => { cerrar(); irA(web[1]); }));
+  const g = crear("a", "Google Maps"); g.href = `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`; g.target = "_blank"; g.rel = "noopener"; fila.append(g);
+  if (c.mio) { let seguro = false; const q = boton("Quitar", () => { if (!seguro) { seguro = true; q.textContent = "¿Seguro? Toca otra vez"; return; } guardar("misSpots", misSpots.filter(x => x.nombre !== c.nombre)); recargarEnSpots(); }); fila.append(q); }
+  partes.push(fila); caja.replaceChildren(...partes); if (!ficha.open) ficha.showModal(); ficha.scrollTop = 0;
+}
+function recargarEnSpots(nombre) { try { if (nombre) sessionStorage.setItem("abreSpot", nombre); } catch {} history.replaceState(null, "", "#spots"); location.reload(); }
+ficha.querySelector(".cerrar").onclick = () => ficha.close(); ficha.onclick = e => { if (e.target === ficha) ficha.close(); };
+ficha.onclose = () => { hallazgo?.remove(); };
+
+/* Descubrir: con el dedo quieto sobre una playa, se mira la línea de costa y se estima hacia dónde da, qué viento le sirve y qué olas le entran */
+let hallazgo = null;
+const enLaguna = (lat, lon) => lat > 37.64 && lat < 37.83 && lon > -.87 && lon < -.712 - (lat - 37.645) * .39;
+function mirarCosta(lat, lon) {
+  const x = mundoX(lon), y = mundoY(lat), km = 1 / KM_TESELA(lat); if (!general || x < GENERAL.x0 || y < GENERAL.y0 || x >= GENERAL.x1 || y >= GENERAL.y1) return null;
+  // Distancia a la orilla: la fina si está cargada, y si no la general
+  const D = (a, b) => { if (cerca.d) { const i = (a - cerca.ox) * 256 | 0, j = (b - cerca.oy) * 256 | 0, L = VENTANA * 256; if (a > cerca.ox && b > cerca.oy && i < L && j < L) { const v = (cerca.d[(j * L + i) * 2] - 128) * 4; if (Math.abs(v) < 480) return v; } } return distGeneral(a, b) ?? 1000; };
+  let ox = 0, oy = 0, mejor = 1e9;
+  for (let r = 0; r < 3; r += .06) { for (let n = 0, N = Math.max(1, Math.round(r * 60)); n < N; n++) { const g = n / N * 2 * Math.PI, a = x + Math.cos(g) * r * km, b = y + Math.sin(g) * r * km, d = D(a, b); if (d >= 0 && d < 260) { const v = r + d / 1000; if (v < mejor) { mejor = v; ox = a; oy = b; } } } if (mejor < r) break; }
+  if (mejor > 3) return null;
+  let sx = 0, sy = 0; for (const r of [.25, .5, .9, 1.4]) for (let n = 0; n < 36; n++) { const g = n * 10 * RAD, d = Math.max(-700, Math.min(700, D(ox + Math.sin(g) * r * km, oy - Math.cos(g) * r * km))); sx += Math.sin(g) * d; sy += Math.cos(g) * d; }
+  const mira = (Math.round(Math.atan2(sx, sy) / RAD / 5) * 5 + 360) % 360;
+  // Cuánto mar libre hay en cada dirección
+  const libre = g => { let s = .3; const a = g * RAD; while (s < 14) { if ((distGeneral(ox + Math.sin(a) * s * km, oy - Math.cos(a) * s * km) ?? 1000) < (s < .7 ? -200 : 0)) return s; s += .2; } return s; };
+  const lado = k => { let g = 0; while (g < 120 && libre(mira + k * (g + 10)) > 8) g += 10; return g; }, laguna = enLaguna(lat, lon) ? 1 : 0, abre = Math.max(20, Math.round((lado(1) + lado(-1)) / 2));
+  return { lat: +latDe(oy).toFixed(4), lon: +lonDe(ox).toFixed(4), mira, abre, laguna, x: ox, y: oy, deportes: laguna ? { Wingfoil: [(mira + 275) % 360, (mira + 85) % 360] } : { Wingfoil: [(mira + 275) % 360, (mira + 85) % 360], Surf: 1, "SUP foil": 1 } };
+}
+function descubrir(lat, lon) {
+  if (!reja.lista || ruta.on) return; const c = mirarCosta(lat, lon); if (!c) return decirMapa("Ahí no hay costa cerca. Prueba sobre una playa.");
+  navigator.vibrate?.(15); const ya = SITIOS.find(t => lejos(t.cam, c) < .45); if (ya) return abrirSpot(ya);
+  const [pueblo] = [...NOMBRES.filter(n => n[4] < 20).map(n => ({ nombre: n[0], lat: n[1], lon: n[2] }))].sort((a, b) => lejos(a, c) - lejos(b, c)), grados = r => (r / RAD + 90 + 180 + 360) % 360, ahora = Date.now() / 1000 - 3600;
+  const horas = []; for (let h = 0; h < HORAS_MAPA; h++) { const t = inicioMapa + h * 3600, v = enHora(c.x, c.y, t); if (v && t > ahora) horas.push({ t, viento: v.viento, dir: grados(v.gViento), ...(c.laguna ? {} : { olas: v.olas, periodo: v.periodo, dirOlas: grados(v.gOlas) }) }); }
+  let nombre = `Playa cerca de ${pueblo.nombre}`; for (let n = 2; LUGARES.some(l => l[1].nombre === nombre); n++) nombre = `Playa cerca de ${pueblo.nombre} ${n}`;
+  const t = { hallado: true, horas, cam: { ...c, nombre, zona: `A ${Math.max(1, Math.round(lejos(pueblo, c)))} km de ${pueblo.nombre}`, nuevo: 1 } };
+  if (!hallazgo) { const el = crear("div", "", "hallazgo"); el.innerHTML = "<i></i>"; hallazgo = new MapaL.Marker({ element: el }); } hallazgo.setLngLat([c.lon, c.lat]).addTo(mapaGl);
+  mapaGl.easeTo({ center: [c.lon, c.lat], zoom: Math.max(12.4, mapaGl.getZoom()), offset: [0, -innerHeight * .3], duration: quieto.matches ? 0 : 900 }); abrirSpot(t);
+}
+let avisoMapa = 0;
+function decirMapa(texto) { const x = $("mAvisito"); x.textContent = texto; x.classList.add("ver"); clearTimeout(avisoMapa); avisoMapa = setTimeout(() => x.classList.remove("ver"), 3200); }
+// Con el dedo quieto, se descubre
+let ultimaPulsacion = 0;
+function gestos(m) {
+  let reloj = 0, donde = null; const aro = $("mAro"), nada = () => { clearTimeout(reloj); reloj = 0; aro.classList.remove("ver"); };
+  m.on("touchstart", e => { nada(); if (e.points.length !== 1 || ruta.on) return; donde = e.point; const g = e.lngLat; aro.style.left = donde.x + "px"; aro.style.top = donde.y + "px"; aro.classList.add("ver"); reloj = setTimeout(() => { nada(); ultimaPulsacion = performance.now(); descubrir(g.lat, g.lng); }, 620); });
+  m.on("touchmove", e => { if (reloj && (e.points.length > 1 || Math.hypot(e.point.x - donde.x, e.point.y - donde.y) > 9)) nada(); });
+  for (const q of ["touchend", "touchcancel", "dragstart", "zoomstart"]) m.on(q, nada);
+  m.on("contextmenu", e => { e.preventDefault(); if (performance.now() - ultimaPulsacion > 900 && !reloj) { ultimaPulsacion = performance.now(); descubrir(e.lngLat.lat, e.lngLat.lng); } });
+  m.on("click", () => { if (performance.now() - ultimaPulsacion < 900) return; $("mInfo").hidden = true; });
+}
+$("spMapa").onclick = async () => { ir("mapa"); await abrirMapa(); if (mapaGl) { if (ruta.on) verRuta(false); decirMapa("Mantén el dedo quieto sobre una playa"); } };
+
 /* ----- Menú y apartados. La página se abre en las cámaras; el botón de atrás del móvil vuelve al apartado anterior ----- */
-const VISTAS = { inicio: ["vInicio", "Página principal", "Mis webcams", "inicio"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"] };
+const VISTAS = { inicio: ["vInicio", "Página principal", "Mis webcams", "inicio"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"] };
 let vista = "", bajada = 0; // bajada: por dónde ibas en la lista de cámaras
 function mostrar(v) {
   if (!VISTAS[v]) v = "inicio";
@@ -2679,6 +2926,8 @@ function mostrar(v) {
   for (const b of $("menu").children) b.toggleAttribute("aria-current", false), b.dataset.v === v && b.setAttribute("aria-current", "page");
   if (v === "olas") abrirZonas();
   if (v === "diario") abrirDiario();
+  if (v === "spots") pintarSpots();
+  if (v === "comparar") pintarComparar();
   document.body.classList.toggle("enMapa", v === "mapa");
   if (v === "mapa") { if (mapaGl) { mapaGl.resize(); abrirMedi(); abrirZonas(); requestAnimationFrame(animarMapa); } else abrirMapa(); }
   if (v === "inicio") requestAnimationFrame(() => { moverMar(); pintarCielo(); });
@@ -2693,7 +2942,7 @@ const verMenu = si => { menu.hidden = !si; abrirMenu.setAttribute("aria-expanded
 abrirMenu.innerHTML = ICONO.menu;
 abrirMenu.onclick = () => verMenu(menu.hidden);
 $("inicio").onclick = () => { verMenu(false); ir("inicio"); scrollTo({ top: 0, behavior: "smooth" }); };
-for (const [k, texto] of [["mapa", "Mapa"], ["camaras", "Webcams"], ["olas", "Previsión"], ["diario", "Diario"]]) {
+for (const [k, texto] of [["mapa", "Mapa"], ["spots", "Spots"], ["comparar", "Comparar"], ["camaras", "Webcams"], ["olas", "Previsión"], ["diario", "Diario"]]) {
   const b = document.createElement("button"); b.type = "button"; b.innerHTML = ICONO[VISTAS[k][3]]; b.append(texto); b.onclick = () => ir(k); $("atajos").append(b);
 }
 for (const [k, [, texto, , icono]] of Object.entries(VISTAS)) {
@@ -2704,7 +2953,7 @@ for (const [k, [, texto, , icono]] of Object.entries(VISTAS)) {
 }
 document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest("#menu, #abrirMenu")) verMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { verMenu(false); abrirMenu.focus(); } });
-addEventListener("popstate", () => { prevision.close(); mostrar(location.hash.slice(1)); });
+addEventListener("popstate", () => { prevision.close(); ficha.close(); mostrar(location.hash.slice(1)); });
 mostrar(location.hash.slice(1));
 setInterval(() => { if (!document.hidden && vista === "olas") abrirZonas(); }, 60000);
 
