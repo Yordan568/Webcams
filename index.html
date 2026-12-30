@@ -604,7 +604,8 @@ const CAMARAS = [
    en grados y en el sentido del reloj ([45, 135] es de noreste a sureste). nuevo: para probar. sabe: lo que conviene saber.
    La situación es aproximada; vale para la previsión, no para llegar */
 const SPOTS = [
-  { nombre: "Sidi", zona: "Playa de San Juan", lat: 38.3719, lon: -.4091, mira: 90, deportes: { Wingfoil: [20, 190], Surf: 1, "SUP foil": 1 }, sabe: "Junto al cabo." },
+  { nombre: "Cabo Huertas (Sidi)", zona: "Playa de San Juan", lat: 38.3719, lon: -.4091, mira: 90, deportes: { Wingfoil: [20, 237], Surf: 1, "SUP foil": 1 }, sabe: "También con sur y suroeste. Si entra más de poniente, mejor La Calita." }, // lo de sur, suroeste y poniente lo dijo Jorge
+  { nombre: "La Calita", zona: "Cabo de Huertas, cara sur", lat: 38.35493, lon: -.42662, mira: 195, deportes: { Wingfoil: [225, 290] }, sabe: "Para poniente. Racheado, con rocas y poco fondo." },
   { nombre: "Champis", zona: "El Campello", lat: 38.4159, lon: -.3904, mira: 115, deportes: { Wingfoil: [30, 200], Surf: 1, "SUP foil": 1 }, sabe: "En la punta. Entrada de piedra con erizos." },
   { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, deportes: { Wingfoil: [45, 135] }, sabe: "Para levante con olas altas." },
   { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [20, 160] }, sabe: "Térmicos de primavera y verano, que pueden soplar más de lo previsto." },
@@ -614,7 +615,6 @@ const SPOTS = [
   { nombre: "El Arenal de Xàbia", zona: "Xàbia", lat: 38.7719, lon: .1919, mira: 95, deportes: { Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe bien con olas del este." },
   { nombre: "Playa de Altea", zona: "Altea", lat: 38.6028, lon: -.0419, mira: 115, deportes: { Wingfoil: [45, 150] }, nuevo: 1, sabe: "Levante de lado. Playa de piedra." },
   { nombre: "Playa Paraíso", zona: "Villajoyosa", lat: 38.4952, lon: -.2609, mira: 145, deportes: { Wingfoil: [60, 215], Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Levante o sur de lado; olas con sur." },
-  { nombre: "Cabo de Huertas, cara sur", zona: "Alicante", lat: 38.3528, lon: -.4193, mira: 185, deportes: { Wingfoil: [200, 280] }, nuevo: 1, sabe: "Para poniente fuerte, pero racheado y con rocas y poco fondo." },
   { nombre: "El Carabassí", zona: "Elche", lat: 38.2251, lon: -.5104, mira: 90, deportes: { Wingfoil: [30, 210] }, nuevo: 1, sabe: "Levante, o sur de tarde en verano. Hay que andar hasta el agua." },
   { nombre: "Guardamar", zona: "Guardamar", lat: 38.0906, lon: -.6459, mira: 90, deportes: { Wingfoil: [45, 200] }, nuevo: 1, sabe: "Sur térmico o levante. Con levante fuerte, corriente hacia el sur." },
   { nombre: "Los Narejos", zona: "Mar Menor", lat: 37.7527, lon: -.8398, mira: 100, laguna: 1, deportes: { Wingfoil: [0, 225] }, nuevo: 1, sabe: "Agua plana y casi todo el año. Con poniente o noroeste, no." },
@@ -1008,6 +1008,8 @@ let diaAvance = null, deporte = DEPORTES.find(s => s.nombre === leer("deporte", 
 // Los spots descubiertos en el mapa, guardados en este navegador. "nuevo" mientras no haya ninguna sesión allí
 const esMiSpot = c => c && typeof c.nombre === "string" && c.nombre.trim() && c.nombre.length <= 40 && [c.lat, c.lon, c.mira, c.abre].every(num) && c.lat > 36 && c.lat < 41 && c.lon > -3.2 && c.lon < 1.5 && c.deportes && typeof c.deportes === "object";
 const leerMisSpots = () => { const nombres = new Set(SPOTS.filter(c => !c.mio).map(c => c.nombre)); return [].concat(leer("misSpots", [])).filter(c => esMiSpot(c) && !nombres.has(c.nombre) && nombres.add(c.nombre)); };
+// Spots que cambiaron de nombre: lo ya guardado (diario, comparación) pasa al nuevo
+const SPOTS_ANTES = { "Sidi": "Cabo Huertas (Sidi)", "Cabo de Huertas, cara sur": "La Calita" };
 const misSpots = leerMisSpots(), yaIdos = new Set([].concat(leer("diario", [])).map(s => s?.sitio));
 for (const c of misSpots) { const a = c.deportes.Wingfoil; SPOTS.push({ nombre: c.nombre, zona: String(c.zona || ""), lat: c.lat, lon: c.lon, mira: c.mira, abre: c.abre, ...(c.laguna ? { laguna: 1 } : {}), mio: 1, ...(yaIdos.has("spot|" + c.nombre) ? {} : { nuevo: 1 }), deportes: { ...(Array.isArray(a) && a.length === 2 && a.every(num) ? { Wingfoil: a } : {}), ...(c.laguna ? {} : { Surf: 1, "SUP foil": 1 }) } }); }
 const SITIOS = SPOTS.map(cam => ({ cam, horas: [] }));
@@ -2431,7 +2433,7 @@ const esSesion = s => s && typeof s === "object" && s.id && typeof s.sitio === "
   && BASE.some(d => d.nombre === s.deporte) && s.cam && typeof s.cam.nombre === "string" && num(s.cam.lat) && num(s.cam.lon);
 // Nombres de las primeras sesiones y copias (diciembre de 2026)
 const ANTIGUOS = { Windfoil: "Wingfoil", "Surf foil": "SUP foil" };
-const alDia = s => ANTIGUOS[s?.deporte] ? { ...s, deporte: ANTIGUOS[s.deporte] } : s;
+const alDia = s => { const sitio = SPOTS_ANTES[String(s?.sitio).slice(5)]; return s && { ...s, deporte: ANTIGUOS[s.deporte] || s.deporte, ...(sitio && s.sitio.startsWith("spot|") ? { sitio: "spot|" + sitio, cam: { ...s.cam, nombre: sitio } } : {}) }; };
 const leerDiario = () => [].concat(leer("diario", [])).map(alDia).filter(esSesion);
 let diario = leerDiario();
 const LUGARES = [...SPOTS.map(c => ["spot|" + c.nombre, c]), ...tarjetas.map(t => [clave(t.cam), t.cam]), ...ZONAS.map(z => ["zona|" + z.nombre, z])];
@@ -2798,7 +2800,7 @@ const TOPE_COMPARA = 4;
 let comparo = leer("comparo", null), diaCompara = null;
 // Sin elegir ninguno, los tres de siempre con mejor semana para ese deporte
 function losComparados() {
-  if (Array.isArray(comparo)) return comparo.map(n => SITIOS.find(t => t.cam.nombre === n)).filter(Boolean).slice(0, TOPE_COMPARA);
+  if (Array.isArray(comparo)) return comparo.map(n => SITIOS.find(t => t.cam.nombre === (SPOTS_ANTES[n] || n))).filter(Boolean).slice(0, TOPE_COMPARA);
   const p = t => puntos(mejorDe(t, deporte)); return enCosta.filter(t => !t.cam.nuevo && t.cam.deportes[deporte.nombre]).sort((a, b) => p(b) - p(a)).slice(0, 3);
 }
 function elegirComparados(l) { comparo = l.map(t => t.cam.nombre); guardar("comparo", comparo); pintarComparar(); }
