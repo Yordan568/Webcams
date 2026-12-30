@@ -1232,9 +1232,10 @@ function pintarHoy() {
   resumen.hidden = !p;
   if (!p) return;
   const dia = ["Hoy", "Mañana"][p.dia];
-  resumen.className = "n" + p.n;
+  resumen.className = !p.n && !lugares().some(t => t.horas.some(d => num(d.viento))) ? "" : "n" + p.n;
   const [sale, pone] = solDe(diaDe(0)); $("solHoy").textContent = `Amanece ${sale} · Anochece ${pone}`;
-  $("resumenTexto").textContent = p.n ? `${dia}, ${enFrase(p.s.nombre)}: ${NOTAS[p.n]} en ${p.t.cam.nombre}, ${tramoTxt(p)} ›` : `${dia}, a descansar: ${conjunto === "spots" ? "ningún spot" : "ninguna playa"} llega ›`;
+  const sinViento = !lugares().some(t => t.horas.some(d => num(d.viento))); // sin dato de viento no se puede decir que no llega
+  $("resumenTexto").textContent = p.n ? `${dia}, ${enFrase(p.s.nombre)}: ${notaTxt(p, p.s)} en ${p.t.cam.nombre}, ${tramoTxt(p)} ›` : sinViento ? `${dia}, sin olas, y falta la previsión del viento ›` : `${dia}, a descansar: ${conjunto === "spots" ? "ningún spot" : "ninguna playa"} llega ›`;
   // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
   escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 2.5 + (p.d.olas || .2) * 9), cada: Math.max(2.5, p.d.periodo || 4), viento: p.d.viento || 0 };
   const mar = $("mar");
