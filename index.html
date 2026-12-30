@@ -1013,7 +1013,7 @@ function nota(s, d, cam) {
     const olas = d.olas * (cam.resguardo || 1); // a un sitio resguardado llega solo una parte
     n = olas < s.olas ? 0 : nivel(Math.round(olas * d.periodo * 10) / 10, s.fuerza);
     // Olas demasiado grandes, o que vienen del lado de tierra y apenas llegan a la playa
-    if (olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, 1);
+    if (olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, cam.deportes && entrada(d, cam) === 0 ? 0 : 1); // en un spot, con las olas saliendo de tierra no hay ola
   }
   // En una zona entera el viento de tierra no resta para el wingfoil: se busca una playa cercana que mire a otro lado
   if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && (arco || ZONAS.includes(cam))) ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
@@ -3528,9 +3528,10 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
   function pintarManana() {
     const caja = $("manana"), todo = (s, n) => SITIOS.map(t => franja(s, t, diaDe(n))).filter(Boolean).sort((a, b) => conviene(b, s) - conviene(a, s))[0], h = t => +hora(t).slice(0, 2), mejorDia = n => DEPORTES.map(s => ({ s, f: todo(s, n) })).filter(x => x.f?.n).sort((a, b) => b.f.n - a.f.n || gusto({ ...b.f, s: b.s }) - gusto({ ...a.f, s: a.s }))[0];
     caja.hidden = !DEPORTES.some(s => todo(s, 1)); if (caja.hidden) return; if (quedaLuz()) $("medido").after(caja); else $("ahora").before(caja);
-    const m = mejorDia(1), frase = crear("p"), filas = crear("div"), horas = crear("div"); filas.id = "mnFilas"; horas.id = "mnHoras";
+    const m = mejorDia(1), sinViento = !SITIOS.some(t => delDia(t, diaDe(1)).some(d => num(d.viento))), frase = crear("p"), filas = crear("div"), horas = crear("div"); filas.id = "mnFilas"; horas.id = "mnHoras";
     if (m) frase.textContent = `${m.f.n === 2 ? "Buen plan" : "Lo que hay, justo"}: ${enFrase(m.s.nombre)} en ${m.f.t.cam.nombre}, de ${h(m.f.desde)} a ${h(m.f.hasta)} h.`;
     else { let k = 2, x; while (k < 7 && !(x = mejorDia(k))) k++; frase.textContent = "A descansar: ningún spot llega. " + (x ? `Lo próximo, el ${DIA.format(Date.now() + k * 86400000)}: ${enFrase(x.s.nombre)} en ${x.f.t.cam.nombre}.` : "Y en toda la semana tampoco."); }
+    if (sinViento) frase.textContent = "Falta la previsión del viento, así que aún no se sabe si se podrá navegar. Se volverá a pedir sola." + (m ? ` De olas, ${enFrase(m.s.nombre)} en ${m.f.t.cam.nombre}.` : "");
     for (const s of DEPORTES) { const f = todo(s, 1), b = crear("button"), x = crear("span"); if (!f) continue; b.type = "button";
       x.append(crear("b", f.n ? `${s.nombre} en ${f.t.cam.nombre}` : `${s.nombre}: no llega`), crear("small", f.n ? `De ${h(f.desde)} a ${h(f.hasta)} h: ${queHay(f, s)}` : `Lo que más se acerca, ${f.t.cam.nombre}: ${queHay(f, s)}`)); b.append(crear("i", notaTxt(f, s), "chapa n" + f.n), x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, 1, f.d.t); filas.append(b); }
     for (const [n, q] of [["A las 10", 10], ["A las 13", 13], ["A las 16", 16]]) { const d = delDia(SITIOS[0], diaDe(1)).find(d => h(d.t) === q); if (!d) continue; const c = crear("div", n); c.append(crear("b", num(d.viento) ? `${nudos(d.viento)}${num(d.dir) ? " " + punto(d.dir) : ""}` : "–"), num(d.olas) ? `olas de ${coma(d.olas)} m` : ""); horas.append(c); }
