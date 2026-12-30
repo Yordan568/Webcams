@@ -678,11 +678,13 @@ const CAMARAS = [
    ideal: vientos con los que ese sitio es el preferido; con olas, "día top". resguardo: parte de la ola que llega (surf y SUP foil).
    flojo: vientos que allí entran con menos fuerza de la prevista; no pasan de "justo".
    olaIdeal y surfCon: dirección de ola y viento con los que mejor funciona para surf y SUP foil.
+   racheado: allí el viento que sirve viene de tierra, a rachas; hacen falta unos nudos más.
    mas: nudos que suma el sitio a lo previsto. Lo de los spots propios lo contó Jorge (diciembre de 2026).
    La situación es aproximada; vale para la previsión, no para llegar */
 const SPOTS = [
   { nombre: "Cabo Huertas (Sidi)", zona: "Playa de San Juan", lat: 38.3719, lon: -.4091, mira: 90, mas: 1, deportes: { Wingfoil: [20, 237], Surf: 1, "SUP foil": 1 }, ideal: [158, 215], flojo: [113, 157], sabe: "Con sur y mar de fondo, día top. El sureste rara vez entra fuerte: ala grande. En la esquina del cabo el viento se encañona: ya va sumado un nudo." },
-  { nombre: "La Calita", zona: "Cabo de Huertas, cara sur", lat: 38.35493, lon: -.42662, mira: 195, deportes: { Wingfoil: [225, 290] }, sabe: "Para poniente. Racheado: mejor desde 11 o 12 nudos. Rocas y poco fondo." },
+  { nombre: "La Calita", zona: "Cabo de Huertas, cara sur", lat: 38.35493, lon: -.42662, mira: 195, deportes: { Wingfoil: [225, 292] }, sabe: "Para poniente; si se va al noroeste, mejor Gran Bahía. Racheado: mejor desde 11 o 12 nudos. Rocas y poco fondo." },
+  { nombre: "Gran Bahía", zona: "Arenales del Sol", lat: 38.2598, lon: -.5165, mira: 82, racheado: 1, deportes: { Wingfoil: [293, 350] }, sabe: "Para noroeste, cuando La Calita se queda muy offshore. Junto al restaurante Gran Bahía. El viento viene de tierra: racheado y te saca hacia fuera." },
   { nombre: "Champis", zona: "El Campello", lat: 38.4159, lon: -.3904, mira: 115, deportes: { Wingfoil: [10, 200], Surf: 1, "SUP foil": 1 }, ideal: [10, 44], olaIdeal: [35, 110], sabe: "Más para olas, de levante o noreste. Para viento, cuando el noreste viene muy del norte y la Zofra se queda sin él. Entrada de piedra con erizos." },
   { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, resguardo: .4, deportes: { Wingfoil: [45, 135], Surf: 1, "SUP foil": 1 }, ideal: [45, 110], sabe: "Resguardada: se entra sin pasar mucha rompiente. La mejor con levante y olas. Para surf, solo algún día al año." },
   { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [300, 160] }, sabe: "En verano, térmicos que pueden soplar más de lo previsto. En invierno entra bien el noroeste." },
@@ -988,7 +990,7 @@ const NOTAS = ["no", "justo", "bien"];
 // El viento de un spot sirve si viene de su arco, que va en el sentido del reloj y puede pasar por el norte
 const enArco = (g, [a, b]) => (g - a + 360) % 360 <= (b - a + 360) % 360;
 // El poniente y el viento de tierra llegan racheados: Jorge pide 11 o 12 nudos donde con viento constante le bastan 8
-const RACHEADO = 3, racheado = (d, cam) => enArco(Math.round(d.dir), [240, 300]) || desvio(d.dir, cam.mira) >= 150;
+const RACHEADO = 3, racheado = (d, cam) => cam.racheado || enArco(Math.round(d.dir), [240, 300]) || desvio(d.dir, cam.mira) >= 150;
 function nota(s, d, cam) {
   const nivel = (v, { justo, bien }) => v >= bien ? 2 : v >= justo ? 1 : 0;
   let n;
@@ -3081,6 +3083,7 @@ $("spMapa").onclick = async () => { ir("mapa"); await abrirMapa(); if (mapaGl) {
 /* ----- El mar en 3D: flotando frente al spot, a la hora que se quiera. El dibujo está en mapa/mar3d.mjs y solo se carga al entrar -----
    HORIZONTES: archivo de cada spot y los punto exacto desde el que se mira y montes que se ven desde allí: nombre, rumbo, altura en grados y kilómetros. Se calcula con horizonte.py (herramientas-mapa) */
 const HORIZONTES = {
+  "Gran Bahía": ["gran-bahia",[38.26011,-0.51367],[["Puig Campana",36.3,1.42,46],["Cabeçó d'Or",19.2,2.02,32],["Aitana",26.5,1.65,48],["Bèrnia",41.7,0.79,60],["Serra Gelada",50.9,0.24,50],["Maigmó",339.1,2.38,29],["Serra de Crevillent",273.8,1.44,30],["Serra d'Oltà",46.8,0.21,64]]],
   "Cabo Huertas (Sidi)": ["cabo-huertas-sidi",[38.3719,-0.40624],[["Puig Campana",35.9,2.29,31],["Cabeçó d'Or",3.2,3.8,17],["Aitana",21.5,2.54,33],["Bèrnia",43.3,1.2,45],["Serra Gelada",57.0,0.49,35],["Maigmó",306.4,2.85,24],["Serra d'Oltà",49.8,0.41,49]]],
   "Les Deveses": ["les-deveses",[38.88504,-0.03115],[["Montgó",123.2,2.47,17],["Mondúver",304.0,1.8,25],["Segària",180.6,4.11,6],["Muntanya de Cullera",329.5,0.18,38]]],
   "La Marina": ["la-marina",[38.1307,-0.63546],[["Puig Campana",36.4,0.9,64],["Cabeçó d'Or",25.5,1.19,49],["Aitana",29.2,1.09,66],["Bèrnia",40.6,0.48,78],["Maigmó",0.6,1.58,41],["Serra de Crevillent",310.1,1.81,25]]],
