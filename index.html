@@ -316,7 +316,7 @@
   <div id="mDeportes" class="deportes"></div>
   <div id="mLeyenda"><div id="mCapa" role="group" aria-label="Qué se ve en el mar"><button type="button" data-capa="viento">Viento</button><button type="button" data-capa="olas">Olas</button></div><div id="mEscala" role="img"></div></div>
   <div id="mLado"><button id="mNorte" type="button" aria-label="Poner el norte arriba"><svg viewBox="0 0 24 24"><path d="M12 3l4 9H8z" fill="#f0776c" stroke="none"/><path d="M12 21l4-9H8z" fill="#f0f6f7" stroke="none"/></svg></button><button id="mInclina" type="button" aria-label="Inclinar o poner plano">3D</button><button id="mLejos" type="button" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="mCamaras" type="button" aria-label="Ver las webcams" aria-pressed="false"></button><button id="mAyuda" type="button" aria-label="Qué se ve en el mapa">?</button></div>
-  <div id="mInfo" hidden><p><b>Moverse.</b> Arrastra con un dedo, pellizca para acercarte y desliza dos dedos a la vez hacia arriba para inclinar. Toca un spot para volar hasta él.</p><p><b>Viento u olas.</b> Con los botones de arriba eliges qué ver. Al cambiar de deporte se pone solo: viento con wingfoil, olas con surf y SUP foil.</p><p><b>Viento.</b> Los trazos van hacia donde sopla. Cuanto más viento, más trazos, más largos y más rápidos. El color dice los nudos: azul, no llega a 8; verde, de 10 a 16; amarillo, unos 20; naranja, 25; rojo, 30 o más.</p><p><b>Olas.</b> Vienen de donde marca la previsión, una cada tantos segundos como el periodo. De lejos, el color es la altura: de azul, poca, a amarillo y rojo, mucha. De cerca se ve cómo se doblan, qué tapan los cabos y dónde rompen. Es una simulación: la orilla es real, pero supone fondo de arena y no conoce rocas ni bancos.</p><p><b>De dónde sale.</b> En la costa, la media de cuatro modelos; mar adentro, el europeo. Motor: MapLibre. Fotos: PNOA, CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noopener">scne.es</a>. Alturas: EU-DEM (Copernicus, Unión Europea), SRTM y GMTED2010 (USGS), ETOPO1 (NOAA). Orilla: ESA WorldCover 2021, contiene datos de Copernicus Sentinel. </p></div>
+  <div id="mInfo" hidden><p><b>Moverse.</b> Arrastra con un dedo, pellizca para acercarte y desliza dos dedos a la vez hacia arriba para inclinar. Toca un spot para volar hasta él.</p><p><b>Viento u olas.</b> Con los botones de arriba eliges qué ver. Al cambiar de deporte se pone solo: viento con wingfoil, olas con surf y SUP foil.</p><p><b>Viento.</b> Los trazos van hacia donde sopla. Cuanto más viento, más trazos, más largos y más rápidos. El color dice los nudos: azul, no llega a 8; verde, de 10 a 16; amarillo, unos 20; naranja, 25; rojo, 30 o más.</p><p><b>Olas.</b> Van hacia donde marca la previsión, con más separación cuanto más largo es el periodo. Se mueven algo más rápido que en la realidad, para que se vea la dirección. De lejos, el color es la altura: de azul, poca, a amarillo y rojo, mucha. De cerca se ve cómo se doblan, qué tapan los cabos y dónde rompen. Es una simulación: la orilla es real, pero supone fondo de arena y no conoce rocas ni bancos.</p><p><b>De dónde sale.</b> En la costa, la media de cuatro modelos; mar adentro, el europeo. Motor: MapLibre. Fotos: PNOA, CC BY 4.0 <a href="https://www.scne.es/" target="_blank" rel="noopener">scne.es</a>. Alturas: EU-DEM (Copernicus, Unión Europea), SRTM y GMTED2010 (USGS), ETOPO1 (NOAA). Orilla: ESA WorldCover 2021, contiene datos de Copernicus Sentinel. </p></div>
   <div id="mAbajo"><div id="mLinea"><button id="mAntes" type="button" aria-label="Spot anterior, hacia el norte">‹</button><div id="mFicha" aria-live="polite"></div><button id="mDespues" type="button" aria-label="Spot siguiente, hacia el sur">›</button></div>
     <div id="mTiempo"><button id="mPlay" type="button"></button><div id="mCarril"><input id="mBarra" type="range" min="0" max="119" step="0.05" value="0" aria-label="Día y hora del mapa"><div id="mDias"></div></div></div><p id="mPie"><output id="mHora"></output><span>Fotos © PNOA-IGN, scne.es · Copernicus · ESA</span></p></div>
 </section>
@@ -1415,9 +1415,10 @@ float olas(vec2 q, int n, float lag) {
     vec2 c = b + vec2(i, j); ivec2 id = ivec2(c) + r + n * 977; float az = azar(id), az2 = azar(id + 5051);
     vec2 centro = c + .5 + (vec2(az, az2) - .5) * .5; float peso = max(0., 1. - dot(g - centro, g - centro) / 1.7); if (peso <= 0.) continue; peso *= peso * peso; peso *= peso;
     vec2 o = centro * S; vec4 m = mar(o); if (lag > .5) { vec4 v = texture(campoB, (o - rReja.xy) / rReja.zw); m = vec4(v.x * .012, 2.4, v.yz); }
+    // El frente, más empinado que la espalda: así se ve hacia dónde van
     float largo = S * mpt / 5. * pow(m.y / 5., mix(1., 1.5, float(n) / 5.)), giro = (az2 - .5) * .3;
     vec2 d = normalize(m.zw + vec2(1e-5)); d = vec2(d.x * cos(giro) - d.y * sin(giro), d.x * sin(giro) + d.y * cos(giro));
-    suma += peso * cos(PI2 * (dot(q - o, d) * mpt / largo - t / m.y + az * 7.)); pesos += peso * peso;
+    float fase = PI2 * (dot(q - o, d) * mpt / largo - t / m.y + az * 7.); suma += peso * cos(fase - .6 * cos(fase)); pesos += peso * peso;
   }
   return suma / sqrt(pesos + 1e-6);
 }
@@ -1457,7 +1458,7 @@ void main() {
   float l = 1. - (esViento > .5 ? .3 : .58) * noche; agua *= fin; sale = vec4(color * l * agua, alfa * agua);
 }`;
 function capaMar() {
-  let gl, prog, uni = {}, malla, trazos, antes = 0, tex = {}, vistas = { reja: -1, cerca: -1, rompe: null };
+  let gl, prog, uni = {}, malla, trazos, antes = 0, reloj = 1, tex = {}, vistas = { reja: -1, cerca: -1, rompe: null };
   const crearTex = (nombre, filtro) => { const x = tex[nombre] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); for (const p of ["MIN", "MAG"]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${p}_FILTER`], filtro); for (const p of ["S", "T"]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_WRAP_" + p], gl.CLAMP_TO_EDGE); };
   return {
     id: "mar", type: "custom", renderingMode: "3d", matriz: null, ref: [0, 0],
@@ -1500,12 +1501,13 @@ function capaMar() {
       rect("rCerca", cerca.ox || 0, cerca.oy || 0, VENTANA, VENTANA); rect("rRompe", v?.x0 || 0, v?.y0 || 0, v?.lado || 1, v?.lado || 1);
       rect("rMedi", LEJOS.x0, LEJOS.y0, LEJOS.x1 - LEJOS.x0, LEJOS.y1 - LEJOS.y0);
       gl.uniformMatrix4fv(uni.M, false, M); gl.uniform2f(uni.medio, cx - R[0], cy - R[1]); gl.uniform1f(uni.mitad, Math.min(400, 40 * 2 ** (12 - z)));
-      gl.uniform2i(uni.ref, ...R); const mpt = METROS_MUNDO / TESELA * Math.cos(c.lat * RAD); gl.uniform1f(uni.mpt, mpt); gl.uniform1f(uni.t, quieto.matches ? 1 : performance.now() / 1000 % 3600);
+      gl.uniform2i(uni.ref, ...R); const mpt = METROS_MUNDO / TESELA * Math.cos(c.lat * RAD); gl.uniform1f(uni.mpt, mpt); 
+      // De lejos el mar corre un poco más de lo real, para que se vea la dirección; de cerca, casi al ritmo del periodo
+      const ahora = performance.now(), dt = quieto.matches ? 0 : Math.min(.07, (ahora - antes) / 1000); antes = ahora; reloj = (reloj + dt * (1.6 - .4 * Math.min(1, Math.max(0, (z - 11) / 3)))) % 3600; gl.uniform1f(uni.t, reloj);
       gl.uniform1f(uni.zoom, z); gl.uniform1f(uni.escala, z - 9.8); gl.uniform1f(uni.hayFotos, hayFotos ? 1 : 0); gl.uniform1f(uni.porPixel, mpt / (512 * 2 ** (z - 12))); gl.uniform1f(uni.ver, r.ver); gl.uniform1f(uni.segRompe, v?.seg || 5); gl.uniform1f(uni.hayCerca, cerca.d && z > 10.3 ? 1 : 0);
       gl.uniform1f(uni.esViento, capa === "viento" ? 1 : 0); gl.uniform1f(uni.noche, cielo3.noche); gl.uniform3f(uni.luz, ...cielo3.luz);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
       gl.bindVertexArray(malla); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      const ahora = performance.now(), dt = quieto.matches ? 0 : Math.min(.07, (ahora - antes) / 1000); antes = ahora;
       if (capa === "viento") { const n = moverAire(M, dt), { p, u, v: caja, datos } = trazos, medio = [c.lng, c.lat];
         if (n) { gl.useProgram(p); gl.bindVertexArray(caja); gl.bindBuffer(gl.ARRAY_BUFFER, datos); gl.bufferData(gl.ARRAY_BUFFER, datosAire.subarray(0, n * 8), gl.DYNAMIC_DRAW);
           const x = mundoX(medio[0]) - R[0], y = mundoY(medio[1]) - R[1]; gl.uniformMatrix4fv(u.M, false, M); gl.uniform2f(u.pantalla, $("mapaGl").clientWidth / 2, $("mapaGl").clientHeight / 2); gl.uniform1f(u.w0, M[3] * x + M[7] * y + M[15]); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (TRAZO + 1) * 2, n); } }
@@ -1707,14 +1709,14 @@ function ponerMarcas(L) {
 const cifras = []; let antesCifras = 0;
 function ponerCifras() {
   const M = mar3?.matriz; if (!M || !reja.lista || !cifras.length) return;
-  const { clientWidth: W, clientHeight: H } = $("mapaGl"), z = mapaGl.getZoom(), lado = 2 ** Math.round(Math.log2(80 / 512) + 12 - z), [rx, ry] = mar3.ref, sitios = [], ocupado = [], enPantalla = (x, y) => { const q = proyectar(x - rx, y - ry, M); return q && [(q[0] + 1) / 2 * W, (1 - q[1]) / 2 * H]; };
+  const { clientWidth: W, clientHeight: H } = $("mapaGl"), z = mapaGl.getZoom(), medio = capa === "olas" ? 54 : 36, lado = 2 ** Math.round(Math.log2(80 / 512) + 12 - z), [rx, ry] = mar3.ref, sitios = [], ocupado = [], enPantalla = (x, y) => { const q = proyectar(x - rx, y - ry, M); return q && [(q[0] + 1) / 2 * W, (1 - q[1]) / 2 * H]; };
   if (z < 12.6) {
     for (const x of marcas) if (!x.el.classList.contains("oculta")) { const c = x.m.getLngLat(), q = enPantalla(mundoX(c.lng), mundoY(c.lat)); if (q) ocupado.push(q); }
     const esquinas = [[-1, -1], [1, -1], [-1, .75], [1, .75]].map(e => alMar(...e, M)).filter(Boolean), xs = esquinas.map(e => e[0] + rx), ys = esquinas.map(e => e[1] + ry);
     const x0 = Math.floor(Math.min(...xs) / lado), x1 = Math.min(x0 + 24, Math.ceil(Math.max(...xs) / lado)), y0 = Math.floor(Math.min(...ys) / lado), y1 = Math.ceil(Math.max(...ys) / lado);
     for (let j = y1; j >= Math.max(y0, y1 - 24); j--) for (let i = x0; i <= x1; i++) {
-      const x = (i + (j & 1 ? .75 : .25)) * lado, y = (j + .5) * lado, q = enPantalla(x, y); if (!q || q[0] < 34 || q[0] > W - 34 || q[1] < 178 || q[1] > H - 225 || q[0] > W - 90 && q[1] < 400) continue;
-      if (!esMar(x, y) || ![[-1, 0], [1, 0], [0, 1], [0, -1]].every(([a, b]) => esMar(x + a * lado * .2, y + b * lado * .2)) || ocupado.some(o => Math.abs(o[0] - q[0]) < (o[2] ? 92 : 62) && Math.abs(o[1] - q[1]) < (o[2] ? 66 : 28))) continue;
+      const x = (i + (j & 1 ? .75 : .25)) * lado, y = (j + .5) * lado, q = enPantalla(x, y); if (!q || q[0] < medio || q[0] > W - medio || q[1] < 178 || q[1] > H - 225 || q[0] > W - 90 && q[1] < 400) continue;
+      if (!esMar(x, y) || ![[-1, 0], [1, 0], [0, 1], [0, -1]].every(([a, b]) => esMar(x + a * lado * .2, y + b * lado * .2)) || ocupado.some(o => Math.abs(o[0] - q[0]) < (o[2] ? 2 * medio + 24 : medio + 26) && Math.abs(o[1] - q[1]) < (o[2] ? 66 : 28))) continue;
       ocupado.push([...q, 1]); sitios.push([x, y]);
     }
   }
