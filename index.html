@@ -2290,10 +2290,18 @@ async function pedirViento(modelos, puntos, extra) {
   }
   return [];
 }
+// Todos los puntos repiten la misma lista de horas: se guarda una vez, para que las previsiones quepan de sobra en el navegador
+const cadaHoras = (g, f) => ({ ...g, ...Object.fromEntries([["viento", l => l.map(m => m.map(f))], ["agua", l => l.map(f)], ["olas", l => l.map(m => m.map(f))]].map(([k, v]) => [k, v(g[k])])) });
+function sinTiempos(g) {
+  const tiempos = [], de = new Map();
+  const r = cadaHoras(g, h => { if (!h?.time) return h; const k = h.time.length + "," + h.time[0] + "," + h.time.at(-1); if (!de.has(k)) { de.set(k, tiempos.length); tiempos.push(h.time); } return { ...h, time: de.get(k) }; });
+  return { ...r, tiempos };
+}
+const conTiempos = g => g.tiempos ? cadaHoras(g, h => h && num(h.time) ? { ...h, time: g.tiempos[h.time] } : h) : g;
 // Todos los modelos para una lista de puntos. Con "clave" se guarda una hora en el navegador
 async function pedirModelos(puntos, clave, extra) {
   const sitio = puntos.map(p => p.lat + "," + p.lon).join(";"), g = clave && leer(clave, null);
-  if (g && g.sitio === sitio && Date.now() - g.cuando < 2 * MEDIA_HORA) return g; // los modelos cambian cada 6 o 12 horas: con una hora sobra y no se agota el cupo diario
+  if (g && g.sitio === sitio && Date.now() - g.cuando < 2 * MEDIA_HORA) return conTiempos(g); // los modelos cambian cada 6 o 12 horas: con una hora sobra y no se agota el cupo diario
   const mar = "marine-api.open-meteo.com/v1/marine";
   const [viento, agua, ...olas] = await Promise.all([
     Promise.all(FUENTES.map(f => pedirViento(f.viento, puntos, extra))),
@@ -2302,7 +2310,7 @@ async function pedirModelos(puntos, clave, extra) {
     ...FUENTES.flatMap(f => f.modelos).map(m => pedir(mar, m.startsWith("ecmwf") ? SOLO_OLAS : Object.values(CAMPOS).join(), puntos, extra + "&models=" + m)),
   ]);
   const nuevo = { cuando: Date.now(), sitio, viento, agua, olas };
-  if (clave && viento.some(v => v.length) && olas.some(o => o.length)) guardar(clave, nuevo);
+  if (clave && viento.some(v => v.length) && olas.some(o => o.length)) guardar(clave, sinTiempos(nuevo));
   return nuevo;
 }
 // Junta las respuestas en una lista de horas para el punto "i"
