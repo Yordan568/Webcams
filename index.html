@@ -287,7 +287,7 @@
   #coDias { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:10px 12px 0; } #coDias button { flex-direction:column; gap:5px; min-width:0; min-height:50px; padding:4px 0; border-radius:12px; background:var(--card); font-size:12px; white-space:nowrap; } #coDias i { width:22px; height:5px; border-radius:3px; background:var(--c,var(--line)); } #coDias .n0 { --c:#3f6673; } #coDias [aria-pressed=true] { box-shadow:inset 0 0 0 2px #f0f6f7; font-weight:600; }
   #coTexto { min-height:42px; margin:12px 14px 8px; font-size:15px; line-height:1.4; } #coTabla { margin:0 12px 10px; }
   .coRejilla { display:grid; grid-template-columns:38px repeat(var(--n),minmax(0,1fr)); gap:4px; } .coRejilla > span { align-self:center; font-size:13px; color:var(--soft); font-variant-numeric:tabular-nums; } .coRejilla > button { align-items:flex-end; min-width:0; min-height:44px; padding:0 2px 4px; font-size:13px; font-weight:600; line-height:1.2; text-align:center; overflow-wrap:anywhere; }
-  .coCelda { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; min-height:42px; border-radius:9px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--c,transparent); line-height:1.1; } .coCelda.n0 { --c:transparent; color:var(--soft); } .coCelda.gana { background:var(--c); color:#0d2530; } .coCelda b { white-space:nowrap; font-size:16px; font-variant-numeric:tabular-nums; } .coCelda small { display:block; font-size:11px; white-space:nowrap; } .coCelda .flecha { margin-left:5px; } .coCelda.gana .flecha { color:#0d2530; } .coRejilla > button { flex-direction:column; justify-content:flex-end; align-items:center; } .coRejilla > button small { font-size:11px; font-weight:400; color:var(--soft); } @media (max-width:345px) { #coDias button { font-size:11px; letter-spacing:-.03em; } .coCelda b { font-size:14px; } .coCelda .flecha { margin-left:3px; } } .coVacia { color:var(--soft); font-size:12px; text-align:center; }
+  .coCelda { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; min-height:42px; padding:3px 0; border-radius:9px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--c,transparent); line-height:1.1; } .coCelda.n0 { --c:transparent; color:var(--soft); } .coCelda.gana { background:var(--c); color:#0d2530; } .coCelda b { white-space:nowrap; font-size:16px; font-variant-numeric:tabular-nums; } .coCelda small { display:block; font-size:11px; white-space:nowrap; } .coCelda .flecha { margin-left:5px; } .coCelda.gana .flecha { color:#0d2530; } .coRejilla > button { flex-direction:column; justify-content:flex-end; align-items:center; } .coRejilla > button small { font-size:11px; font-weight:400; color:var(--soft); } @media (max-width:345px) { #coDias button { font-size:11px; letter-spacing:-.03em; } .coCelda b { font-size:14px; } .coCelda .flecha { margin-left:3px; } } .coVacia { color:var(--soft); font-size:12px; text-align:center; }
   .fiBotones { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; } .fiBotones button, .fiBotones a { display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border:1px solid var(--line); border-radius:21px; color:var(--text); font-size:14px; text-decoration:none; }
   .fiGuardar { display:grid; gap:8px; margin-top:10px; } .fiGuardar input { min-height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--line); background:#0d2530; color:var(--text); font:inherit; font-size:16px; } .fiAviso { margin:0; font-size:13px; color:#ffb59d; } .fiAviso:empty { display:none; }
   .enMapa #ficha { max-height:66dvh; } .enMapa #ficha::backdrop { background:#0004; }
@@ -367,7 +367,7 @@
   <div id="coDias" role="group" aria-label="Día"></div>
   <p id="coTexto" aria-live="polite"></p>
   <div id="coTabla"></div>
-  <p class="nota">En color lleno, el mejor de cada hora. Con borde, también sirve: verde es bien y amarillo, justo. En gris no llega, o el viento o la ola no entran bien allí. Las flechas apuntan hacia donde va el viento o la ola.</p>
+  <p class="nota">En color lleno, el mejor de cada hora. Con borde, también sirve: verde es bien y amarillo, justo. En gris no llega, o el viento o la ola no entran bien allí. Para navegar, a igual color gana el que tenga olas. Las flechas apuntan hacia donde va el viento o la ola.</p>
 </section>
 <section id="vDiario" hidden>
   <div id="dParecidos" class="panel" hidden></div>
@@ -602,15 +602,20 @@ const CAMARAS = [
 /* ===== SPOTS: los sitios a los que se va, tengan webcam o no. Para añadir uno, copia una línea =====
    mira: hacia dónde da la costa, en grados. deportes: los que se hacen allí; en wingfoil, entre qué vientos funciona,
    en grados y en el sentido del reloj ([45, 135] es de noreste a sureste). nuevo: para probar. sabe: lo que conviene saber.
+   ideal: vientos con los que ese sitio es el preferido; con olas, "día top". resguardo: parte de la ola que llega (surf y SUP foil).
+   flojo: vientos que allí entran con menos fuerza de la prevista; no pasan de "justo".
+   olaIdeal y surfCon: dirección de ola y viento con los que mejor funciona para surf y SUP foil.
+   mas: nudos que suma el sitio a lo previsto. Lo de los spots propios lo contó Jorge (diciembre de 2026).
    La situación es aproximada; vale para la previsión, no para llegar */
 const SPOTS = [
-  { nombre: "Cabo Huertas (Sidi)", zona: "Playa de San Juan", lat: 38.3719, lon: -.4091, mira: 90, deportes: { Wingfoil: [20, 237], Surf: 1, "SUP foil": 1 }, sabe: "También con sur y suroeste. Si entra más de poniente, mejor La Calita." }, // lo de sur, suroeste y poniente lo dijo Jorge
-  { nombre: "La Calita", zona: "Cabo de Huertas, cara sur", lat: 38.35493, lon: -.42662, mira: 195, deportes: { Wingfoil: [225, 290] }, sabe: "Para poniente. Racheado, con rocas y poco fondo." },
-  { nombre: "Champis", zona: "El Campello", lat: 38.4159, lon: -.3904, mira: 115, deportes: { Wingfoil: [30, 200], Surf: 1, "SUP foil": 1 }, sabe: "En la punta. Entrada de piedra con erizos." },
-  { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, deportes: { Wingfoil: [45, 135] }, sabe: "Para levante con olas altas." },
-  { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [20, 160] }, sabe: "Térmicos de primavera y verano, que pueden soplar más de lo previsto." },
-  { nombre: "Santa Pola", zona: "Playa Lisa", lat: 38.1889, lon: -.5878, mira: 180, deportes: { Wingfoil: [80, 250] }, sabe: "Funciona mejor con viento del sur." },
-  { nombre: "La Marina", zona: "Elche", lat: 38.1309, lon: -.6383, mira: 95, deportes: { Wingfoil: [45, 215] }, sabe: "Con levante puede haber rompiente fuerte en la orilla." },
+  { nombre: "Cabo Huertas (Sidi)", zona: "Playa de San Juan", lat: 38.3719, lon: -.4091, mira: 90, mas: 1, deportes: { Wingfoil: [20, 237], Surf: 1, "SUP foil": 1 }, ideal: [158, 215], flojo: [113, 157], sabe: "Con sur y mar de fondo, día top. El sureste rara vez entra fuerte: ala grande. En la esquina del cabo el viento se encañona: ya va sumado un nudo." },
+  { nombre: "La Calita", zona: "Cabo de Huertas, cara sur", lat: 38.35493, lon: -.42662, mira: 195, deportes: { Wingfoil: [225, 290] }, sabe: "Para poniente. Racheado: mejor desde 11 o 12 nudos. Rocas y poco fondo." },
+  { nombre: "Champis", zona: "El Campello", lat: 38.4159, lon: -.3904, mira: 115, deportes: { Wingfoil: [10, 200], Surf: 1, "SUP foil": 1 }, ideal: [10, 44], olaIdeal: [35, 110], sabe: "Más para olas, de levante o noreste. Para viento, cuando el noreste viene muy del norte y la Zofra se queda sin él. Entrada de piedra con erizos." },
+  { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, resguardo: .4, deportes: { Wingfoil: [45, 135], Surf: 1, "SUP foil": 1 }, ideal: [45, 110], sabe: "Resguardada: se entra sin pasar mucha rompiente. La mejor con levante y olas. Para surf, solo algún día al año." },
+  { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [300, 160] }, sabe: "En verano, térmicos que pueden soplar más de lo previsto. En invierno entra bien el noroeste." },
+  { nombre: "Paquebote", zona: "Dénia", lat: 38.8645, lon: .0236, mira: 35, deportes: { Surf: 1, "SUP foil": 1 }, surfCon: [150, 235], sabe: "En Les Marines, junto al espigón. Funciona con garbí." },
+  { nombre: "Santa Pola", zona: "Playa Lisa", lat: 38.1889, lon: -.5878, mira: 180, sinOlas: 1, deportes: { Wingfoil: [50, 310] }, sabe: "Vale todo menos el norte, y nunca hay olas. Para cuando cerca del cabo no sopla." },
+  { nombre: "La Marina", zona: "Elche", lat: 38.1309, lon: -.6383, mira: 95, deportes: { Wingfoil: [45, 215] }, ideal: [150, 215], sabe: "Con sur se forma más ola. Con levante puede haber rompiente fuerte en la orilla." },
   { nombre: "Punta dels Molins", zona: "Dénia", lat: 38.8608, lon: .0464, mira: 30, deportes: { Wingfoil: [265, 45] }, nuevo: 1, sabe: "Para poniente y noroeste de invierno." },
   { nombre: "El Arenal de Xàbia", zona: "Xàbia", lat: 38.7719, lon: .1919, mira: 95, deportes: { Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe bien con olas del este." },
   { nombre: "Playa de Altea", zona: "Altea", lat: 38.6028, lon: -.0419, mira: 115, deportes: { Wingfoil: [45, 150] }, nuevo: 1, sabe: "Levante de lado. Playa de piedra." },
@@ -901,6 +906,8 @@ function entrada(d, cam) {
 const NOTAS = ["no", "justo", "bien"];
 // El viento de un spot sirve si viene de su arco, que va en el sentido del reloj y puede pasar por el norte
 const enArco = (g, [a, b]) => (g - a + 360) % 360 <= (b - a + 360) % 360;
+// El poniente y el viento de tierra llegan racheados: Jorge pide 11 o 12 nudos donde con viento constante le bastan 8
+const RACHEADO = 3, racheado = (d, cam) => enArco(Math.round(d.dir), [240, 300]) || desvio(d.dir, cam.mira) >= 150;
 function nota(s, d, cam) {
   const nivel = (v, { justo, bien }) => v >= bien ? 2 : v >= justo ? 1 : 0;
   let n;
@@ -909,12 +916,13 @@ function nota(s, d, cam) {
   if (s.viento) {
     if (!num(d.viento)) return null;
     if (arco && num(d.dir) && !enArco(d.dir, arco)) return 0;
-    n = nivel(d.viento, s.viento);
+    n = nivel(d.viento - (cam.deportes && num(d.dir) && racheado(d, cam) ? RACHEADO : 0), s.viento); if (cam.flojo && num(d.dir) && enArco(Math.round(d.dir), cam.flojo)) n = Math.min(n, 1);
   } else {
     if (!num(d.olas) || !num(d.periodo)) return null;
-    n = d.olas < s.olas ? 0 : nivel(Math.round(d.olas * d.periodo * 10) / 10, s.fuerza);
+    const olas = d.olas * (cam.resguardo || 1); // a un sitio resguardado llega solo una parte
+    n = olas < s.olas ? 0 : nivel(Math.round(olas * d.periodo * 10) / 10, s.fuerza);
     // Olas demasiado grandes, o que vienen del lado de tierra y apenas llegan a la playa
-    if (d.olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, 1);
+    if (olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, 1);
   }
   // En una zona entera el viento de tierra no resta para el wingfoil: se busca una playa cercana que mire a otro lado
   if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && (arco || ZONAS.includes(cam))) ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
@@ -950,6 +958,8 @@ async function consultar() {
   if (viento.length && olas.length) guardar("tiempo6", nuevo);
   return nuevo;
 }
+// En algunos sitios sopla siempre algo más de lo previsto
+const conPlus = (d, cam) => cam?.mas && d.viento >= 3 ? { ...d, viento: d.viento + cam.mas, racha: num(d.racha) ? d.racha + cam.mas : d.racha } : d;
 async function tiempo() {
   pedido = Date.now();
   // Las webcams usan una sola fuente; los spots, la media de los cuatro modelos, igual que la tabla por zonas
@@ -963,7 +973,7 @@ async function tiempo() {
       olas: o?.wave_height[enOlas.get(h)], periodo: o?.wave_period[enOlas.get(h)], dirOlas: o?.wave_direction[enOlas.get(h)],
       fondo: o?.swell_wave_height?.[enOlas.get(h)], segFondo: o?.swell_wave_period?.[enOlas.get(h)], dirFondo: o?.swell_wave_direction?.[enOlas.get(h)] })).filter(d => d.t > ahora - 3600);
   };
-  [...SITIOS, ...RELLENO].forEach((t, i) => { t.horas = horasZona(r, i).filter(d => d.t > ahora - 3600); if (t.horas.some(d => num(d.olas) || num(d.viento))) hay = hayDatos = true; });
+  [...SITIOS, ...RELLENO].forEach((t, i) => { t.horas = horasZona(r, i).filter(d => d.t > ahora - 3600).map(d => conPlus(d, t.cam)); if (t.horas.some(d => num(d.olas) || num(d.viento))) hay = hayDatos = true; });
   tarjetas.forEach((t, i) => {
     t.horas = leerHoras(i);
     const d = t.horas[0] || {}, datos = [];
@@ -1015,7 +1025,15 @@ for (const c of misSpots) { const a = c.deportes.Wingfoil; SPOTS.push({ nombre: 
 const SITIOS = SPOTS.map(cam => ({ cam, horas: [] }));
 let conjunto = leer("donde", "spots") === "webcams" ? "webcams" : "spots";
 const lugares = () => conjunto === "spots" ? SITIOS : tarjetas;
-const fuerza = (s, d) => s.viento ? d.viento : d.olas * d.periodo;
+const fuerza = (s, d, cam) => s.viento ? d.viento : d.olas * d.periodo * (cam?.resguardo || 1);
+// Para navegar, con olas siempre es mejor: cuentan desde 0,6 m si entran. Día top: viento del bueno para ese sitio y olas o mar de fondo
+const conOlas = (d, cam) => !cam.laguna && num(d.olas) && d.olas >= .6 && entrada(d, cam) !== 0 && !cam.sinOlas;
+const esIdeal = (d, cam) => !!cam.ideal && num(d.dir) && enArco(d.dir, cam.ideal);
+const esTop = (s, d, cam, n) => !!s.viento && n === 2 && esIdeal(d, cam) && conOlas(d, cam) && (d.olas >= .8 || d.fondo >= .5);
+const ventaja = (s, d, cam) => !cam.deportes ? 0 : s.viento ? (conOlas(d, cam) ? 400 : 0) + (esIdeal(d, cam) ? 500 : 0)
+  : (cam.olaIdeal && num(d.dirOlas) && enArco(d.dirOlas, cam.olaIdeal) ? 500 : 0) + (cam.surfCon && num(d.dir) && enArco(d.dir, cam.surfCon) ? 500 : 0);
+// A igual color se propone antes lo cercano a la zona de siempre: cada 5 km pesan como dos horas menos de viento
+const conviene = (f, s = deporte) => f ? puntos(f, s) - (f.n && f.t.cam.deportes ? lejos(f.t.cam, SPOTS[0]) * 40 : 0) : -1;
 // La mejor franja de luz de un día: las horas seguidas con el mejor color, la más larga
 function franja(s, t, dia) {
   const luz = delDia(t, dia).filter(esLuz), ns = luz.map(d => nota(s, d, t.cam));
@@ -1026,8 +1044,8 @@ function franja(s, t, dia) {
   // La hora más fuerte de la franja es la que se enseña
   return { t, n, horas: mejor.length, desde: mejor[0].t, hasta: mejor.at(-1).t + 3600, d: mejor.reduce((a, b) => fuerza(s, b) > fuerza(s, a) ? b : a) };
 }
-const puntos = (f, s = deporte) => f ? f.n * 1e4 + (f.n ? f.horas * 100 : 0) + Math.min(99, fuerza(s, f.d)) - (f.t.cam.nuevo ? .5 : 0) : -1;
-const mejores = (n, cuales) => cuales.map(t => franja(deporte, t, diaDe(n))).filter(Boolean).sort((a, b) => puntos(b) - puntos(a));
+const puntos = (f, s = deporte) => f ? f.n * 1e4 + (f.n ? f.horas * 100 + ventaja(s, f.d, f.t.cam) : 0) + Math.min(99, fuerza(s, f.d, f.t.cam)) - (f.t.cam.nuevo ? .5 : 0) : -1;
+const mejores = (n, cuales) => cuales.map(t => franja(deporte, t, diaDe(n))).filter(Boolean).sort((a, b) => conviene(b) - conviene(a));
 const hora = t => HORA.format(t * 1000), tramoTxt = f => `de ${hora(f.desde)} a ${hora(f.hasta)}`;
 // Botones de deporte y de día
 function mandos(caja) {
@@ -1075,7 +1093,7 @@ function pintarAvance() {
     const { t, d } = f, b = document.createElement("button"), nombre = document.createElement("b"), color = document.createElement("span"), x = document.createElement("span");
     nombre.append(t.cam.nombre + (enSpots && t.cam.zona !== t.cam.nombre ? ", " + t.cam.zona : ""));
     if (t.cam.nuevo) nombre.append(Object.assign(document.createElement("small"), { textContent: "Para probar" }));
-    color.className = "notas"; x.className = "n" + f.n; x.textContent = `${NOTAS[f.n][0].toUpperCase() + NOTAS[f.n].slice(1)} ${tramoTxt(f)}`; color.append(x);
+    color.className = "notas"; x.className = "n" + f.n; x.textContent = `${esTop(deporte, d, t.cam, f.n) ? "Día top" : NOTAS[f.n][0].toUpperCase() + NOTAS[f.n].slice(1)} ${tramoTxt(f)}`; color.append(x);
     b.type = "button"; b.className = "fila"; b.append(nombre, color);
     const lineas = [];
     if (num(d.olas)) lineas.push(linea("Olas " + olasTxt(d), d.dirOlas));
@@ -1181,7 +1199,7 @@ let hoy = null, escena = null, ola = 0;
 function planDeHoy() {
   const dia = tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1, orden = [deporte, ...DEPORTES.filter(s => s !== deporte)];
   const planes = orden.flatMap(s => lugares().map(t => franja(s, t, diaDe(dia))).filter(Boolean).map(f => ({ ...f, s, dia })));
-  return planes.length ? planes.reduce((a, b) => b.n > a.n || b.s === a.s && puntos(b, b.s) > puntos(a, a.s) ? b : a) : null;
+  return planes.length ? planes.reduce((a, b) => b.n > a.n || b.s === a.s && conviene(b, b.s) > conviene(a, a.s) ? b : a) : null;
 }
 // Lo que hay ahora en su playa de siempre, según la previsión
 function pintarAhora() {
@@ -2543,7 +2561,7 @@ function pintarParecidos() {
 async function completar(s) {
   // La media de los cuatro modelos, como en los spots
   const dia = new Date(s.t * 1000).toISOString().slice(0, 10);
-  const d = horasZona(await pedirModelos([s.cam], null, `&start_date=${dia}&end_date=${dia}&cell_selection=sea`), 0, true).find(d => d.t === s.t) || {}, h = { ...s.h };
+  const d = conPlus(horasZona(await pedirModelos([s.cam], null, `&start_date=${dia}&end_date=${dia}&cell_selection=sea`), 0, true).find(d => d.t === s.t) || {}, SPOTS.find(c => "spot|" + c.nombre === s.sitio)), h = { ...s.h };
   for (const c of ["viento", "dir", "racha", ...Object.keys(CAMPOS)]) if (num(d[c])) h[c] = d[c];
   const suya = diario.find(x => x.id === s.id); // puede haberse borrado mientras tanto
   if (suya) { suya.h = h; guardarDiario(); }
@@ -2771,8 +2789,9 @@ function rosa(cam, d) {
     ${d && olas && num(d.dirOlas) ? flecha(d.dirOlas, "#8fe3f5", 40) : ""}${d && num(d.dir) ? flecha(d.dir, "#ffd27a", 40) : ""}<text y="-32" text-anchor="middle" font-size="10" font-weight="700" fill="#f0f6f7" stroke="#0d2530" stroke-width="2.500" paint-order="stroke">N</text></svg>`;
 }
 const DIAS_SPOT = 7, semanaDe = (t, s) => Array.from({ length: DIAS_SPOT }, (_, i) => franja(s, t, diaDe(i)));
+const notaTxt = (f, s) => esTop(s, f.d, f.t.cam, f.n) ? "día top" : NOTAS[f.n];
 const mejorDe = (t, s) => semanaDe(t, s).filter(Boolean).reduce((a, b) => !a || puntos(b, s) > puntos(a, s) ? b : a, null);
-const cuandoFranja = f => `${DIA_MES.format(f.d.t * 1000).replace(",", "")}, ${tramoTxt(f)}`, queHay = (f, s) => s.viento ? `${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}` : olasTxt(f.d);
+const cuandoFranja = f => `${DIA_MES.format(f.d.t * 1000).replace(",", "")}, ${tramoTxt(f)}`, queHay = (f, s) => s.viento ? `${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}${f.n && conOlas(f.d, f.t.cam) ? `, con olas de ${coma(f.d.olas)} m` : ""}` : olasTxt(f.d);
 const sesionesEn = t => diario.filter(s => s.sitio === "spot|" + t.cam.nombre);
 const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
 
@@ -2786,7 +2805,7 @@ function pintarSpots() {
       const b = crear("button", "", "spTarjeta"), x = crear("span", "", "spDatos"), m = t.cam.deportes[s.nombre] ? mejorDe(t, s) : null, n = sesionesEn(t).length; b.type = "button";
       b.innerHTML = rosa(t.cam, t.horas[0]); x.append(crear("b", t.cam.nombre), crear("small", t.cam.zona + (n ? ` · ${plural(n, "sesión", "sesiones")}` : "")));
       const linea = crear("span", "", "spMejor");
-      if (!t.cam.deportes[s.nombre]) linea.append(`No es de ${enFrase(s.nombre)}`); else if (!m) linea.append("Sin datos ahora"); else if (!m.n) linea.append("Nada en siete días"); else linea.append(crear("span", NOTAS[m.n], "chapa n" + m.n), cuandoFranja(m).replaceAll(":00", "") + " h");
+      if (!t.cam.deportes[s.nombre]) linea.append(`No es de ${enFrase(s.nombre)}`); else if (!m) linea.append("Sin datos ahora"); else if (!m.n) linea.append("Nada en siete días"); else linea.append(crear("span", notaTxt(m, s), "chapa n" + m.n), cuandoFranja(m).replaceAll(":00", "") + " h");
       x.append(linea);
       if (m) { const p = crear("span", "", "spDias"); p.append(...semanaDe(t, s).map((f, i) => { const q = crear("i", "", f ? "n" + f.n : ""); q.append(crear("span", DIA_MES.format(Date.now() + i * 86400000).slice(0, 1).toUpperCase())); return q; })); x.append(p); }
       b.append(x); b.onclick = () => abrirSpot(t); partes.push(b);
@@ -2801,7 +2820,7 @@ let comparo = leer("comparo", null), diaCompara = null;
 // Sin elegir ninguno, los tres de siempre con mejor semana para ese deporte
 function losComparados() {
   if (Array.isArray(comparo)) return comparo.map(n => SITIOS.find(t => t.cam.nombre === (SPOTS_ANTES[n] || n))).filter(Boolean).slice(0, TOPE_COMPARA);
-  const p = t => puntos(mejorDe(t, deporte)); return enCosta.filter(t => !t.cam.nuevo && t.cam.deportes[deporte.nombre]).sort((a, b) => p(b) - p(a)).slice(0, 3);
+  const p = t => conviene(mejorDe(t, deporte)); return enCosta.filter(t => !t.cam.nuevo && t.cam.deportes[deporte.nombre]).sort((a, b) => p(b) - p(a)).slice(0, 3);
 }
 function elegirComparados(l) { comparo = l.map(t => t.cam.nombre); guardar("comparo", comparo); pintarComparar(); }
 function comparar(t) { const l = losComparados().filter(x => x !== t).slice(0, TOPE_COMPARA - 1); elegirComparados([...l, t]); ir("comparar"); }
@@ -2820,18 +2839,18 @@ function pintarComparar() {
   if (!l.length) texto.push("Elige los spots que quieras comparar, hasta cuatro.");
   else if (!a) texto.push(!l.some(t => t.cam.deportes[s.nombre]) ? `${l.length > 1 ? "Estos spots no son" : "Este spot no es"} de ${enFrase(s.nombre)}. Cambia alguno para comparar.` : hayDatos ? `${cuando} no hay datos de ${enFrase(s.nombre)} para estos spots.` : "Cargando la previsión…");
   else if (!a.n) texto.push(crear("span", "no", "chapa n0"), ` ${cuando} ninguno llega para ${enFrase(s.nombre)}.`);
-  else { texto.push(crear("span", NOTAS[a.n], "chapa n" + a.n), ` ${cuando}, ${l.length > 1 ? "mejor " : ""}`, crear("b", a.t.cam.nombre), `, ${horas(a)}: ${queHay(a, s)}.`); if (b2?.n) texto.push(` Después, ${b2.t.cam.nombre}, ${horas(b2)}.`); }
+  else { texto.push(crear("span", notaTxt(a, s), "chapa n" + a.n), ` ${cuando}, ${l.length > 1 ? "mejor " : ""}`, crear("b", a.t.cam.nombre), `, ${horas(a)}: ${queHay(a, s)}.`); if (b2?.n) texto.push(` Después, ${b2.t.cam.nombre}, ${horas(b2)}.`); }
   $("coTexto").replaceChildren(...texto);
   const tabla = crear("div", "", "coRejilla"), dia = diaDe(diaCompara), ts = [...new Set(l.flatMap(t => delDia(t, dia).filter(esLuz).map(d => d.t)))].sort((a, b) => a - b);
   tabla.style.setProperty("--n", l.length || 1);
   if (ts.length) {
     tabla.append(crear("span"), ...l.map(t => { const b = boton(t.cam.nombre, () => abrirSpot(t)); if (!t.cam.deportes[s.nombre]) b.append(crear("small", "no es de " + enFrase(s.nombre))); return b; }));
     for (const h of ts) {
-      const c = l.map(t => { const d = t.horas.find(d => d.t === h); return { d, n: d ? nota(s, d, t.cam) : null }; }), v = c.map(x => x.n ? x.n * 1e4 + Math.round(fuerza(s, x.d) * (s.viento ? 1 : 10)) : 0), tope = Math.max(...v);
+      const c = l.map(t => { const d = t.horas.find(d => d.t === h); return { d, cam: t.cam, n: d ? nota(s, d, t.cam) : null }; }), v = c.map(x => x.n ? x.n * 1e4 + ventaja(s, x.d, x.cam) + Math.round(fuerza(s, x.d, x.cam) * (s.viento ? 1 : 10)) : 0), tope = Math.max(...v);
       tabla.append(crear("span", hora(h).slice(0, 2) + " h"), ...c.map(({ d, n }, i) => {
         if (n === null) return crear("span", "–", "coVacia");
         const x = crear("div", "", `coCelda n${n}${l.length > 1 && tope && v[i] === tope ? " gana" : ""}`), y = crear("b", s.viento ? Math.round(d.viento) : coma(d.olas) + " m"), g = s.viento ? d.dir : d.dirOlas;
-        if (num(g)) y.append(flecha(g)); x.append(y, crear("small", s.viento ? (num(d.racha) ? "racha " + Math.round(d.racha) : "nudos") : `cada ${Math.round(d.periodo)} s`));
+        if (num(g)) y.append(flecha(g)); x.append(y, crear("small", s.viento ? (num(d.racha) ? "racha " + Math.round(d.racha) : "nudos") : `cada ${Math.round(d.periodo)} s`)); if (s.viento && n && conOlas(d, l[i].cam)) x.append(crear("small", `olas ${coma(d.olas)} m`));
         x.setAttribute("role", "img"); x.setAttribute("aria-label", `${l[i].cam.nombre}, ${hora(h)}: ${NOTAS[n]}, ${s.viento ? nudos(d.viento) : `${coma(d.olas)} m cada ${Math.round(d.periodo)} s`}`); return x; }));
     }
   }
@@ -2849,7 +2868,7 @@ function abrirSpot(t) {
   if (d) txt.append(crear("p", `Ahora: ${num(d.viento) ? nudos(d.viento) + (num(d.dir) ? " " + punto(d.dir) : "") : "sin viento previsto"}${!c.laguna && num(d.olas) ? `, olas de ${coma(d.olas)} m` : ""}.`));
   arriba.append(txt); partes.push(arriba);
   const lista = crear("div", "", "fiRatos"); lista.append(crear("h3", t.hallado ? "Su mejor rato en cinco días" : "Su mejor rato en siete días"));
-  for (const s of DEPORTES) if (c.deportes[s.nombre]) { const f = mejorDe(t, s), l = crear("p"); l.append(crear("b", s.nombre), f ? crear("span", NOTAS[f.n], "chapa n" + f.n) : "", f?.n ? `${cuandoFranja(f).replaceAll(":00", "")} h · ${queHay(f, s)}` : f ? "ningún rato llega" : "sin datos"); lista.append(l); }
+  for (const s of DEPORTES) if (c.deportes[s.nombre]) { const f = mejorDe(t, s), l = crear("p"); l.append(crear("b", s.nombre), f ? crear("span", notaTxt(f, s), "chapa n" + f.n) : "", f?.n ? `${cuandoFranja(f).replaceAll(":00", "")} h · ${queHay(f, s)}` : f ? "ningún rato llega" : "sin datos"); lista.append(l); }
   partes.push(lista);
   if (c.sabe) partes.push(crear("p", c.sabe));
   for (const f of fallos(c.nombre)) partes.push(crear("p", f));
