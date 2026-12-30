@@ -613,7 +613,8 @@ const SPOTS = [
   { nombre: "Champis", zona: "El Campello", lat: 38.4159, lon: -.3904, mira: 115, deportes: { Wingfoil: [10, 200], Surf: 1, "SUP foil": 1 }, ideal: [10, 44], olaIdeal: [35, 110], sabe: "Más para olas, de levante o noreste. Para viento, cuando el noreste viene muy del norte y la Zofra se queda sin él. Entrada de piedra con erizos." },
   { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, resguardo: .4, deportes: { Wingfoil: [45, 135], Surf: 1, "SUP foil": 1 }, ideal: [45, 110], sabe: "Resguardada: se entra sin pasar mucha rompiente. La mejor con levante y olas. Para surf, solo algún día al año." },
   { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [300, 160] }, sabe: "En verano, térmicos que pueden soplar más de lo previsto. En invierno entra bien el noroeste." },
-  { nombre: "Paquebote", zona: "Dénia", lat: 38.8645, lon: .0236, mira: 35, deportes: { Surf: 1, "SUP foil": 1 }, surfCon: [150, 235], sabe: "En Les Marines, junto al espigón. Funciona con garbí." },
+  { nombre: "Paquebote", zona: "Dénia", lat: 38.8645, lon: .0236, mira: 35, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [20, 75], surfCon: [150, 235], sabe: "En Les Marines, junto al espigón. Para olas del noreste; el garbí las deja limpias." },
+  { nombre: "Oliva", zona: "Aigua Morta", lat: 38.8985, lon: -.0546, mira: 45, deportes: { Wingfoil: [20, 190] }, ideal: [130, 190], sabe: "De verano, con el térmico. Con sur entra algo más de ola que en Les Deveses." },
   { nombre: "Santa Pola", zona: "Playa Lisa", lat: 38.1889, lon: -.5878, mira: 180, sinOlas: 1, deportes: { Wingfoil: [50, 310] }, sabe: "Vale todo menos el norte, y nunca hay olas. Para cuando cerca del cabo no sopla." },
   { nombre: "La Marina", zona: "Elche", lat: 38.1309, lon: -.6383, mira: 95, deportes: { Wingfoil: [45, 215] }, ideal: [150, 215], sabe: "Con sur se forma más ola. Con levante puede haber rompiente fuerte en la orilla." },
   { nombre: "Punta dels Molins", zona: "Dénia", lat: 38.8608, lon: .0464, mira: 30, deportes: { Wingfoil: [265, 45] }, nuevo: 1, sabe: "Para poniente y noroeste de invierno." },
@@ -626,8 +627,8 @@ const SPOTS = [
 ];
 const DEPORTES = [
   { nombre: "Wingfoil", viento: { justo: 8, bien: 10 }, vientoMax: 30, vientoTierra: 0 }, // límites de Jorge: de 8 a 10 solo con la tabla grande, más de 30 con cuidado; una playa con viento de tierra no sale verde: se busca otra cercana que mire a otro lado
-  { nombre: "Surf", olas: .4, olasMax: 2.5, fuerza: { justo: 4.2, bien: 6 }, vientoMax: 13, vientoTierra: 22 },
-  { nombre: "SUP foil", olas: .4, olasMax: 1.5, fuerza: { justo: 2, bien: 3 }, vientoMax: 11, vientoTierra: 16 },
+  { nombre: "Surf", olas: .8, olasMax: 2.5, fuerza: { justo: 4.2, bien: 6 }, vientoMax: 13, vientoTierra: 22 },
+  { nombre: "SUP foil", olas: .6, olasMax: 1.5, fuerza: { justo: 2.4, bien: 4 }, vientoMax: 11, vientoTierra: 16 },
 ];
 
 for (const c of CAMARAS) if (c.youtube) {
@@ -1195,11 +1196,13 @@ function cambiarRopa() {
   const x = $("mar").querySelector(".puesto"), clave = escena ? ropa().join() + escena.modo : ""; if (!x || ropaPuesta === clave && x.childNodes.length) return; ropaPuesta = clave; x.innerHTML = vestir(SURICATO[escena.modo]);
 }
 let hoy = null, escena = null, ola = 0;
+// Siempre se buscan las olas: primero viento con olas, luego olas sin viento y, si no hay, viento a secas
+const gusto = f => f.s.viento ? conOlas(f.d, f.t.cam) ? 2 : 0 : 1;
 // El mejor deporte del día. Si empatan, el elegido en el mapa
 function planDeHoy() {
   const dia = tarjetas.some(t => delDia(t, diaDe(0)).some(esLuz)) ? 0 : 1, orden = [deporte, ...DEPORTES.filter(s => s !== deporte)];
   const planes = orden.flatMap(s => lugares().map(t => franja(s, t, diaDe(dia))).filter(Boolean).map(f => ({ ...f, s, dia })));
-  return planes.length ? planes.reduce((a, b) => b.n > a.n || b.s === a.s && conviene(b, b.s) > conviene(a, a.s) ? b : a) : null;
+  return planes.length ? planes.reduce((a, b) => b.n > a.n || b.n === a.n && (gusto(b) > gusto(a) || b.s === a.s && gusto(b) === gusto(a) && conviene(b, b.s) > conviene(a, a.s)) ? b : a) : null;
 }
 // Lo que hay ahora en su playa de siempre, según la previsión
 function pintarAhora() {
