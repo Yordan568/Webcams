@@ -912,7 +912,7 @@ function pintarAvance() {
   const con = todas.filter(f => f.n > 0 && (enSpots || !vistos.has(f.t.cam.zona) && vistos.add(f.t.cam.zona))).slice(0, enSpots ? 5 : 3);
   for (const f of con) {
     const { t, d } = f, b = document.createElement("button"), nombre = document.createElement("b"), color = document.createElement("span"), x = document.createElement("span");
-    nombre.append(t.cam.nombre + (enSpots ? ", " + t.cam.zona : ""));
+    nombre.append(t.cam.nombre + (enSpots && t.cam.zona !== t.cam.nombre ? ", " + t.cam.zona : ""));
     if (t.cam.nuevo) nombre.append(Object.assign(document.createElement("small"), { textContent: "Para probar" }));
     color.className = "notas"; x.className = "n" + f.n; x.textContent = `${NOTAS[f.n][0].toUpperCase() + NOTAS[f.n].slice(1)} ${tramoTxt(f)}`; color.append(x);
     b.type = "button"; b.className = "fila"; b.append(nombre, color);
@@ -1061,7 +1061,7 @@ function pintarPrevision(t, dia, cuando) {
   cuerpo.append(b);
 }
 function abrirPrevision(t, dia, cuando) {
-  $("prevNombre").textContent = t.cam.nombre + ", " + t.cam.zona;
+  $("prevNombre").textContent = t.cam.nombre + (t.cam.zona !== t.cam.nombre ? ", " + t.cam.zona : "");
   pintarPrevision(t, dia, cuando);
   prevision.showModal();
 }
@@ -1146,7 +1146,10 @@ function horasZona({ viento, agua, olas }, i) {
       return m && { nombre: f.nombre, ...Object.fromEntries(Object.keys(CAMPOS).map(c => [c, m[c].get(t)])) };
     }).filter(Boolean);
     const vientos = aires.map(({ nombre, v }) => ({ nombre, viento: v[0].get(t), dir: v[1].get(t), racha: v[2].get(t) })).filter(f => num(f.viento));
-    return { t, ...promedio(cada), fuentes: cada, vientos, viento: media(vientos.map(f => f.viento)), racha: media(vientos.map(f => f.racha).filter(num)),
+    // Algún modelo da rachas por debajo del viento medio, o no las da: la racha nunca baja del viento
+    for (const f of vientos) if (num(f.racha)) f.racha = Math.max(f.racha, f.viento);
+    const viento = media(vientos.map(f => f.viento)), racha = media(vientos.map(f => f.racha).filter(num));
+    return { t, ...promedio(cada), fuentes: cada, vientos, viento, racha: num(racha) ? Math.max(racha, viento) : racha,
       dir: mediaDir(vientos.filter(f => num(f.dir)).map(f => [f.dir, f.viento])), agua: a.get(t) };
   });
 }
