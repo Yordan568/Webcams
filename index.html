@@ -339,12 +339,13 @@
   #zonas .fuera { color:#c3d8e2; border-color:#ffffff40; }
   .portada header h1 { font-weight:700; letter-spacing:-.02em; text-shadow:0 1px 10px #00142866; } .portada header svg { filter:drop-shadow(0 1px 4px #00142866); }
   /* La portada: el cielo entero, el suricato en su ola y todo lo demás dentro del agua */
-  #resumen { width:100%; max-width:none; height:min(27vh,196px); margin:0 0 14px; border-radius:0; background:none !important; overflow:visible; }
+  #resumen { width:100%; max-width:none; height:min(27vh,196px); margin:0 0 20px; border-radius:0; background:none !important; overflow:visible; }
   #resumen .cielo, #resumen .nubes { display:none; }
   /* Lo más cercano a la Playa de San Juan: para navegar y para coger olas */
   #cercas { margin:6px 12px 0; max-width:560px; border-radius:24px; background:var(--card); border:1px solid #ffffff2e; box-shadow:inset 0 1px 0 #ffffff4d, 0 8px 24px #00142833; -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5); }
   #cercas button { width:100%; justify-content:flex-start; gap:13px; min-height:74px; padding:10px 16px; border-radius:24px; text-align:left; line-height:1.3; } #cercas button + button { border-top:1px solid #ffffff24; border-radius:0 0 24px 24px; } #cercas svg { flex:none; width:26px; height:26px; color:var(--accent); } #cercas button + button svg { color:#8fe3f5; }
   #cercas span { flex:1; min-width:0; } #cercas small { display:block; font-size:13px; color:var(--soft); } #cercas b { display:block; font-size:17px; font-weight:600; } #cercas b i { font-style:normal; font-weight:400; font-size:14px; color:var(--soft); white-space:nowrap; } #cercas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); }
+  #queSitio { position:absolute; left:12px; right:12px; bottom:-10px; text-align:center; font-size:13px; line-height:1.3; color:#eef7f9; text-shadow:0 1px 3px #0d2530; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* qué sitio y qué hora dibuja la escena */
   #resumenTexto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   #mar { bottom:-1px; } #solHoy { display:none; }
   /* El día en una ola */
@@ -374,7 +375,7 @@
 </header>
 <section id="vInicio" hidden>
 <div id="cercas" hidden></div>
-<button id="resumen" type="button" hidden><svg id="mar" viewBox="0 0 336 118" aria-hidden="true"></svg><span id="resumenTexto"></span><span id="solHoy"></span></button>
+<button id="resumen" type="button" hidden><svg id="mar" viewBox="0 0 336 118" aria-hidden="true"></svg><span id="resumenTexto"></span><span id="solHoy"></span><span id="queSitio" aria-hidden="true"></span></button>
 <button id="proximoTop" class="panel" type="button" hidden></button>
 <div id="ahora" class="panel" hidden></div>
 <div id="medido" class="panel"></div>
@@ -1381,6 +1382,7 @@ function pintarHoy() {
   const [sale, pone] = solDe(diaDe(p.dia)); $("solHoy").textContent = `Amanece ${sale} · Anochece ${pone}`;
   const sinViento = !lugares().some(t => t.horas.some(d => num(d.viento))); // sin dato de viento no se puede decir que no llega
   $("resumenTexto").textContent = p.n ? `${dia}, ${enFrase(p.s.nombre)}: ${notaTxt(p, p.s)} en ${p.t.cam.nombre}, ${tramoTxt(p)} ›` : sinViento ? `${dia}, sin olas, y falta la previsión del viento ›` : `${dia}, a descansar: ${conjunto === "spots" ? "ningún spot" : "ninguna playa"} llega ›`;
+  $("queSitio").textContent = `${p.t.cam.nombre}, ${p.d.t <= Date.now() / 1000 ? "ahora" : `${dia.toLowerCase()} a ${+hora(p.d.t).slice(0, 2) === 1 ? "la" : "las"} ${+hora(p.d.t).slice(0, 2)} h`}`;
   // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
   escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 2.5 + (p.d.olas || .2) * 9), cada: Math.max(2.5, p.d.periodo || 4), viento: p.d.viento || 0 };
   const mar = $("mar");
