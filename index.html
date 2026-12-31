@@ -200,6 +200,7 @@
   .datos dt { margin-top:8px; font-size:13px; color:var(--soft); } .datos dd { margin:0; }
   @media (prefers-reduced-motion:reduce) { .meses path { animation:none; } }
   .principal { width:100%; margin-top:16px; border-radius:22px; background:var(--accent); color:#0d2530; font-weight:600; }
+  #moBarras label { display:grid; grid-template-columns:1fr auto; margin-top:12px; font-size:15px; } #moBarras b { font-variant-numeric:tabular-nums; } #moBarras input { grid-column:1/-1; width:100%; height:44px; margin:0; accent-color:var(--accent); } #moBase { margin-top:14px; } #aModelos { display:block; margin:4px 12px 10px; } #aModelos[hidden] { display:none; }
   .borde { padding:0 16px; border:1px solid var(--line); border-radius:22px; }
   .sesion { display:flex; align-items:flex-start; gap:8px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.4; }
   .sesion > div:first-child { flex:1; min-width:0; }
@@ -426,6 +427,7 @@
 <section id="vOlas" hidden>
   <div id="modos" class="deportes"><button type="button" data-m="olas">Olas</button><button type="button" data-m="viento">Viento</button></div>
   <p class="nota">Promedio de varias fuentes, zona por zona. Toca un día para ver el detalle.</p>
+  <button type="button" id="aModelos" class="borde" data-de="viento">Cuánto cuenta cada modelo</button>
   <div id="zonas"></div>
   <ul class="claves" data-de="olas" aria-label="Qué significa cada marca"><li class="k1">De 6 a 8 s</li><li class="k2">Más de 8 s</li><li class="kf">Entra de frente</li><li class="k0">Apagado: viene de tierra</li></ul>
   <ul class="claves" data-de="viento" aria-label="Qué significa cada marca"><li class="k1">Wingfoil justo</li><li class="k2">Wingfoil bien</li><li class="kt">A trazos: de tierra, busca otra costa</li></ul>
@@ -472,6 +474,13 @@
   <p id="coTexto" aria-live="polite"></p>
   <div id="coTabla"></div>
   <p class="nota">En color lleno, el mejor de cada hora. Con borde, también sirve: verde es bien y amarillo, justo. En gris no llega, o el viento o la ola no entran bien allí. Para navegar, a igual color gana el que tenga olas. Las flechas apuntan hacia donde va el viento o la ola.</p>
+</section>
+<section id="vModelos" hidden>
+  <div class="panel"><h2>Cuánto cuenta cada modelo</h2><p>La previsión de viento es una media de cuatro modelos. Aquí eliges cuánto pesa cada uno según el viento que haga.</p>
+    <div id="moTipos" class="deportes"></div><p id="moCuando"></p>
+    <div id="moBarras"></div>
+    <button type="button" id="moBase" class="borde">Volver a los valores de partida</button><p id="moAviso" role="status"></p></div>
+  <p class="nota">Al mover una barra, las demás se ajustan para que siempre sumen 100. Se guarda solo en este móvil y no gasta más consultas. El modelo francés usa AROME los dos primeros días, más o menos, y después ARPEGE, menos fino, hasta el cuarto; si un modelo no llega a un día, su parte se reparte entre los demás. Vale para la portada, Mi semana, los spots, el mapa y la tabla de viento. Las webcams siguen con una sola fuente y las olas, con la media a partes iguales.</p>
 </section>
 <section id="vDiario" hidden>
   <div id="dParecidos" class="panel" hidden></div>
@@ -786,6 +795,7 @@ const ICONO = {
   mapa:     svg('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'),
   play:     svg('<path d="M8 5.500v13l10-6.500z"/>'),
   pausa:    svg('<path d="M9 6v12M15 6v12"/>'),
+  ajustes:  svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/>'),
   diario:   svg('<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>'),
   ampliar:  svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   recargar: svg('<path d="M20 11.5a8 8 0 1 0-2.3 6.2M20 5v6.5h-6.5"/>'),
@@ -1160,7 +1170,7 @@ async function consultar() {
 const conPlus = (d, cam) => cam?.mas && d.viento >= 3 ? { ...d, viento: d.viento + cam.mas, racha: num(d.racha) ? d.racha + cam.mas : d.racha } : d;
 async function tiempo() {
   pedido = Date.now();
-  // Las webcams usan una sola fuente; los spots, la media de los cuatro modelos, igual que la tabla por zonas
+  // Las webcams usan una sola fuente; los spots, la media de los cuatro modelos con sus pesos, igual que la tabla por zonas
   const [{ cuando, viento, olas }, r] = await Promise.all([consultar(), pedirModelos([...SPOTS, ...RELLENO.map(t => t.cam)], "spots3", OCHO)]);
   if (!viento.length || !olas.length || !r.viento.some(v => v.length) || !r.olas.some(o => o.length)) pedido -= MEDIA_HORA - 300000; // si falta algo, se vuelve a pedir en 5 minutos
   let hay = false;
@@ -2653,11 +2663,47 @@ setInterval(alCorriente, 60000); document.addEventListener("visibilitychange", a
    Si una fuente tiene dos modelos, el segundo rellena las horas que le faltan al primero.
    En "viento", el segundo nombre solo se prueba si el primero no responde. */
 const FUENTES = [
-  { nombre: "Météo-France", modelos: ["meteofrance_wave"], viento: ["meteofrance_seamless"] },
-  { nombre: "ECMWF (europeo)", modelos: ["ecmwf_wam", "ecmwf_wam025"], viento: ["ecmwf_ifs", "ecmwf_ifs025"] },
-  { nombre: "NOAA (EE. UU.)", modelos: ["ncep_gfswave016", "ncep_gfswave025"], viento: ["ncep_gfs_seamless", "gfs_seamless"] },
-  { nombre: "DWD (alemán)", modelos: ["ewam", "gwam"], viento: ["dwd_icon_seamless", "icon_seamless"] },
+  { nombre: "Météo-France", modelos: ["meteofrance_wave"], aire: "AROME (francés)", viento: ["meteofrance_seamless"] },
+  { nombre: "ECMWF (europeo)", modelos: ["ecmwf_wam", "ecmwf_wam025"], aire: "ECMWF IFS (europeo)", viento: ["ecmwf_ifs", "ecmwf_ifs025"] },
+  { nombre: "NOAA (EE. UU.)", modelos: ["ncep_gfswave016", "ncep_gfswave025"], aire: "GFS (EE. UU.)", viento: ["ncep_gfs_seamless", "gfs_seamless"] },
+  { nombre: "DWD (alemán)", modelos: ["ewam", "gwam"], aire: "ICON (alemán)", viento: ["dwd_icon_seamless", "icon_seamless"] },
 ];
+/* Cuánto cuenta cada modelo en el viento, en porcentaje y en el orden de FUENTES (AROME, ECMWF, GFS, ICON), según el tipo de viento.
+   Los de partida salen de lo que prefiere Jorge (31-12-2026); se cambian en "Ajustes de la previsión" y se guardan en el navegador.
+   Si a una hora falta un modelo, su parte se reparte entre los demás. Las olas siguen en promedio a partes iguales */
+const TIPOS_VIENTO = {
+  general: { nombre: "General", pesos: [20, 30, 30, 20], cuando: "Para todo el viento que no sea térmico del sur ni levante: poniente, norte, tramontana, lebeche fuerte…" },
+  termico: { nombre: "Térmico sur", pesos: [30, 25, 25, 20], cuando: "De marzo a octubre, de 11 a 19 h, con viento del sureste al suroeste de hasta 20 nudos." },
+  levante: { nombre: "Levante", pesos: [20, 25, 25, 30], cuando: "Con viento del nordeste al este-sureste, a cualquier hora y en cualquier época." },
+};
+const pesosDe = () => {
+  const g = leer("pesos", null) || {};
+  return Object.fromEntries(Object.entries(TIPOS_VIENTO).map(([k, x]) => [k, Array.isArray(g[k]) && g[k].length === FUENTES.length && g[k].every(v => num(v) && v >= 0) && g[k].some(v => v > 0) ? g[k] : [...x.pesos]]));
+};
+let pesos = null; // se leen al hacer la primera media
+const MES_HORA = new Intl.DateTimeFormat("en-GB", { month: "numeric", hour: "numeric", hourCycle: "h23", timeZone: "Europe/Madrid" }), mesHora = new Map();
+function tipoDeViento(t, dir, nudos) {
+  if (!num(dir)) return "general";
+  if (dir >= 35 && dir < 113) return "levante";
+  if (dir < 113 || dir > 235 || nudos > 20) return "general";
+  if (!mesHora.has(t)) { const x = Object.fromEntries(MES_HORA.formatToParts(t * 1000).map(p => [p.type, +p.value])); mesHora.set(t, x.month >= 3 && x.month <= 10 && x.hour >= 11 && x.hour < 19); }
+  return mesHora.get(t) ? "termico" : "general";
+}
+// Media de los modelos que hay a esa hora; con todos los que quedan a cero, a partes iguales
+function mezclar(vientos, w) {
+  if (!vientos.some(f => w[f.n] > 0)) w = w.map(() => 1);
+  const suma = c => { const a = vientos.filter(f => num(f[c]) && w[f.n] > 0), k = a.reduce((s, f) => s + w[f.n], 0); return k ? a.reduce((s, f) => s + f[c] * w[f.n], 0) / k : undefined; };
+  return { viento: suma("viento"), racha: suma("racha"), dir: mediaDir(vientos.filter(f => num(f.dir)).map(f => [f.dir, f.viento * w[f.n]])) };
+}
+// Primero la media general, para saber de qué viento se trata, y luego la de ese tipo
+function mediaViento(t, vientos) {
+  if (!vientos.length) return {};
+  pesos ||= pesosDe();
+  const g = mezclar(vientos, pesos.general), tipo = tipoDeViento(t, g.dir, g.viento), m = tipo === "general" ? g : mezclar(vientos, pesos[tipo]);
+  const k = vientos.reduce((s, f) => s + pesos[tipo][f.n], 0);
+  for (const f of vientos) f.peso = k ? pesos[tipo][f.n] / k : 1 / vientos.length;
+  return { ...m, tipo };
+}
 // Puntos en mar abierto, a pocos kilómetros de la costa; "mira" es hacia dónde da la costa, aproximado;
 // "abre" son los grados a cada lado por los que entran olas (90 si no se pone): más en un cabo con playas a los dos lados
 const ZONAS = [
@@ -2725,19 +2771,18 @@ function horasZona({ viento, agua, olas }, i, pasadas) {
     // Un modelo sin mar en ese punto devuelve todo vacío o todo cero: no cuenta
     return altos?.some(v => v > 0) ? Object.fromEntries(Object.entries(CAMPOS).map(([c, n]) => [c, serie(h, n)])) : null;
   }).filter(Boolean) }));
-  const aires = FUENTES.map((f, n) => ({ nombre: f.nombre, v: ["wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"].map(c => serie(viento[n]?.[i], c)) })), a = serie(agua[i], "sea_surface_temperature");
+  const aires = FUENTES.map((f, n) => ({ n, nombre: f.aire.split(" (")[0], v: ["wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"].map(c => serie(viento[n]?.[i], c)) })), a = serie(agua[i], "sea_surface_temperature");
   const horas = [...new Set([...olas.flatMap(o => o[i]?.time || []), ...viento.flatMap(v => v[i]?.time || [])])].sort((x, y) => x - y);
   return horas.filter(t => pasadas || FECHA.format(t * 1000) >= diaDe(0)).map(t => {
     const cada = fuentes.map(f => {
       const m = f.modelos.find(m => num(m.olas.get(t)));
       return m && { nombre: f.nombre, ...Object.fromEntries(Object.keys(CAMPOS).map(c => [c, m[c].get(t)])) };
     }).filter(Boolean);
-    const vientos = aires.map(({ nombre, v }) => ({ nombre, viento: v[0].get(t), dir: v[1].get(t), racha: v[2].get(t) })).filter(f => num(f.viento));
+    const vientos = aires.map(({ n, nombre, v }) => ({ n, nombre, viento: v[0].get(t), dir: v[1].get(t), racha: v[2].get(t) })).filter(f => num(f.viento));
     // Algún modelo da rachas por debajo del viento medio, o no las da: la racha nunca baja del viento
     for (const f of vientos) if (num(f.racha)) f.racha = Math.max(f.racha, f.viento);
-    const viento = media(vientos.map(f => f.viento)), racha = media(vientos.map(f => f.racha).filter(num));
-    return { t, ...promedio(cada), fuentes: cada, vientos, viento, racha: num(racha) ? Math.max(racha, viento) : racha,
-      dir: mediaDir(vientos.filter(f => num(f.dir)).map(f => [f.dir, f.viento])), agua: a.get(t) };
+    const { viento, racha, dir, tipo } = mediaViento(t, vientos);
+    return { t, ...promedio(cada), fuentes: cada, vientos, viento, racha: num(racha) ? Math.max(racha, viento) : racha, dir, tipo, agua: a.get(t) };
   });
 }
 let modo = leer("tabla", "olas") === "viento" ? "viento" : "olas"; // qué enseña la tabla; se recuerda
@@ -2832,10 +2877,11 @@ function pintarZona() {
       r.className = clase; c.scope = "row"; c.textContent = nombre; r.append(c);
       for (const x of aire ? [Math.round(f.viento), num(f.racha) ? Math.round(f.racha) : "–", de]
         : [metros(f.olas), num(f.periodo) ? Math.round(f.periodo) + " s" : "–", de, num(f.fondo) ? metros(f.fondo) : "–"]) r.insertCell().textContent = x;
+      if (aire) r.insertCell().textContent = num(f.peso) ? Math.round(f.peso * 100) + " %" : "";
       if (num(dir)) r.cells[3].append(flecha(dir));
     };
     tabla.className = "fuentes";
-    tabla.innerHTML = "<tr>" + ["Fuente", ...(aire ? ["Nudos", "Rachas", "Del"] : ["Olas", "Cada", "Del", "Fondo"])].map(t => `<th>${t}</th>`).join("") + "</tr>";
+    tabla.innerHTML = "<tr>" + ["Fuente", ...(aire ? ["Nudos", "Rachas", "Del", "Peso"] : ["Olas", "Cada", "Del", "Fondo"])].map(t => `<th>${t}</th>`).join("") + "</tr>";
     if (lista.length) fila("Promedio", d, "media");
     for (const f of lista) fila(f.nombre, f, "");
     const linea = [num(d.racha) && `Rachas de ${nudos(d.racha)}`, num(d.agua) && `Agua a ${Math.round(d.agua)} °C`,
@@ -2845,7 +2891,7 @@ function pintarZona() {
       : `Las fuentes no coinciden: entre ${aire ? Math.round(min) : metros(min)} y ${aire ? nudos(max) : metros(max)}.`;
     const llega = aire ? deTierra(d, z.cam) ? otraCosta(d, z.cam) : ""
       : ["Las olas vienen del lado de tierra: a la playa apenas llegan.", "Las olas entran de lado.", "Las olas entran de frente."][entrada(d, z.cam)];
-    return [...[llega, linea && linea + "."].filter(Boolean).map(parrafo), tabla, parrafo(acuerdo)];
+    return [...[llega, linea && linea + "."].filter(Boolean).map(parrafo), tabla, parrafo(acuerdo + (aire && valores.length ? ` Pesos: ${TIPOS_VIENTO[d.tipo].nombre.toLowerCase()}.` : ""))];
   }, modo === "viento");
 }
 async function abrirZonas() {
@@ -2858,7 +2904,7 @@ async function abrirZonas() {
   if (!r.viento.some(v => v.length)) pedidoZonas -= MEDIA_HORA - 300000; // sin viento, se vuelve a pedir en 5 minutos
   zonas = ZONAS.map((cam, i) => ({ cam, horas: horasZona(r, i) }));
   if (antes) zonaElegida = { z: zonas[antes[0]], n: antes[1] };
-  pintarZonas();
+  pintarZonas(); if (zonaElegida) pintarZona();
   pintarParecidos();
   datosMapa();
 }
@@ -3697,8 +3743,42 @@ function pintarSemana() {
 }
 for (const b of $("seModos").children) b.onclick = () => { modoSemana = b.dataset.m; guardar("modoSemana", modoSemana); pintarSemana(); };
 
+/* ----- Ajustes de la previsión: cuánto cuenta cada modelo en el viento ----- */
+let tipoModelos = "general", rehacer = 0;
+// Reparte lo que queda hasta 100 entre los demás, en la proporción que tenían, sin decimales
+function repartir(base, i, valor) {
+  const otros = base.reduce((s, v, n) => n === i ? s : s + v, 0), queda = 100 - valor;
+  const r = base.map((v, n) => n === i ? valor : otros ? v / otros * queda : queda / (base.length - 1)), e = r.map(Math.floor);
+  const falta = 100 - e.reduce((a, b) => a + b, 0);
+  r.map((v, n) => [v - e[n], n]).filter(([, n]) => n !== i).sort((a, b) => b[0] - a[0]).slice(0, falta).forEach(([, n]) => e[n]++);
+  return e;
+}
+function pintarModelos() {
+  pesos ||= pesosDe();
+  const ver = () => filas.forEach(({ barra, cifra }, n) => { const v = pesos[tipoModelos][n]; barra.value = v; barra.setAttribute("aria-valuetext", v + " %"); cifra.textContent = v + " %"; });
+  // La proporción de las demás se toma al empezar a mover: así no se pierde si se lleva una barra al 100 y se vuelve
+  const filas = FUENTES.map((f, n) => {
+    const l = crear("label"), barra = crear("input"), cifra = crear("b"); let base = null;
+    barra.type = "range"; barra.min = 0; barra.max = 100; barra.step = 5;
+    barra.oninput = () => { base ||= [...pesos[tipoModelos]]; pesos[tipoModelos] = repartir(base, n, +barra.value); ver(); cambiarPesos(); };
+    barra.onchange = () => { base = null; };
+    l.append(crear("span", f.aire), cifra, barra); return { l, barra, cifra };
+  });
+  $("moTipos").replaceChildren(...Object.entries(TIPOS_VIENTO).map(([k, x]) => { const b = crear("button", x.nombre); b.type = "button"; b.setAttribute("aria-pressed", k === tipoModelos); b.onclick = () => { tipoModelos = k; pintarModelos(); }; return b; }));
+  $("moCuando").textContent = TIPOS_VIENTO[tipoModelos].cuando;
+  $("moBarras").replaceChildren(...FUENTES.map((f, n) => n).sort((a, b) => ORDEN_MODELOS.indexOf(a) - ORDEN_MODELOS.indexOf(b)).map(n => filas[n].l)); ver();
+}
+const ORDEN_MODELOS = [1, 2, 0, 3]; // ECMWF, GFS, AROME, ICON
+// Con los datos ya guardados se vuelve a hacer la media, un momento después de soltar
+function cambiarPesos(aviso = "Guardado.") {
+  guardar("pesos", pesos); $("moAviso").textContent = aviso; clearTimeout(rehacer);
+  rehacer = setTimeout(() => { tiempo(); if (zonas) { pedidoZonas = 0; abrirZonas(); } }, 700);
+}
+$("moBase").onclick = () => { pesos = Object.fromEntries(Object.entries(TIPOS_VIENTO).map(([k, x]) => [k, [...x.pesos]])); pintarModelos(); cambiarPesos("Los tres tipos de viento vuelven a los valores de partida."); };
+$("aModelos").onclick = () => ir("modelos");
+
 /* ----- Menú y apartados. La página se abre en las cámaras; el botón de atrás del móvil vuelve al apartado anterior ----- */
-const VISTAS = { inicio: ["vInicio", "Página principal", "Suricast", "inicio"], semana: ["vSemana", "Mi semana", "Mi semana", "semana"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], mar3d: ["vMar3d", "El mar en 3D", "El mar en 3D", "mar3d"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"] };
+const VISTAS = { inicio: ["vInicio", "Página principal", "Suricast", "inicio"], semana: ["vSemana", "Mi semana", "Mi semana", "semana"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], mar3d: ["vMar3d", "El mar en 3D", "El mar en 3D", "mar3d"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"], modelos: ["vModelos", "Ajustes de la previsión", "Ajustes", "ajustes"] };
 let vista = "", bajada = 0; // bajada: por dónde ibas en la lista de cámaras
 function mostrar(v) {
   if (!VISTAS[v]) v = "inicio";
@@ -3711,6 +3791,7 @@ function mostrar(v) {
   for (const b of $("menu").children) b.toggleAttribute("aria-current", false), b.dataset.v === v && b.setAttribute("aria-current", "page");
   if (v === "olas") abrirZonas();
   if (v === "diario") abrirDiario();
+  if (v === "modelos") pintarModelos();
   if (v === "spots") pintarSpots();
   if (v === "semana") pintarSemana();
   if (v === "comparar") pintarComparar();
