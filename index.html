@@ -2462,7 +2462,8 @@ const ZONAS = [
   { nombre: "Benidorm", lat: 38.49, lon: -.13, mira: 160 },
   { nombre: "El Campello", lat: 38.42, lon: -.36, mira: 110 }, // el cabo le tapa parte del suroeste; dos de las cuatro fuentes ya lo distinguen del Cabo de Huertas
   { nombre: "Cabo de Huertas", lat: 38.34, lon: -.39, mira: 120 },
-  { nombre: "Santa Pola y Torrevieja", lat: 38.08, lon: -.5, mira: 100 },
+  { nombre: "Santa Pola", lat: 38.15, lon: -.56, mira: 165, abre: 60 }, // bahía: entran del este-sureste al suroeste, como en la webcam de la Gran Playa (LLEGADA)
+  { nombre: "Torrevieja", lat: 38, lon: -.6, mira: 95 },
   { nombre: "La Manga", lat: 37.68, lon: -.62, mira: 80 },
   { nombre: "Cabo de Gata", lat: 36.68, lon: -2.12, mira: 170, abre: 115 },
 ];
@@ -2666,7 +2667,8 @@ const esSesion = s => s && typeof s === "object" && s.id && typeof s.sitio === "
   && BASE.some(d => d.nombre === s.deporte) && s.cam && typeof s.cam.nombre === "string" && num(s.cam.lat) && num(s.cam.lon);
 // Nombres de las primeras sesiones y copias (diciembre de 2026)
 const ANTIGUOS = { Windfoil: "Wingfoil", "Surf foil": "SUP foil" };
-const alDia = s => { const sitio = SPOTS_ANTES[String(s?.sitio).slice(5)]; return s && { ...s, deporte: ANTIGUOS[s.deporte] || s.deporte, ...(sitio && s.sitio.startsWith("spot|") ? { sitio: "spot|" + sitio, cam: { ...s.cam, nombre: sitio } } : {}) }; };
+const ZONAS_ANTES = { "Benidorm y Campello": "Benidorm", "Santa Pola y Torrevieja": "Torrevieja" };
+const alDia = s => { const tipo = String(s?.sitio).slice(0, 5), sitio = ({ "spot|": SPOTS_ANTES, "zona|": ZONAS_ANTES })[tipo]?.[s.sitio.slice(5)]; return s && { ...s, deporte: ANTIGUOS[s.deporte] || s.deporte, ...(sitio ? { sitio: tipo + sitio, cam: { ...s.cam, nombre: sitio } } : {}) }; };
 const leerDiario = () => [].concat(leer("diario", [])).map(alDia).filter(esSesion);
 let diario = leerDiario();
 const LUGARES = [...SPOTS.map(c => ["spot|" + c.nombre, c]), ...tarjetas.map(t => [clave(t.cam), t.cam]), ...ZONAS.map(z => ["zona|" + z.nombre, z])];
