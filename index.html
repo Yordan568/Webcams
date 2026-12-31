@@ -678,7 +678,8 @@ const CAMARAS = [
 ];
 
 /* ----- Límites del color de cada deporte: cámbialos aquí y cambia toda la página -----
-   viento y vientoMax en nudos (de mar o lateral); vientoTierra: máximo si sopla de tierra.
+   viento y vientoMax en nudos (de mar o lateral); vientoTierra: máximo si sopla de tierra; vientoMar: máximo si entra de mar
+   (onshore), que para surf y SUP foil estropea la ola; lo pidió Jorge y el número es una estimación.
    fuerza = metros x segundos entre olas: 0,5 m cada 5 s son 2,5. Alturas en metros.
    "justo" es el mínimo para el amarillo y "bien", para el verde. Lo que pasa de un máximo se queda en amarillo. */
 /* ===== SPOTS: los sitios a los que se va, tengan webcam o no. Para añadir uno, copia una línea =====
@@ -717,8 +718,8 @@ const SPOTS = [
 ];
 const DEPORTES = [
   { nombre: "Wingfoil", viento: { justo: 8, bien: 10 }, vientoMax: 30, vientoTierra: 0 }, // límites de Jorge: de 8 a 10 solo con la tabla grande, más de 30 con cuidado; una playa con viento de tierra no sale verde: se busca otra cercana que mire a otro lado
-  { nombre: "Surf", olas: .8, olasMax: 2.5, fuerza: { justo: 4.2, bien: 6 }, vientoMax: 13, vientoTierra: 22 },
-  { nombre: "SUP foil", olas: .6, olasMax: 1.5, fuerza: { justo: 2.4, bien: 4 }, vientoMax: 11, vientoTierra: 16 },
+  { nombre: "Surf", olas: .8, olasMax: 2.5, fuerza: { justo: 4.2, bien: 6 }, vientoMax: 13, vientoTierra: 22, vientoMar: 6 },
+  { nombre: "SUP foil", olas: .6, olasMax: 1.5, fuerza: { justo: 2.4, bien: 4 }, vientoMax: 11, vientoTierra: 16, vientoMar: 6 },
 ];
 
 for (const c of CAMARAS) if (c.youtube) {
@@ -1072,7 +1073,7 @@ function nota(s, d, cam) {
     if (olas > s.olasMax || entrada(d, cam) === 0) n = Math.min(n, !ZONAS.includes(cam) && entrada(d, cam) === 0 ? 0 : 1); // en una playa, si no entran no hay ola; en una zona entera puede haber otra que mire a ellas
   }
   // En una zona entera el viento de tierra no resta para el wingfoil: se busca una playa cercana que mire a otro lado
-  if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && (arco || ZONAS.includes(cam))) ? s.vientoTierra : s.vientoMax)) n = Math.min(n, 1);
+  if (d.viento > (tipoViento(d, cam) === "de tierra" && !(s.viento && (arco || ZONAS.includes(cam))) ? s.vientoTierra : tipoViento(d, cam) === "de mar" ? Math.min(s.vientoMar ?? s.vientoMax, s.vientoMax) : s.vientoMax)) n = Math.min(n, 1);
   return n;
 }
 function notas(d, cam) {
@@ -1178,9 +1179,12 @@ const fuerza = (s, d, cam) => s.viento ? d.viento : d.periodo * (cam && LLEGADA[
 // Para navegar, con olas siempre es mejor: cuentan desde 0,6 m si entran. Día top: viento del bueno para ese sitio y olas o mar de fondo
 const conOlas = (d, cam) => !cam.laguna && num(d.olas) && d.olas >= .6 && entrada(d, cam) !== 0 && !cam.sinOlas;
 const esIdeal = (d, cam) => !!cam.ideal && num(d.dir) && enArco(d.dir, cam.ideal);
-const esTop = (s, d, cam, n) => !!s.viento && n === 2 && esIdeal(d, cam) && conOlas(d, cam) && (d.olas >= .8 || d.fondo >= .5);
+// En surf y SUP foil: olas de frente con bastante más fuerza que la de "bien" y limpias, con viento de tierra o casi sin él
+const limpio = (s, d, cam) => num(d.viento) && (d.viento <= s.vientoMar || tipoViento(d, cam) === "de tierra");
+const esTop = (s, d, cam, n) => n === 2 && (s.viento ? esIdeal(d, cam) && conOlas(d, cam) && (d.olas >= .8 || d.fondo >= .5)
+  : !!cam.deportes && limpio(s, d, cam) && entrada(d, cam) === 2 && fuerza(s, d, cam) >= s.fuerza.bien * 1.3);
 const ventaja = (s, d, cam) => !cam.deportes ? 0 : s.viento ? (conOlas(d, cam) ? 400 : 0) + (esIdeal(d, cam) ? 500 : 0)
-  : (cam.olaIdeal && num(d.dirOlas) && enArco(d.dirOlas, cam.olaIdeal) ? 500 : 0) + (cam.surfCon && num(d.dir) && enArco(d.dir, cam.surfCon) ? 500 : 0);
+  : (cam.olaIdeal && num(d.dirOlas) && enArco(d.dirOlas, cam.olaIdeal) ? 500 : 0) + (cam.surfCon && num(d.dir) && enArco(d.dir, cam.surfCon) ? 500 : 0) + (limpio(s, d, cam) ? 400 : tipoViento(d, cam) === "de mar" ? -400 : 0);
 // A igual color se propone antes lo cercano a la zona de siempre: cada 5 km pesan como dos horas menos de viento
 const conviene = (f, s = deporte) => f ? puntos(f, s) - (f.n && f.t.cam.deportes ? lejos(f.t.cam, SPOTS[0]) * 40 : 0) : -1;
 // La mejor franja de luz de un día: las horas seguidas con el mejor color, la más larga
@@ -1365,13 +1369,16 @@ function pintarAhora() {
   l.append(dato(dia ? "Anochece" : "Amanece", dia ? pone : sale));
   caja.replaceChildren(crear("h2", "Ahora en " + t.cam.zona), l);
 }
-// El primer día top de la semana, solo si lo hay
+// Con olas, el viento también cuenta: de tierra las deja limpias y de mar las estropea
+const aireTxt = (f, s) => s.viento || !num(f.d.viento) ? "" : `, con ${nudos(f.d.viento)}${tipoViento(f.d, f.t.cam) ? " " + (tipoViento(f.d, f.t.cam) === "lateral" ? "de lado" : tipoViento(f.d, f.t.cam)) : ""}`;
+// El primer día top de la semana, solo si lo hay, y para qué deporte. Si hay más de uno ese día, manda el orden de DEPORTES
 function pintarTop() {
-  const s = DEPORTES.find(s => s.viento), b = $("proximoTop"); let mejor = null;
-  for (let n = 0; n < 7 && !mejor; n++) mejor = SITIOS.map(t => franja(s, t, diaDe(n))).filter(f => f && esTop(s, f.d, f.t.cam, f.n)).map(f => ({ ...f, dia: n })).sort((a, b) => conviene(b, s) - conviene(a, s))[0] || null;
-  b.hidden = !mejor; if (!mejor) return;
-  const cuando = ["Hoy", "Mañana"][mejor.dia] || "El " + DIA.format(Date.now() + mejor.dia * 86400000);
-  b.replaceChildren(crear("span", "día top", "chapa n2"), crear("span", `${cuando} en ${mejor.t.cam.nombre}, ${tramoTxt(mejor).replaceAll(":00", "")} h: ${queHay(mejor, s)}`)); b.onclick = () => abrirPrevision(mejor.t, mejor.dia, mejor.d.t);
+  const b = $("proximoTop"); let l = [], dia = -1;
+  while (++dia < 7 && !l.length) l = DEPORTES.map(s => SITIOS.map(t => franja(s, t, diaDe(dia))).filter(f => f && esTop(s, f.d, f.t.cam, f.n)).map(f => ({ ...f, s, dia })).sort((a, b) => conviene(b, s) - conviene(a, s))[0]).filter(Boolean);
+  b.hidden = !l.length; if (!l.length) return;
+  const [m, ...mas] = l, cuando = ["Hoy", "Mañana"][m.dia] || "El " + DIA.format(Date.now() + m.dia * 86400000), igual = mas.filter(f => f.t === m.t && !m.s.viento), otros = mas.filter(f => !igual.includes(f)), y = x => x.join(" y ");
+  const sitios = [...new Set(otros.map(f => f.t))].map(t => `${y(otros.filter(f => f.t === t).map(f => enFrase(f.s.nombre)))} en ${t.cam.nombre}`);
+  b.replaceChildren(crear("span", "día top", "chapa n2"), crear("span", `${cuando}, ${y([m, ...igual].map(f => enFrase(f.s.nombre)))} en ${m.t.cam.nombre}, de ${+hora(m.desde).slice(0, 2)} a ${+hora(m.hasta).slice(0, 2)} h: ${queHay(m, m.s)}${aireTxt(m, m.s)}${sitios.length ? `. También ${y(sitios)}` : ""}`)); b.onclick = () => abrirPrevision(m.t, m.dia, m.d.t);
 }
 function pintarHoy() {
   const resumen = $("resumen"), p = hoy = planDeHoy();
@@ -3594,7 +3601,7 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
     else { let k = 2, x; while (k < 7 && !(x = mejorDia(k))) k++; frase.textContent = "A descansar: ningún spot llega. " + (x ? `Lo próximo, el ${DIA.format(Date.now() + k * 86400000)}: ${enFrase(x.s.nombre)} en ${x.f.t.cam.nombre}.` : "Y en toda la semana tampoco."); }
     if (sinViento) frase.textContent = "Falta la previsión del viento, así que aún no se sabe si se podrá navegar. Se volverá a pedir sola." + (m ? ` De olas, ${enFrase(m.s.nombre)} en ${m.f.t.cam.nombre}.` : "");
     for (const s of DEPORTES) { const f = todo(s, 1), b = crear("button"), x = crear("span"); if (!f) continue; b.type = "button";
-      x.append(crear("b", f.n ? `${s.nombre} en ${f.t.cam.nombre}` : `${s.nombre}: no llega`), crear("small", f.n ? `De ${h(f.desde)} a ${h(f.hasta)} h: ${queHay(f, s)}` : `Lo que más se acerca, ${f.t.cam.nombre}: ${queHay(f, s)}`)); b.append(crear("i", notaTxt(f, s), "chapa n" + f.n), x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, 1, f.d.t); filas.append(b); }
+      x.append(crear("b", f.n ? `${s.nombre} en ${f.t.cam.nombre}` : `${s.nombre}: no llega`), crear("small", f.n ? `De ${h(f.desde)} a ${h(f.hasta)} h: ${queHay(f, s)}${aireTxt(f, s)}` : `Lo que más se acerca, ${f.t.cam.nombre}: ${queHay(f, s)}`)); b.append(crear("i", notaTxt(f, s), "chapa n" + f.n), x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, 1, f.d.t); filas.append(b); }
     for (const [n, q] of [["A las 10", 10], ["A las 13", 13], ["A las 16", 16]]) { const d = delDia(SITIOS[0], diaDe(1)).find(d => h(d.t) === q); if (!d) continue; const c = crear("div", n); c.append(crear("b", num(d.viento) ? `${nudos(d.viento)}${num(d.dir) ? " " + punto(d.dir) : ""}` : "–"), num(d.olas) ? `olas de ${coma(d.olas)} m` : ""); horas.append(c); }
     caja.replaceChildren(crear("h2", "Mañana, " + DIA.format(Date.now() + 864e5) + " " + +diaDe(1).slice(8)), frase, filas, crear("p", "En la Playa de San Juan"), horas);
   }
