@@ -3416,7 +3416,7 @@ function planEn(t, dia, wing) {
   const l = DEPORTES.filter(s => !!s.viento === wing).map(s => ({ s, f: franja(s, t, dia) })).filter(x => x.f?.n).sort((a, b) => b.f.n - a.f.n || b.f.horas - a.f.horas);
   if (!l.length) return null;
   const { f, s } = l[0], horas = delDia(t, dia).filter(d => d.t >= f.desde && d.t < f.hasta && esLuz(d)), q = d => calidadDe(wing, d, t.cam), d = horas.reduce((a, b) => q(b) > q(a) ? b : a), km = kmDe(t.cam), c = q(d) + (f.n === 2 ? .1 : 0);
-  return { ...f, s, d, km, c, total: entre01(c - Math.max(0, km - 5) * .0028), para: l.map(x => ({ s: x.s, n: x.f.n })) };
+  return { ...f, s, d, km, c, total: entre01(c - Math.max(0, km - 5) * .004), para: l.map(x => ({ s: x.s, n: x.f.n })) };
 }
 // El plan de un día: el recomendado y, si lo hay, otro que avisar
 function planDelDia(n, wing, libre) {
@@ -3447,7 +3447,7 @@ function pintarSemana() {
     l.type = "button"; l.append(crear("i")); l.setAttribute("aria-pressed", d.libre); l.onclick = () => { const x = Object.fromEntries(Object.entries(leer("libres", {}) || {}).filter(([k]) => k >= diaDe(0))); x[d.dia] = !d.libre; guardar("libres", x); pintarSemana(); $("seDias").children[d.i]?.querySelector(".seCab button").focus({ preventScroll: true }); };
     cab.append(h, l); caja.append(cab);
     if (m) {
-      const b = crear("button", "", "sePlan"), x = crear("span"), nombre = crear("strong", m.t.cam.nombre + " "); b.type = "button"; nombre.append(crear("small", kmTxt(m.km)));
+      const b = crear("button", "", "sePlan"), x = crear("span"), nombre = crear("strong", m.t.cam.nombre + " "); b.type = "button"; nombre.append(crear("small", kmTxt(m.km) + (m.t.cam.nuevo ? ", para probar" : "")));
       const para = wing ? "" : m.para.length > 1 && m.para[0].n !== m.para[1].n ? `Bien para ${dep(m.para[0])}, justo para ${dep(m.para[1])}` : `${m.n === 2 ? "Bien" : "Justo"} para ${m.para.map(dep).join(" y ")}`;
       x.append(nombre, crear("p", mayor(enHoras(m)) + ": " + datoTxt(m, wing))); if (para) x.append(crear("p", para));
       const pega = wing ? (num(m.d.dir) && racheado(m.d, m.t.cam) ? "Viento de tierra: vendrá racheado" : "") : pegaOlas(m.d, m.t.cam); if (pega) x.append(crear("p", pega, "pega"));
