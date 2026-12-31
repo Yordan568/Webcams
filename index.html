@@ -367,6 +367,9 @@
   .sePlan { width:100%; justify-content:flex-start; gap:14px; padding:6px 16px 14px; border-radius:0; background:none; text-align:left; line-height:1.35; } .sePlan > span { flex:1; min-width:0; } .sePlan strong { display:block; font-size:18px; font-weight:600; } .sePlan strong small { font-size:14px; font-weight:400; color:var(--soft); } .sePlan p { margin:2px 0 0; font-size:14px; } .sePlan .pega { color:var(--accent); font-size:13px; }
   .seBarras { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:9px; font-size:11px; color:var(--soft); } .seBarras i { display:block; height:5px; margin-bottom:4px; border-radius:3px; background:#ffffff26; overflow:hidden; } .seBarras i::before { content:""; display:block; width:var(--v); height:100%; border-radius:3px; background:#8fe3f5; }
   .seOtro { width:100%; justify-content:flex-start; gap:10px; min-height:48px; padding:8px 16px; border-radius:0; border-top:1px solid #ffffff24; background:#ffffff0d; text-align:left; font-size:13px; line-height:1.35; } .seOtro span { flex:1; min-width:0; } .seOtro u { text-decoration:none; font-size:20px; color:var(--soft); }
+  .sePie { display:flex; border-top:1px solid #ffffff24; } .sePie button { flex:1; min-height:44px; border-radius:0; background:none; font-size:14px; font-weight:600; color:var(--accent); } .sePie button + button { border-left:1px solid #ffffff24; } .seCam { gap:7px; } .seCam svg { width:19px; height:19px; }
+  .opFila { border-top:1px solid #ffffff24; } .opFila .seCam { min-height:44px; margin:-8px 16px 8px 98px; padding:0 14px 0 10px; border-radius:22px; background:#ffffff14; font-size:13px; line-height:1.25; text-align:left; }
+  #alternativas { min-height:min(60dvh,460px); } #alternativas header { align-items:center; gap:4px; position:sticky; top:-16px; z-index:1; margin:-16px -16px 0; padding:14px 16px 8px; background:var(--hondo); } #alternativas header div { flex:1; min-width:0; text-align:center; } #alternativas header h2 { font-size:17px; } #opAntes, #opDespues { width:44px; font-size:26px; line-height:1; } #alternativas header :disabled { opacity:.25; } #opCuerpo { margin:0 -16px; } #opCuerpo .sePlan { padding:14px 16px 16px; } #opCuerpo > p { padding:12px 16px; font-size:14px; border-top:1px solid #ffffff24; } #opCuerpo .sePlan p { font-size:14px; color:var(--text); } #opCuerpo .sePlan .pega { font-size:13px; color:var(--accent); }
   .seDia > p { margin:0; padding:2px 16px 16px; font-size:14px; color:var(--soft); }
   /* Mañana */
   #manana h2 { margin:0; font-size:17px; } #manana > p { margin:4px 0 0; font-size:14px; line-height:1.4; color:var(--soft); } #mnFilas { margin:10px -16px 0; } #mnFilas button { width:100%; justify-content:flex-start; gap:12px; min-height:62px; padding:8px 16px; border-radius:0; border-top:1px solid #ffffff24; text-align:left; line-height:1.3; } #mnFilas span { flex:1; min-width:0; } #mnFilas b { display:block; font-size:16px; font-weight:600; } #mnFilas small { display:block; font-size:13px; color:var(--soft); } #mnFilas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); } #mnFilas .chapa { font-style:normal; flex:none; min-width:46px; text-align:center; }
@@ -416,7 +419,7 @@
   <div id="seModos" class="deportes"><button type="button" data-m="wing">Wingfoil</button><button type="button" data-m="olas">Olas</button></div>
   <nav id="seTira" aria-label="Los siete días"></nav>
   <div id="seDias"></div>
-  <p class="nota">Cuanta más agua en el círculo, mejor el plan. En olas cuentan, por este orden, el periodo, lo limpias que salen y el tamaño; en wingfoil, el viento, que sea constante y que haya olas. Lo lejano resta. Solo horas de luz. En laborable se propone algo a 20 km como mucho y lo mejor de más lejos queda como aviso; en un día libre cuentan todos los spots. Kilómetros en línea recta desde la Playa de San Juan.</p>
+  <p class="nota">Cuanta más agua en el círculo, mejor el plan. En olas cuentan, por este orden, el periodo, lo limpias que salen y el tamaño; en wingfoil, el viento, que sea constante y que haya olas. Lo lejano resta. Toca un círculo de arriba para ver todas las opciones de ese día. Solo horas de luz. En laborable se propone algo a 20 km como mucho y lo mejor de más lejos queda como aviso; en un día libre cuentan todos los spots. Kilómetros en línea recta desde la Playa de San Juan.</p>
 </section>
 <section id="vOlas" hidden>
   <div id="modos" class="deportes"><button type="button" data-m="olas">Olas</button><button type="button" data-m="viento">Viento</button></div>
@@ -501,6 +504,10 @@
   <header><div style="flex:1"><h2 id="prevNombre"></h2><p>Previsión para la zona, no medición</p></div>
     <button class="cerrar" type="button">Cerrar</button></header>
   <div id="prevCuerpo"></div>
+</dialog>
+<dialog id="alternativas" class="hoja" aria-labelledby="opNombre">
+  <header><button id="opAntes" type="button" aria-label="Día anterior">‹</button><div><h2 id="opNombre" aria-live="polite"></h2><p id="opPie"></p></div><button id="opDespues" type="button" aria-label="Día siguiente">›</button><button class="cerrar" type="button">Cerrar</button></header>
+  <div id="opCuerpo"></div>
 </dialog>
 <dialog id="grande" aria-label="Cámara ampliada">
   <div id="grandeCaja"><p class="aviso" id="grandeAviso"></p>
@@ -3422,9 +3429,10 @@ function planEn(t, dia, wing) {
 function planDelDia(n, wing, libre) {
   const dia = diaDe(n), l = SITIOS.map(t => planEn(t, dia, wing)).filter(Boolean).sort((a, b) => b.total - a.total), cerca = l.filter(x => x.km <= CERCA);
   const m = (libre ? l : cerca)[0] || null, fuera = l.filter(x => x.km > CERCA && x !== m).sort((a, b) => b.c - a.c - (b.km - a.km) * .001)[0];
-  if (!m) return { m, otro: fuera && { x: fuera, que: "Si te mueves" } };
-  if (fuera && fuera.c > m.c + .05 && fuera.km > m.km) return { m, otro: { x: fuera, que: "Si te mueves, mejor" } };
-  return { m, otro: m.km > CERCA && cerca[0] ? { x: cerca[0], que: "Más cerca" } : null };
+  const todas = m ? [m, ...l.filter(x => x !== m)] : l; // las alternativas: primero el recomendado y luego por calidad y cercanía
+  if (!m) return { m, todas, otro: fuera && { x: fuera, que: "Si te mueves" } };
+  if (fuera && fuera.c > m.c + .05 && fuera.km > m.km) return { m, todas, otro: { x: fuera, que: "Si te mueves, mejor" } };
+  return { m, todas, otro: m.km > CERCA && cerca[0] ? { x: cerca[0], que: "Más cerca" } : null };
 }
 const esLibre = dia => leer("libres", {})?.[dia] ?? [0, 6].includes(new Date(dia + "T12:00Z").getUTCDay());
 const NIVEL = c => c >= .75 ? "muy bueno" : c >= .55 ? "bueno" : c >= .35 ? "normal" : "flojo";
@@ -3436,29 +3444,56 @@ function gota(x, wing, medida) {
   const y = 94 - x.total * 88, ola = (a, f) => `<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${y + f}${"q12.5 " + -a + " 25 0t25 0".repeat(1)}${"t25 0".repeat(6)}V100H0z"/></svg>`;
   g.innerHTML = ola(9, 0) + ola(-7, 3); const b = crear("b", wing ? String(Math.round(x.d.viento)) : coma(olaEn(x.d, x.t.cam))); if (medida) b.append(crear("small", wing ? "nudos" : "metros")); g.append(b); return g;
 }
+const enMayuscula = x => x[0].toUpperCase() + x.slice(1), nombreDep = p => p.s.nombre.replace("Surf", "surf");
+// Un spot con su círculo, sus datos y sus barras; al tocarlo, su previsión hora a hora
+function filaPlan(m, n, wing) {
+  const b = crear("button", "", "sePlan"), x = crear("span"), nombre = crear("strong", m.t.cam.nombre + " "); b.type = "button"; nombre.append(crear("small", kmTxt(m.km) + (m.t.cam.nuevo ? ", para probar" : "")));
+  const para = wing ? "" : m.para.length > 1 && m.para[0].n !== m.para[1].n ? `Bien para ${nombreDep(m.para[0])}, justo para ${nombreDep(m.para[1])}` : `${m.n === 2 ? "Bien" : "Justo"} para ${m.para.map(nombreDep).join(" y ")}`;
+  x.append(nombre, crear("p", enMayuscula(enHoras(m)) + ": " + datoTxt(m, wing))); if (para) x.append(crear("p", para));
+  const pega = wing ? (num(m.d.dir) && racheado(m.d, m.t.cam) ? "Viento de tierra: vendrá racheado" : "") : pegaOlas(m.d, m.t.cam); if (pega) x.append(crear("p", pega, "pega"));
+  const barras = crear("div", "", "seBarras"); for (const [q, v] of [...partesDe(wing, m.d, m.t.cam), ["Cerca", entre01(1 - Math.max(0, m.km - 5) / 110)]]) { const c = crear("div"), i = crear("i"); i.style.setProperty("--v", Math.round(v * 100) + "%"); c.append(i, q); barras.append(c); }
+  x.append(barras); b.append(gota(m, wing, true), x); b.onclick = () => abrirPrevision(m.t, n, m.d.t);
+  return b;
+}
+// La webcam más cercana a un spot, si la hay a menos de 8 km. Al volver atrás se vuelve a la misma ventana
+function verCam(t, corto) {
+  const [km, cam] = tarjetas.map(x => [lejos(x.cam, t.cam), x]).reduce((a, b) => b[0] < a[0] ? b : a, [8]); if (!cam) return null;
+  const b = crear("button", "", "seCam"), donde = cam.cam.nombre + (km >= 1.5 ? `, a ${Math.round(km)} km del spot` : ""); b.type = "button"; b.innerHTML = ICONO.camara; b.append(corto ? "Webcam" : `Webcam: ${donde}`); b.setAttribute("aria-label", `Webcam: ${donde}`);
+  b.onclick = () => { volverOpciones = alternativas.open ? diasSemana[enOpciones].dia : ""; alternativas.close(); irA(cam); }; return b;
+}
+let volverOpciones = "";
+// Todas las opciones de un día, en una ventana
+let diasSemana = [], enOpciones = 0;
+function pintarOpciones(i) {
+  const d = diasSemana[i], wing = modoSemana === "wing"; if (!d) return alternativas.close(); enOpciones = i;
+  const n = d.todas.length, cerca = d.todas.some(x => x.km <= CERCA);
+  $("opNombre").textContent = enMayuscula(d.largo); $("opPie").textContent = `${wing ? "Wingfoil" : "Olas"}: ${n ? `${n} ${n > 1 ? "opciones" : "opción"}` : "ninguna opción"}`;
+  $("opAntes").disabled = !i; $("opDespues").disabled = i === diasSemana.length - 1;
+  $("opCuerpo").replaceChildren(...(n && !cerca ? [crear("p", `A menos de ${CERCA} km no llega nada.`)] : []), ...d.todas.map(x => { const f = crear("div", "", "opFila"), c = verCam(x.t); f.append(filaPlan(x, d.n, wing)); if (c) f.append(c); return f; }), ...(n ? n > 1 ? [crear("p", "Ordenadas por calidad y cercanía a la vez.")] : [] : [crear("p", "A descansar: ningún spot llega.")]));
+}
+const abrirOpciones = i => { pintarOpciones(i); if (!alternativas.open) alternativas.showModal(); alternativas.scrollTop = 0; };
+$("opAntes").onclick = () => abrirOpciones(enOpciones - 1); $("opDespues").onclick = () => abrirOpciones(enOpciones + 1);
+alternativas.querySelector(".cerrar").onclick = () => alternativas.close(); alternativas.onclick = e => { if (e.target === alternativas) alternativas.close(); };
 function pintarSemana() {
   const wing = modoSemana === "wing", tira = $("seTira"), lista = $("seDias");
   for (const b of $("seModos").children) b.setAttribute("aria-pressed", b.dataset.m === modoSemana);
   const falta = !SITIOS.some(t => t.horas.some(d => num(wing ? d.viento : d.olas)));
   if (falta) { tira.replaceChildren(); lista.replaceChildren(crear("p", !hayDatos ? "Cargando viento y olas…" : `Falta la previsión ${wing ? "del viento" : "de las olas"}. Se volverá a pedir sola.`, "nota")); return; }
   const primero = quedaLuz() ? 0 : 1, dias = Array.from({ length: 7 }, (_, i) => { const n = primero + i, dia = diaDe(n), t0 = Date.parse(dia + "T12:00Z"), libre = esLibre(dia); return { n, i, dia, libre, corto: DIA_MES.format(t0).replace(",", ""), largo: DIA.format(t0) + " " + +dia.slice(8), ...planDelDia(n, wing, libre) }; });
-  const mayor = x => x[0].toUpperCase() + x.slice(1), dep = p => p.s.nombre.replace("Surf", "surf"), cajas = dias.map(d => {
-    const { m, otro } = d, caja = crear("div", "", "panel seDia"), cab = crear("div", "", "seCab"), h = crear("h2", (d.n < 2 ? ["Hoy, ", "Mañana, "][d.n] + d.largo : mayor(d.largo)) + " "), l = crear("button", "Día libre"); if (d.i > 2) h.append(crear("small", "menos seguro"));
+  const cajas = dias.map(d => {
+    const { m, otro } = d, caja = crear("div", "", "panel seDia"), cab = crear("div", "", "seCab"), h = crear("h2", (d.n < 2 ? ["Hoy, ", "Mañana, "][d.n] + d.largo : enMayuscula(d.largo)) + " "), l = crear("button", "Día libre"); if (d.i > 2) h.append(crear("small", "menos seguro"));
     l.type = "button"; l.append(crear("i")); l.setAttribute("aria-pressed", d.libre); l.onclick = () => { const x = Object.fromEntries(Object.entries(leer("libres", {}) || {}).filter(([k]) => k >= diaDe(0))); x[d.dia] = !d.libre; guardar("libres", x); pintarSemana(); $("seDias").children[d.i]?.querySelector(".seCab button").focus({ preventScroll: true }); };
     cab.append(h, l); caja.append(cab);
-    if (m) {
-      const b = crear("button", "", "sePlan"), x = crear("span"), nombre = crear("strong", m.t.cam.nombre + " "); b.type = "button"; nombre.append(crear("small", kmTxt(m.km) + (m.t.cam.nuevo ? ", para probar" : "")));
-      const para = wing ? "" : m.para.length > 1 && m.para[0].n !== m.para[1].n ? `Bien para ${dep(m.para[0])}, justo para ${dep(m.para[1])}` : `${m.n === 2 ? "Bien" : "Justo"} para ${m.para.map(dep).join(" y ")}`;
-      x.append(nombre, crear("p", mayor(enHoras(m)) + ": " + datoTxt(m, wing))); if (para) x.append(crear("p", para));
-      const pega = wing ? (num(m.d.dir) && racheado(m.d, m.t.cam) ? "Viento de tierra: vendrá racheado" : "") : pegaOlas(m.d, m.t.cam); if (pega) x.append(crear("p", pega, "pega"));
-      const barras = crear("div", "", "seBarras"); for (const [q, v] of [...partesDe(wing, m.d, m.t.cam), ["Cerca", entre01(1 - Math.max(0, m.km - 5) / 110)]]) { const c = crear("div"), i = crear("i"); i.style.setProperty("--v", Math.round(v * 100) + "%"); c.append(i, q); barras.append(c); }
-      x.append(barras); b.append(gota(m, wing, true), x); b.onclick = () => abrirPrevision(m.t, d.n, m.d.t); caja.append(b);
-    } else caja.append(crear("p", otro ? `A menos de ${CERCA} km no llega nada.` : "A descansar: ningún spot llega."));
-    if (otro) { const b = crear("button", "", "seOtro"), x = crear("span"); b.type = "button"; x.append(crear("b", `${otro.que}: `), `${otro.x.t.cam.nombre}, ${kmTxt(otro.x.km)}. ${mayor(enHoras(otro.x))}, ${datoTxt(otro.x, wing)}`); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(otro.x.t, d.n, otro.x.d.t); caja.append(b); }
+    if (m) caja.append(filaPlan(m, d.n, wing));
+    else caja.append(crear("p", otro ? `A menos de ${CERCA} km no llega nada.` : "A descansar: ningún spot llega."));
+    if (otro) { const b = crear("button", "", "seOtro"), x = crear("span"); b.type = "button"; x.append(crear("b", `${otro.que}: `), `${otro.x.t.cam.nombre}, ${kmTxt(otro.x.km)}. ${enMayuscula(enHoras(otro.x))}, ${datoTxt(otro.x, wing)}`); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(otro.x.t, d.n, otro.x.d.t); caja.append(b); }
+    const pie = crear("div", "", "sePie"), cam = m && verCam(m.t, true); if (cam) pie.append(cam);
+    if (d.todas.length > 1) { const v = crear("button", `Ver las ${d.todas.length} opciones`, "seVer"); v.type = "button"; v.onclick = () => abrirOpciones(d.i); pie.append(v); }
+    if (pie.childNodes.length) caja.append(pie);
     return caja;
   });
-  lista.replaceChildren(...cajas);
-  tira.replaceChildren(...dias.map(d => { const b = crear("button"); b.type = "button"; b.append(gota(d.m, wing), d.corto); b.setAttribute("aria-label", `${d.largo}: ${d.m ? `${d.m.t.cam.nombre}, plan ${NIVEL(d.m.total)}` : "nada cerca"}`); b.onclick = () => cajas[d.i].scrollIntoView({ behavior: "smooth", block: "start" }); return b; }));
+  diasSemana = dias; lista.replaceChildren(...cajas); if (alternativas.open) pintarOpciones(Math.min(enOpciones, 6));
+  tira.replaceChildren(...dias.map(d => { const b = crear("button"); b.type = "button"; b.append(gota(d.m, wing), d.corto); b.setAttribute("aria-label", `${d.largo}: ${d.m ? `${d.m.t.cam.nombre}, plan ${NIVEL(d.m.total)}` : "nada cerca"}`); b.onclick = () => abrirOpciones(d.i); return b; }));
 }
 for (const b of $("seModos").children) b.onclick = () => { modoSemana = b.dataset.m; guardar("modoSemana", modoSemana); pintarSemana(); };
 
@@ -3504,7 +3539,7 @@ for (const [k, [, texto, , icono]] of Object.entries(VISTAS)) {
 }
 document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest("#menu, #abrirMenu")) verMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { verMenu(false); abrirMenu.focus(); } });
-addEventListener("popstate", () => { prevision.close(); ficha.close(); mostrar(location.hash.slice(1)); });
+addEventListener("popstate", () => { prevision.close(); ficha.close(); alternativas.close(); mostrar(location.hash.slice(1)); const i = vista === "semana" && volverOpciones ? diasSemana.findIndex(d => d.dia === volverOpciones) : -1; volverOpciones = ""; if (i >= 0) abrirOpciones(i); });
 mostrar(location.hash.slice(1));
 setInterval(() => { if (!document.hidden && vista === "olas") abrirZonas(); }, 60000);
 
