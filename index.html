@@ -423,7 +423,7 @@
   <div id="seModos" class="deportes"><button type="button" data-m="wing">Wingfoil</button><button type="button" data-m="olas">Olas</button></div>
   <nav id="seTira" aria-label="Los siete días"></nav>
   <div id="seDias"></div>
-  <p class="nota">Cuanta más agua en el círculo, mejor el plan: rojo, no llega nada; naranja, justo; verde, bien; morado, día top. El agua se mueve al ritmo del periodo y la flecha va hacia donde sopla el viento. En olas, los metros son los que entran en cada playa, según de dónde vengan el oleaje y el mar de fondo: es una estimación. Cuentan, por este orden, el periodo, lo limpias que salen y el tamaño; en wingfoil, el viento, que sea constante y que haya olas. Lo lejano resta. Toca un círculo de arriba para ver todas las opciones de ese día. Solo horas de luz. En laborable se propone algo a 20 km como mucho y lo mejor de más lejos queda como aviso; en un día libre cuentan todos los spots. Kilómetros en línea recta desde la Playa de San Juan.</p>
+  <p class="nota">Cuanta más agua en el círculo, mejor el plan: rojo, no llega nada; naranja, justo; verde, bien; morado, día top. El agua se mueve al ritmo del periodo y la flecha va hacia donde sopla el viento. En olas, los metros son los que entran en cada playa, según de dónde vengan el oleaje y el mar de fondo: es una estimación. Cuentan, por este orden, el periodo, lo limpias que salen y el tamaño; en wingfoil, el viento, que sea constante y que haya olas. Lo lejano resta. San Juan, el Cabo y Campello salen siempre en olas, con lo probable que es. Toca un círculo de arriba para ver todas las opciones de ese día. Solo horas de luz. En laborable se propone algo a 20 km como mucho y lo mejor de más lejos queda como aviso; en un día libre cuentan todos los spots. Kilómetros en línea recta desde la Playa de San Juan.</p>
 </section>
 <section id="vOlas" hidden>
   <div id="modos" class="deportes"><button type="button" data-m="olas">Olas</button><button type="button" data-m="viento">Viento</button></div>
@@ -3453,10 +3453,17 @@ function planEn(t, dia, wing) {
   const { f, s } = l[0], horas = delDia(t, dia).filter(d => d.t >= f.desde && d.t < f.hasta && esLuz(d)), q = d => calidadDe(wing, d, t.cam), d = horas.reduce((a, b) => q(b) > q(a) ? b : a), km = kmDe(t.cam), c = q(d) + (f.n === 2 ? .1 : 0);
   return { ...f, s, d, km, c, top: l.some(x => esTop(x.s, x.f.d, t.cam, x.f.n)), total: entre01(c - Math.max(0, km - 5) * .004), para: l.map(x => ({ s: x.s, n: x.f.n, top: esTop(x.s, x.f.d, t.cam, x.f.n) })) };
 }
-// Si no llega ninguno de sus spots de cerca, cuánta ola entraría en el que más se acerca
-function casiCerca(dia, hay) {
-  const s = DEPORTES.find(s => !s.viento), l = SITIOS.filter(t => kmDe(t.cam) <= CERCA && !t.cam.nuevo && t.cam.deportes[s.nombre]).flatMap(t => delDia(t, dia).filter(d => esLuz(d) && num(d.olas)).map(d => ({ t, d, ...llega(d, t.cam) })));
-  const x = l.length && l.reduce((a, b) => b.m > a.m ? b : a); return x?.d.olas >= .45 ? `${hay ? "En tus spots de cerca no llega. " : ""}El que más se acerca, ${x.t.cam.nombre}: entrarían unos ${coma(x.m)} m de los ${coma(x.d.olas)} m del ${punto(x.d.dirOlas)} que hay mar adentro.` : "";
+// Sus playas de al lado (San Juan, el Cabo y Campello) salen cada día en olas aunque sea poco probable: no quiere que se le escapen.
+// La nota no se sube; se dice cuánto entraría y qué probabilidad tiene, contando con que el cálculo se puede quedar corto
+const DE_CASA = SITIOS.filter(t => !t.cam.nuevo && t.cam.deportes.Surf && kmDe(t.cam) < 8);
+function enCasa(d) {
+  if (DE_CASA.includes(d.m?.t) || DE_CASA.includes(d.otro?.x.t)) return null;
+  const da = d.todas.find(x => DE_CASA.includes(x.t)), l = DE_CASA.map(t => delDia(t, d.dia).filter(h => esLuz(h) && num(h.olas)).map(h => ({ t, h, ...llega(h, t.cam) })).reduce((a, b) => a && a.m >= b.m ? a : b, null)).filter(Boolean).sort((a, b) => b.m - a.m); if (!l.length) return null;
+  const x = da ? l.find(y => y.t === da.t) : l[0], minimo = Math.min(...DEPORTES.filter(s => !s.viento).map(s => s.olas)), fuera = Math.max(...l.map(y => y.h.olas));
+  const que = da ? "también da" : x.m >= minimo * .75 ? "puede que entre algo" : x.m >= minimo * .4 || fuera >= 1 ? "poco probable" : "no se espera nada", b = crear("button", "", "seOtro"), txt = crear("span"); b.type = "button";
+  const los = l.filter(y => y.t.cam.nombre !== "Rincón de la Zofra" || y === x).slice(0, 2).map(y => `${coma(y.m)} m en ${y.t.cam.nombre}`).join(" y ");
+  txt.append(crear("b", `Al lado de casa, ${que}: `), da ? `${da.t.cam.nombre}, ${enHoras(da)}, ${queHay(da, da.s)}` : `entrarían unos ${los}. Mar adentro, ${coma(fuera)} m del ${punto(x.h.dirOlas)}.`);
+  b.append(txt, crear("u", "›")); b.onclick = () => abrirPrevision(x.t, d.n, (da ? da.d : x.h).t); return b;
 }
 // El plan de un día: el recomendado y, si lo hay, otro que avisar
 function planDelDia(n, wing, libre) {
@@ -3508,6 +3515,7 @@ function pintarOpciones(i) {
   $("opNombre").textContent = enMayuscula(d.largo); $("opPie").textContent = `${wing ? "Wingfoil" : "Olas"}: ${n ? `${n} ${n > 1 ? "opciones" : "opción"}` : "ninguna opción"}`;
   $("opAntes").disabled = !i; $("opDespues").disabled = i === diasSemana.length - 1;
   $("opCuerpo").replaceChildren(...(n && !cerca ? [crear("p", `A menos de ${CERCA} km no llega nada.`)] : []), ...d.todas.map(x => { const f = crear("div", "", "opFila"), c = verCam(x.t); f.append(filaPlan(x, d.n, wing)); if (c) f.append(c); return f; }), ...(n ? n > 1 ? [crear("p", "Ordenadas por calidad y cercanía a la vez.")] : [] : [crear("p", "A descansar: ningún spot llega.")]));
+  const casa = !wing && enCasa({ ...d, otro: null, todas: [], m: d.todas.find(x => DE_CASA.includes(x.t)) }); if (casa) $("opCuerpo").append(casa);
 }
 const abrirOpciones = i => { pintarOpciones(i); if (!alternativas.open) alternativas.showModal(); alternativas.scrollTop = 0; };
 $("opAntes").onclick = () => abrirOpciones(enOpciones - 1); $("opDespues").onclick = () => abrirOpciones(enOpciones + 1);
@@ -3524,7 +3532,7 @@ function pintarSemana() {
     cab.append(h, l); caja.append(cab);
     if (m) caja.append(filaPlan(m, d.n, wing));
     else caja.append(crear("p", otro ? `A menos de ${CERCA} km no llega nada.` : "A descansar: ningún spot llega."));
-    if (!wing && !d.todas.some(x => x.km <= CERCA && !x.t.cam.nuevo) && casiCerca(d.dia)) { const p = crear("p", casiCerca(d.dia, m)); if (m) p.style.paddingTop = "0"; caja.append(p); }
+    const casa = !wing && enCasa(d); if (casa) caja.append(casa);
     if (otro) { const b = crear("button", "", "seOtro"), x = crear("span"); b.type = "button"; x.append(crear("b", `${otro.que}: `), `${otro.x.t.cam.nombre}, ${kmTxt(otro.x.km)}. ${enMayuscula(enHoras(otro.x))}, ${datoTxt(otro.x, wing)}`); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(otro.x.t, d.n, otro.x.d.t); caja.append(b); }
     const pie = crear("div", "", "sePie"), cam = m && verCam(m.t, true); if (cam) pie.append(cam);
     if (d.todas.length > 1) { const v = crear("button", `Ver las ${d.todas.length} opciones`, "seVer"); v.type = "button"; v.onclick = () => abrirOpciones(d.i); pie.append(v); }
