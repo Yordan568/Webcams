@@ -339,13 +339,13 @@
   #zonas .fuera { color:#c3d8e2; border-color:#ffffff40; }
   .portada header h1 { font-weight:700; letter-spacing:-.02em; text-shadow:0 1px 10px #00142866; } .portada header svg { filter:drop-shadow(0 1px 4px #00142866); }
   /* La portada: el cielo entero, el suricato en su ola y todo lo demás dentro del agua */
-  #resumen { width:100%; max-width:none; height:min(27vh,196px); margin:0 0 20px; border-radius:0; background:none !important; overflow:visible; }
+  #resumen { width:100%; max-width:none; height:min(27vh,196px); margin:0 0 28px; border-radius:0; background:none !important; overflow:visible; }
   #resumen .cielo, #resumen .nubes { display:none; }
   /* Lo más cercano a la Playa de San Juan: para navegar y para coger olas */
   #cercas { margin:6px 12px 0; max-width:560px; border-radius:24px; background:var(--card); border:1px solid #ffffff2e; box-shadow:inset 0 1px 0 #ffffff4d, 0 8px 24px #00142833; -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5); }
   #cercas button { width:100%; justify-content:flex-start; gap:13px; min-height:74px; padding:10px 16px; border-radius:24px; text-align:left; line-height:1.3; } #cercas button + button { border-top:1px solid #ffffff24; border-radius:0 0 24px 24px; } #cercas svg { flex:none; width:26px; height:26px; color:var(--accent); } #cercas button + button svg { color:#8fe3f5; }
   #cercas span { flex:1; min-width:0; } #cercas small { display:block; font-size:13px; color:var(--soft); } #cercas b { display:block; font-size:17px; font-weight:600; } #cercas b i { font-style:normal; font-weight:400; font-size:14px; color:var(--soft); white-space:nowrap; } #cercas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); }
-  #queSitio { position:absolute; left:12px; right:12px; bottom:-10px; text-align:center; font-size:13px; line-height:1.3; color:#eef7f9; text-shadow:0 1px 3px #0d2530; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* qué sitio y qué hora dibuja la escena */
+  #queSitio { position:absolute; left:12px; right:12px; bottom:-18px; text-align:center; font-size:13px; line-height:1.3; color:#eef7f9; text-shadow:0 1px 3px #0d2530; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } /* qué sitio y qué hora dibuja la escena */
   #resumenTexto { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   #mar { bottom:-1px; } #solHoy { display:none; }
   /* El día en una ola */
@@ -1524,7 +1524,7 @@ function pintarHoy() {
   // El mar es el previsto en ese sitio a esa hora: altura, y una ola cada tantos segundos como marca el periodo
   escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 2.5 + (p.d.olas || .2) * 9), cada: Math.max(2.5, p.d.periodo || 4), viento: p.d.viento || 0 };
   const mar = $("mar");
-  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><g class="salpica" fill="#f0f6f7"></g>`;
+  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
   if (escena.viento >= 7) mar.querySelector(".rachas").innerHTML = Array.from({ length: Math.min(12, Math.round(escena.viento / 2.2)) }, (_, i) => `<path data-y="${30 + i * 37 % 48}" data-x="${i * 97 % 400}" opacity="${.25 + i % 3 * .15}"/>`).join("");
   montarBicho(); moverMar(); pedirCielo();
 }
@@ -1629,12 +1629,26 @@ function fuegos(g, t, ancho) {
   }
   g.innerHTML = d;
 }
+/* La estela, bajo la superficie: el agua que remueve el ala (o la tabla) sale en un hilo fino, sigue la forma de la ola, se ensancha y se deshace.
+   Dentro van unas pocas burbujas que suben despacio, y donde el mástil corta el agua queda una marca en uve */
+function estelaMar(t, mar, donde, vuela, viento, fuerza) {
+  const largo = vuela ? 92 + Math.min(46, viento * 2) : 84, x0 = donde - (vuela ? 16 : 30), hondo = vuela ? 8.5 : 3.2, n = 16, arriba = [], abajo = [], corre = t * 46;
+  const ala = mar(donde - 5) + hondo, sale = vuela ? ala - mar(x0) - hondo : 0; // la estela nace justo en el ala, aunque el agua esté inclinada
+  const eje = (x, q) => mar(x) + hondo * (1 - .3 * q) + sale * Math.max(0, 1 - q * 2.5) + Math.sin((x + corre) / 8) * 1.5 * q + Math.sin((x + corre) / 3.7) * .6 * q;
+  for (let i = 0; i <= n; i++) { const q = i / n, x = x0 - q * largo, c = eje(x, q), w = .7 + 3.6 * q ** .8; arriba.push(`${x.toFixed(1)} ${Math.max(mar(x) + 1, c - w).toFixed(1)}`); abajo.unshift(`${x.toFixed(1)} ${(c + w).toFixed(1)}`); }
+  let d = vuela ? `<path d="M${donde - 6} ${mar(donde - 6).toFixed(1)}h4.200L${donde - 3} ${ala.toFixed(1)}L${donde + 4} ${(ala + .5).toFixed(1)}q-3 1.700-8 1.500L${donde - 18} ${(ala + 1.2).toFixed(1)}q4-2.200 11-2.200z" fill="#0d2530" opacity=".55"/>` : ""; // el ala, vista a través del agua
+  d += `<path d="M${arriba.join("L")}L${abajo.join("L")}z"/>`;
+  for (let i = 0; i < 11; i++) { const q = (t * .42 + i * .618) % 1, x = x0 - q * largo * .85, sube = q * hondo * .55, yy = Math.max(mar(x) + 1.6, eje(x, q) - sube + ((i * 7 % 5) - 2) * (.4 + q)); d += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(1.25 - q * .75).toFixed(2)}" fill="#fff" opacity="${((1 - q) * .9).toFixed(2)}"/>`; }
+  const xm = donde - 3, brazo = (baja, l) => { let p = ""; for (let i = 0; i <= 6; i++) { const x = xm - i / 6 * l; p += (i ? "L" : "M") + x.toFixed(1) + " " + (mar(x) + baja * (i / 6) ** .9 + .3 * Math.sin((x + corre) / 4)).toFixed(1); } return `<path d="${p}" fill="none" stroke="url(#gEstela)" stroke-width="1.7" stroke-linecap="round"/>`; };
+  if (vuela) d += brazo(-1.2, 40) + brazo(5.5, 34);
+  return `<g opacity="${fuerza.toFixed(2)}">${d}</g>`;
+}
 function moverMar() {
   cancelAnimationFrame(ola);
   const mar = $("mar"), e = escena, ancho = mar.clientWidth;
   if (!e || vista !== "inicio" || !ancho) return;
   mar.setAttribute("viewBox", `0 0 ${ancho} 118`);
-  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), elBicho = mar.querySelector(".bicho"), salpica = mar.querySelector(".salpica"), rachas = [...mar.querySelectorAll(".rachas path")];
+  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), elBicho = mar.querySelector(".bicho"), salpica = mar.querySelector(".salpica"), surco = mar.querySelector(".surco"), rachas = [...mar.querySelectorAll(".rachas path")];
   const largo = 60 + e.cada * 16, donde = ancho * (e.modo === "wing" ? .68 : e.modo === "calma" ? .66 : .72), vuela = e.modo === "wing" ? 13 : 0;
   // Crestas algo más afiladas que los valles, como las de verdad
   const y = (x, t, a, l, base, fase) => { const q = (x / l - t / e.cada) * 2 * Math.PI + fase; return base - a * (Math.sin(q) - .22 * Math.cos(2 * q)) - pica * (Math.sin(x / 5.6 - t * 3.1 + fase) + .7 * Math.sin(x / 9.1 - t * 2.2 + fase * 2)); };
@@ -1666,12 +1680,11 @@ function moverMar() {
     let gesto = null; if (b.real) { if (mira || se) gesto = { cabeza: [.04 + .42 * se, -.12 - .85 * mira - .25 * se, -.30 * se - .06 * toque], ...(e.modo === "surf" ? { brazos: [0, -(.72 + .16 * toque) * se] } : {}) }; if (k) gesto = { brazos: [k * (1.65 + .38 * Math.sin(t * 11)), 0], cabeza: [.04, -.95 * k, .06 * Math.sin(t * 3)] }; if (fi) gesto = { boca: fi * (.35 + .2 * Math.abs(Math.sin(t * 4.2))), cabeza: [0, -.3 * fi, .1 * fi * Math.sin(t * 8.4)], ...(e.modo === "surf" ? { brazos: [fi * (1.05 + .35 * Math.sin(t * 8.4)), fi * (1.05 + .35 * Math.cos(t * 8.4))] } : {}) }; if (j) gesto = { boca: j, cabeza: [0, 0, .16 * j] }; }
     if (fi) for (let i = 0; i < 7; i++) { const q = (t * .55 + i * .37) % 1, R = Math.sin(q * Math.PI) * (3 + i % 3 * 1.6) * fi, x = donde + Math.sin(i * 2.4 + Math.floor(t * .55 + i * .37) * 1.7) * 74, yy = 78 - i * 29 % 92 - q * 14; gotas += `<path fill="${["#ffd27a", "#c79bff", "#fff"][i % 3]}" d="M${x.toFixed(1)} ${(yy - R).toFixed(1)}l${(R * .3).toFixed(1)} ${(R * .7).toFixed(1)} ${(R * .7).toFixed(1)} ${(R * .3).toFixed(1)} ${(-R * .7).toFixed(1)} ${(R * .3).toFixed(1)} ${(-R * .3).toFixed(1)} ${(R * .7).toFixed(1)} ${(-R * .3).toFixed(1)} ${(-R * .7).toFixed(1)} ${(-R * .7).toFixed(1)} ${(-R * .3).toFixed(1)} ${(R * .7).toFixed(1)} ${(-R * .3).toFixed(1)}z"/>`; }
     if (calma && !quieto.matches) for (let i = 0; i < 3; i++) { const q = (t / 5 + i / 3) % 1; gotas += `<text x="${(donde - 52 - q * 16 + 4 * Math.sin(q * 9)).toFixed(1)}" y="${(alto - 34 - q * 44).toFixed(1)}" font-size="${(9 + q * 9).toFixed(1)}" font-weight="700" opacity="${(Math.sin(q * Math.PI) * .8).toFixed(2)}">z</text>`; }
-    // Espuma que se queda detrás de la tabla
-    if (!calma && !quieto.matches && salto < 4) { const cola = vuela ? 14 : 48, n = vuela ? 14 : 9; for (let i = 0; i < n; i++) { const q = (t * .9 + i / n) % 1, x = donde - cola - q * (vuela ? 62 : 40), y0 = y(x, t, e.alto, largo, 98, 0); gotas += `<ellipse cx="${x.toFixed(1)}" cy="${(y0 - Math.sin(q * Math.PI) * (2 + i * 5 % 7)).toFixed(1)}" rx="${(1.2 + q * 3).toFixed(1)}" ry="${(1.2 + q * .8).toFixed(1)}" opacity="${(vuela ? 1 - q * q : (1 - q) * .85).toFixed(2)}"/>`; } }
+    if (surco) surco.innerHTML = calma || quieto.matches || salto > 5 ? "" : estelaMar(t, x => y(x, t, e.alto, largo, 98, 0), vuela ? donde - (b.real ? 19 : 0) : donde, vuela, e.viento, 1 - salto / 5);
     if (lunaMar > .03) for (let i = 0; i < 9; i++) { const v = 97 + i * 2.6, a = (3 + i * 1.7) * (.55 + .45 * Math.sin(t * 1.9 + i * 2.1)), x = lunaX * ancho + Math.sin(t * .8 + i * 1.7) * (1 + i * .7), y0 = Math.max(v, y(x, t, e.alto, largo, 98, 0) + 2 + i * 2.2); gotas += `<path d="M${(x - a).toFixed(1)} ${y0.toFixed(1)}h${(a * 2).toFixed(1)}" stroke="#fff6da" stroke-width="1.5" stroke-linecap="round" opacity="${(Math.min(1, lunaMar * 1.1) * (.85 - i * .05)).toFixed(2)}"/>`; }
     salpica.innerHTML = gotas; const noche = b.ropa.includes("linterna");
     b.mueve({ t, z, agacha, gesto, luz: noche ? { luz: [1.05, 1.02, 1.15], cielo: [.26, .33, .48], mar: [.10, .16, .23] } : {}, flameo: .35 + Math.min(1.9, e.viento * .065), aire: .5 + Math.min(1.5, e.viento * .05), vela: e.modo === "wing" ? .05 * r * (.6 + e.viento * .035) + tiembla * .022 * Math.sin(t * 9.3) - .06 - z * .12 : 0, cabeza: calma ? .05 * Math.sin(t * .9) : .09 * Math.sin(t * 1.3) - giro / 57.3 * .5 * (1 - se) + fi * .14 * Math.sin(t * 8.4) + (.40 + .07 * toque) * se - .12 * mira, cola: .16 * Math.sin(t * (fi || se > .3 ? 8 : 2.3)) + (calma ? 0 : .05 * r), brazo: calma ? .42 + .05 * Math.sin(t * 1.1) : se ? -.28 * (1 - se) - (.62 - .22 * toque) * se : (-.28 + .24 * r * .6 - z * .7) * (1 - Math.max(k, fi)) - Math.max(k, fi) * (1.4 + .32 * Math.sin(t * 11)), atras: calma ? 0 : 2.5 + 2 * r * (1 - se) - 7 * se * (e.modo === "surf"), baja: calma ? .8 * Math.sin(t * 1.1) : 4 + 2.5 * Math.sin(t * 6.283 / e.cada) + Math.min(1, agacha) * 9 });
-    b.modo === e.modo && elBicho.setAttribute("transform", `translate(${donde} ${((vuela ? 98 + (alto - 98) * .4 - 10 : alto - 1) - salto).toFixed(1)}) rotate(${(giro * (1 - Math.min(1, salto / 12))).toFixed(1)}) rotate(${vuelta.toFixed(1)} 0 ${vuela ? -52 : -56}) scale(${b.escala}) translate(${-b.pie[0]} ${-b.pie[1]})`);
+    b.modo === e.modo && elBicho.setAttribute("transform", `translate(${donde} ${((vuela ? 98 + (alto - 98) * .7 + (b.real ? -11 : 4) : alto - 1) - salto).toFixed(1)}) rotate(${(giro * (1 - Math.min(1, salto / 12))).toFixed(1)}) rotate(${vuelta.toFixed(1)} 0 ${vuela ? -52 : -56}) scale(${b.escala}) translate(${-b.pie[0]} ${-b.pie[1]})`);
     if (!quieto.matches) { fuegos(mar.querySelector(".fuegos"), t, ancho); hogueras(mar.querySelector(".hogueras"), t, ancho); delfines(mar.querySelector(".delfines"), t, tm, e, largo); }
     for (const r of rachas) { const x = (+r.dataset.x + t * (20 + e.viento * 7)) % (ancho + 60) - 50; r.setAttribute("d", `M${x.toFixed(1)} ${r.dataset.y}h${14 + e.viento}`); }
   };
