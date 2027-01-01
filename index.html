@@ -368,8 +368,8 @@
   #vSemana .n1, #alternativas .n1 { --c:#ffa552; }
   .gota svg { position:absolute; left:0; top:0; width:200%; height:100%; stroke:none; fill:var(--c); opacity:.5; animation:gota var(--ola,5s) linear infinite; } .gota svg + svg { opacity:.42; animation-duration:calc(var(--ola,5s) * 1.6); } @keyframes gota { to { transform:translateX(-50%); } } 
   .gota.n3 { box-shadow:inset 0 0 0 1.5px var(--c), 0 0 14px #b99cff80; } .gota.n3::after { content:""; position:absolute; inset:-20%; background:linear-gradient(115deg,#fff0 42%,#ffffff59 50%,#fff0 58%); transform:translateX(-100%); animation:brillo 7s ease-in-out infinite; } @keyframes brillo { 0%,55% { transform:translateX(-100%); } 85%,100% { transform:translateX(100%); } }
-  .seLado { flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; } .aire { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--soft); white-space:nowrap; } .aire i { width:18px; height:18px; overflow:hidden; } .aire svg { display:block; width:18px; height:18px; stroke:#fff; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; animation:soplo var(--soplo,2s) ease-in-out infinite; } @keyframes soplo { 0% { transform:translateY(5px); opacity:0; } 35%,65% { opacity:1; } 100% { transform:translateY(-5px); opacity:0; } }
-  @media (prefers-reduced-motion:reduce) { .gota svg, .gota.n3::after, .aire svg { animation:none; } }
+  .seLado { flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; } .aire { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--soft); white-space:nowrap; } .soplo { display:inline-block; width:18px; height:18px; overflow:hidden; } .mar .soplo { margin:-3px 0 -3px 5px; vertical-align:-1px; } .soplo svg { display:block; width:18px; height:18px; stroke:#fff; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; animation:soplo var(--soplo,2s) ease-in-out infinite; } @keyframes soplo { 0% { transform:translateY(5px); opacity:0; } 35%,65% { opacity:1; } 100% { transform:translateY(-5px); opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .gota svg, .gota.n3::after, .soplo svg { animation:none; } }
   .gota b { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:21px; font-weight:600; line-height:1; color:#fff; text-shadow:0 1px 4px #0d2530, 0 0 2px #0d2530; } .gota b small { margin-top:3px; font-size:11px; font-weight:600; } #seTira .gota b { font-size:14px; }
   .seDia { padding:0; overflow:hidden; scroll-margin-top:76px; } .seCab { display:flex; align-items:center; gap:8px; padding:6px 8px 0 16px; } .seCab h2 { flex:1; margin:0; font-size:16px; } .seCab h2 small { font-size:12px; font-weight:500; color:var(--soft); } .seCab button { min-height:44px; padding:0 8px; font-size:13px; color:var(--soft); background:none; } .seCab button i { width:32px; height:19px; margin-left:7px; border-radius:10px; background:#ffffff2b; position:relative; } .seCab button i::after { content:""; position:absolute; left:2.5px; top:2.5px; width:14px; height:14px; border-radius:50%; background:#fff; transition:transform .2s; } .seCab [aria-pressed=true] { color:var(--text); } .seCab [aria-pressed=true] i { background:#3fa97a; } .seCab [aria-pressed=true] i::after { transform:translateX(13px); }
   .sePlan { width:100%; justify-content:flex-start; gap:14px; padding:6px 16px 14px; border-radius:0; background:none; text-align:left; line-height:1.35; } .sePlan > span:not(.seLado) { flex:1; min-width:0; } .sePlan strong { display:block; font-size:18px; font-weight:600; } .sePlan strong small { font-size:14px; font-weight:400; color:var(--soft); } .sePlan p { margin:2px 0 0; font-size:14px; } .sePlan .pega { color:var(--accent); font-size:13px; }
@@ -1200,7 +1200,7 @@ async function tiempo() {
     t.horas = leerHoras(i);
     const d = t.horas[0] || {}, datos = [];
     t.olas = olasQueLlegan(d, t.cam); // para ordenar: las que entran en la playa, no las de mar abierto
-    if (num(d.viento)) datos.push(["Viento", vientoTxt(d, t.cam)]);
+    if (num(d.viento)) datos.push(["Viento", vientoTxt(d, t.cam), num(d.dir) ? soplo(d) : null]);
     if (num(d.olas)) datos.push(["Olas", olasTxt(d), d.dirOlas]);
     if (d.olas >= .15 && t.olas >= 0 && t.olas < d.olas * .75) datos.push(["En la playa", t.olas < .1 ? "casi nada" : "unos " + metros(t.olas)]);
     if (num(d.fondo)) datos.push(["Mar de fondo", fondoTxt(d), hayFondo(d) ? d.dirFondo : null]);
@@ -1210,7 +1210,7 @@ async function tiempo() {
     t.mar.replaceChildren(notas(d, t.cam), ...datos.map(([nombre, valor, grados]) => {
       const s = document.createElement("span"), b = document.createElement("b");
       b.textContent = valor; s.append(nombre + " ", b);
-      if (num(grados)) s.append(flecha(grados));
+      if (num(grados)) s.append(flecha(grados)); else if (grados) s.append(grados); // la del viento se mueve hacia donde sopla
       return s;
     }));
   });
@@ -3880,8 +3880,10 @@ function gota(x, wing, medida) {
 const enMayuscula = x => x[0].toUpperCase() + x.slice(1), nombreDep = p => p.s.nombre.replace("Surf", "surf");
 // El viento, con una flecha que se mueve hacia donde va: más deprisa cuanto más sopla
 function aireDe(d) {
-  if (!num(d.viento) || !num(d.dir)) return ""; const a = crear("span", "", "aire"), i = crear("i"); a.setAttribute("aria-hidden", "true");
-  i.style.transform = `rotate(${Math.round(d.dir + 180)}deg)`; i.style.setProperty("--soplo", Math.max(.9, 3.2 - d.viento / 10).toFixed(1) + "s"); i.innerHTML = '<svg viewBox="0 0 18 18"><path d="M9 15V3M5 7l4-4 4 4"/></svg>'; a.append(i, `${Math.round(d.viento)} ${punto(d.dir)}`); return a;
+  if (!num(d.viento) || !num(d.dir)) return ""; const a = crear("span", "", "aire"); a.setAttribute("aria-hidden", "true"); a.append(soplo(d), `${Math.round(d.viento)} ${punto(d.dir)}`); return a;
+}
+function soplo(d) {
+  const i = crear("i", "", "soplo"); i.setAttribute("aria-hidden", "true"); i.style.transform = `rotate(${Math.round(d.dir + 180)}deg)`; i.style.setProperty("--soplo", Math.max(.9, 3.2 - d.viento / 10).toFixed(1) + "s"); i.innerHTML = '<svg viewBox="0 0 18 18"><path d="M9 15V3M5 7l4-4 4 4"/></svg>'; return i;
 }
 // Un spot con su círculo, sus datos y sus barras; al tocarlo, su previsión hora a hora
 function filaPlan(m, n, wing) {
