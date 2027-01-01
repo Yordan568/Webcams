@@ -4117,15 +4117,15 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
   const enInicial = () => Math.abs(adelanto - inicial()) < .1;
   const queDia = ms => ["hoy", "mañana", "pasado"][[0, 1, 2].findIndex(n => diaDe(n) === FECHA.format(ms))] || DIA.format(ms);
   horaEscena = () => ahora();
-  // Navega si hay viento para ello, venga de donde venga (así cuadra con los nudos del recuadro: pedido por Jorge), surfea si entran olas y, si no hay nada, se tumba en la tabla
+  // Navega si el viento sirve allí (con poniente, en San Juan no se puede: confirmado por Jorge), surfea si entran olas y, si no hay nada, se tumba en la tabla
   const AIRE = CERCAS[0].s.viento.justo, soplaBien = (d, cam) => num(d.viento) && Math.round(d.viento) >= AIRE + (num(d.dir) && racheado(d, cam) ? RACHEADO : 0);
-  const modoDe = (d, cam) => CERCAS[0].va(d, cam) || soplaBien(d, cam) ? "wing" : CERCAS[1].va(d, cam) || DEPORTES.some(s => !s.viento && nota(s, d, cam) > 0) ? "surf" : "calma";
+  const modoDe = (d, cam) => CERCAS[0].va(d, cam) ? "wing" : CERCAS[1].va(d, cam) || DEPORTES.some(s => !s.viento && nota(s, d, cam) > 0) ? "surf" : "calma";
   // Si el viento no entra bien en ese sitio, se dice, con el spot más cercano donde sí sirve a esa hora
   function pegaAire(d, t) {
     if (!num(d?.viento) || Math.round(d.viento) < AIRE || CERCAS[0].va(d, t.cam)) return "";
-    if (!soplaBien(d, t.cam)) return `Viento racheado: aquí harían falta ${AIRE + RACHEADO} nudos.`;
+    const arco = t.cam.deportes?.Wingfoil; if (Array.isArray(arco) && num(d.dir) && enArco(d.dir, arco) && !soplaBien(d, t.cam)) return `Viento racheado: aquí harían falta ${AIRE + RACHEADO} nudos.`;
     const [m] = SITIOS.filter(x => x !== t && x.horas.length).map(x => ({ x, km: lejos(x.cam, t.cam) })).filter(({ x, km }) => km <= 40 && CERCAS[0].va(horaDe3(x, adelanto + desfaseH(x)) || {}, x.cam)).sort((a, b) => a.km - b.km);
-    return `${tipoViento(d, t.cam) === "de tierra" ? "Aquí es viento de tierra" : "Esa dirección no va bien aquí"}${m ? `: mejor en ${m.x.cam.nombre}, a ${Math.max(1, Math.round(m.km))} km` : ""}.`;
+    return `${tipoViento(d, t.cam) === "de tierra" ? "Viento de tierra: aquí no se navega" : "Con esa dirección aquí no se navega"}${m ? `. Mejor en ${m.x.cam.nombre}, a ${Math.max(1, Math.round(m.km))} km` : ""}.`;
   }
   function dibujarEscena() {
     const t = sitio(), d = datos(adelanto), hay = !!d && (num(d.viento) || num(d.olas)); $("resumen").hidden = $("pieEscena").hidden = !hay; if (!hay) return;
