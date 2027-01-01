@@ -3065,8 +3065,8 @@ async function completar(s) {
 async function pedirVispera(f, s) {
   const atras = Math.ceil((Date.now() / 1000 - s.t) / 86400) + 1, pide = (m, vars) => pedir("previous-runs-api.open-meteo.com/v1/forecast", vars.map(v => v + "_previous_day1").join(), [s.cam], `&past_days=${atras}&forecast_days=1&cell_selection=sea&wind_speed_unit=kn&models=${m}`);
   for (const m of f.viento) {
-    const h = (await pide(m, ["wind_speed_10m", "wind_direction_10m"]))[0], n = h ? h.time.indexOf(s.t) : -1, v = h?.wind_speed_10m_previous_day1?.[n];
-    if (num(v)) return [f.id, { viento: Math.round(v * 10) / 10, dir: h.wind_direction_10m_previous_day1?.[n] }];
+    const h = (await pide(m, ["wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"]))[0], n = h ? h.time.indexOf(s.t) : -1, v = h?.wind_speed_10m_previous_day1?.[n], racha = h?.wind_gusts_10m_previous_day1?.[n]; // el europeo no archiva la racha
+    if (num(v)) return [f.id, { viento: Math.round(v * 10) / 10, dir: h.wind_direction_10m_previous_day1?.[n], ...(num(racha) ? { racha: Math.round(racha * 10) / 10 } : {}) }];
   }
 }
 const comparable = s => num(vientoReal(s).viento) && !s.modelos && Date.now() / 1000 - s.t < 88 * 86400;
@@ -3076,7 +3076,7 @@ async function contraModelos(s) {
 }
 // Cuánto se equivoca de media cada modelo, por tipo de viento (los mismos de los ajustes). La última fila es la media con las barras de ahora
 function aciertos() {
-  const r = Object.fromEntries(Object.keys(TIPOS_VIENTO).map(k => [k, { n: 0, filas: [...FUENTES.map(f => ({ nombre: f.aire.split(" (")[0], id: f.id })), { nombre: "Tu media", id: "media" }].map(f => ({ ...f, v: [], d: [], signo: [] })) }]));
+  const r = Object.fromEntries(Object.keys(TIPOS_VIENTO).map(k => [k, { n: 0, filas: [...FUENTES.map(f => ({ nombre: f.aire.split(" (")[0], id: f.id })), { nombre: "Tu media", id: "media" }].map(f => ({ ...f, v: [], d: [], g: [], signo: [] })) }]));
   for (const s of diario) {
     const real = vientoReal(s); if (!num(real.viento) || !s.modelos) continue;
     const mas = SPOTS.find(c => "spot|" + c.nombre === s.sitio)?.mas || 0, v = FUENTES.map((f, n) => ({ n, id: f.id, ...s.modelos[f.id] })).filter(f => num(f.viento)); if (v.length < 2) continue;
@@ -3084,9 +3084,10 @@ function aciertos() {
     for (const x of [...v, { ...m, id: "media" }]) {
       const f = g.filas.find(f => f.id === x.id), dif = x.viento + (x.viento >= 3 ? mas : 0) - real.viento; f.v.push(Math.abs(dif)); f.signo.push(dif);
       if (num(real.dir) && num(x.dir)) f.d.push(desvio(x.dir, real.dir));
+      if (num(real.racha) && num(x.racha)) f.g.push(Math.abs(x.racha + (x.viento >= 3 ? mas : 0) - real.racha));
     }
   }
-  for (const g of Object.values(r)) for (const f of g.filas) Object.assign(f, { error: media(f.v), giro: media(f.d), lado: media(f.signo) });
+  for (const g of Object.values(r)) for (const f of g.filas) Object.assign(f, { error: media(f.v), giro: media(f.d), soplo: media(f.g), lado: media(f.signo) });
   return r;
 }
 const MIN_COMPARAR = 10; // sesiones de un tipo de viento para decir quién acierta más
@@ -3101,10 +3102,11 @@ function pintarAciertos() {
   const r = aciertos(), caja = $("dModelos"), partes = [];
   for (const [k, g] of Object.entries(r)) {
     partes.push(crear("p", veredicto(k, g))); if (g.n < 3) continue; // con una o dos sesiones, las cifras no dicen nada
-    const t = document.createElement("table"); t.className = "fuentes"; t.innerHTML = "<tr><th>Fallo medio</th><th>Nudos</th><th>Dirección</th></tr>";
-    for (const f of g.filas) { const x = t.insertRow(), c = crear("th", f.nombre); c.scope = "row"; x.className = f.id === "media" ? "media" : ""; x.append(c); x.insertCell().textContent = num(f.error) ? coma(f.error) : "–"; x.insertCell().textContent = num(f.giro) ? Math.round(f.giro) + "°" : "–"; }
+    const t = document.createElement("table"); t.className = "fuentes"; t.innerHTML = "<tr><th>Fallo medio</th><th>Viento</th><th>Racha</th><th>Dirección</th></tr>";
+    for (const f of g.filas) { const x = t.insertRow(), c = crear("th", f.nombre); c.scope = "row"; x.className = f.id === "media" ? "media" : ""; x.append(c); x.insertCell().textContent = num(f.error) ? coma(f.error) : "–"; x.insertCell().textContent = num(f.soplo) ? coma(f.soplo) : "–"; x.insertCell().textContent = num(f.giro) ? Math.round(f.giro) + "°" : "–"; }
     partes.push(t);
   }
+  if (partes.some(x => x.tagName === "TABLE")) partes.push(crear("p", "Viento y racha, en nudos. El archivo del modelo europeo no guarda la racha."));
   const b = crear("button", "Cuánto cuenta cada modelo", "borde"); b.type = "button"; b.style.marginTop = "12px"; b.onclick = () => ir("modelos");
   caja.replaceChildren(crear("h2", "Qué modelo acierta más"), crear("p", "Cuando apuntas el viento que había, se compara solo con lo que cada modelo preveía el día antes para esa hora. No cambia nada: las barras las mueves tú."), ...partes, b);
 }
