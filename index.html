@@ -387,8 +387,19 @@
   #meCaja { position:relative; margin-top:12px; border-radius:16px; overflow:hidden; background:#ffffff14; } #meCaja iframe { display:block; border:0; transform-origin:0 0; } #meCaja a.link { width:100%; min-height:64px; color:var(--accent); }
   @supports not (background:color-mix(in srgb,red 50%,blue)) { body:not(.portada) #aguaFondo { background:var(--fondo); opacity:.75; } }
 </style>
+<style>
+  /* Pantalla de carga de la portada. Si algo fallara en el código, se quita sola a los 14 segundos */
+  #cargando { position:fixed; inset:0; z-index:99; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; overflow:hidden; touch-action:none; color:#eef7f9; font-size:15px; background:linear-gradient(#1a5f8f,#0e4467 48%,#0a2f4a); transition:opacity .4s, visibility .4s; animation:quitaCarga .4s 14s forwards; }
+  #cargando.fuera { opacity:0; visibility:hidden; } @keyframes quitaCarga { to { opacity:0; visibility:hidden; } }
+  #cargando .icono { position:relative; width:132px; height:132px; } #cargando .icono svg { width:100%; height:100%; stroke:none; animation:flota 2.4s ease-in-out infinite; }
+  #cargando .olas { position:relative; width:132px; height:16px; margin-top:-8px; overflow:hidden; } #cargando .olas svg { position:absolute; left:0; top:0; width:264px; height:16px; stroke:#7fe0da; stroke-width:3; animation:corre 1.6s linear infinite; }
+  #cargando p { margin:0; } @keyframes flota { 50% { transform:translateY(-7px) rotate(-3deg); } } @keyframes corre { to { transform:translateX(-44px); } }
+  @media (prefers-reduced-motion:reduce) { #cargando svg { animation:none !important; } }
+</style>
 </head>
 <body>
+<div id="cargando" role="status"><div class="icono" aria-hidden="true"></div><div class="olas" aria-hidden="true"><svg viewBox="0 0 264 16"><path d="M0 8q11-9 22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0"/></svg></div><p>Mirando el mar…</p></div>
+<script>if (!/^(#(inicio)?)?$/.test(location.hash)) document.getElementById("cargando").remove();</script>
 <header>
   <button id="inicio" type="button" aria-label="Página principal" title="Página principal"><svg id="logo" viewBox="19 26 180 180" width="50" height="50" aria-hidden="true"></svg></button>
   <h1 id="titulo">Suricast</h1>
@@ -1557,6 +1568,7 @@ function montarBicho() {
 }
 /* El icono: la ola turquesa y el suricato de cerca, sin recuadro */
 $("logo").innerHTML = `<path d="${PEGA.ola}" fill="#35b5ab" fill-rule="evenodd"/><clipPath id="logoCorte"><circle cx="112" cy="116" r="78"/></clipPath><g clip-path="url(#logoCorte)"><g transform="translate(-121.500 -31) scale(1.9)"><path d="${PEGA.surfSil}" fill="#fff3df" fill-rule="evenodd" stroke="#fff3df" stroke-width="3.500" stroke-linejoin="round"/><path d="${PEGA.surf}" fill="#0c1f38" fill-rule="evenodd"/></g></g>`;
+if ($("cargando")) { const c = $("logo").cloneNode(true); c.removeAttribute("id"); c.innerHTML = c.innerHTML.replaceAll("logoCorte", "cargaCorte"); $("cargando").querySelector(".icono").append(c); }
 let hoy = null, escena = null, ola = 0;
 // Siempre se buscan las olas: primero viento con olas, luego olas sin viento y, si no hay, viento a secas
 const gusto = f => f.s.viento ? conOlas(f.d, f.t.cam) ? 2 : 0 : 1;
@@ -4257,6 +4269,17 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
   }
   addEventListener("resize", () => { if (cajaDia && vista === "inicio") { dibujarDia(); poner(); } }); colocar(); tenir(ahora()); if (SITIOS[0].horas[0]) { pintarAhora(); pintarHoy(); } pintarCielo();
 }
+/* La portada se enseña ya completa: la pantalla de carga se quita cuando están la previsión, el suricato, el cielo y la estación de viento.
+   Nunca espera más de la cuenta: la estación y el cielo, 4 segundos; la previsión y el suricato, 10 */
+{ const carga = $("cargando"), t0 = performance.now(); let letra = false; document.fonts.ready.then(() => letra = true);
+  const marcoListo = () => { const f = $("meCaja").querySelector("iframe"); return !f || f.dataset.listo || !f.src; };
+  $("meCaja").addEventListener("load", e => { if (e.target.src) e.target.dataset.listo = 1; }, true);
+  const mirar = () => {
+    if (!carga?.isConnected) return; const t = performance.now() - t0, prevision = !$("hora").textContent.startsWith("Cargando"), suricato = !escena || !!$("mar").querySelector(".bicho")?.firstChild;
+    if (vista !== "inicio" || t > 10000 || prevision && suricato && letra && (t > 4000 || (nubes || !escena) && marcoListo())) {
+      if (bicho) bicho.desde = performance.now(); carga.classList.add("fuera"); setTimeout(() => carga.remove(), 500); // el saludo del suricato empieza al verse
+    } else setTimeout(mirar, 80); };
+  mirar(); }
 </script>
 </body>
 </html>
