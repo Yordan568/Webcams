@@ -1426,10 +1426,13 @@ const PRENDAS_PEGA = {
   gafas: [["#0d2530", "M116 61L127 57L127 61L117 65z"], ["#ff9d3c", "M125.500 57.500C131 56 138 56.500 143.500 58.500C144 65 139 69 133 68.500C128 68 125 64 125.500 57.500z"], ["#ffd9a0", "M129 60C131 59 134 59 136 59.500C134 61 132 63 131 65C129.500 64 129 62 129 60z"]],
   linterna: [["#ffa53d", "M116 63C124 56 137 54 147 56.500L147 61C137 58.500 126 60.500 118 68z"], ["#0d2530", "M142 53L149 53.500L149.500 62L142 61.500z"], ["#fff6cf", redondo(150, 57.7, 3.6)]],
 };
+// La luz del frontal: haz, resplandor y punto de luz. Va suelta, sin borde de pegatina, y se mueve con la cabeza (pedido por Jorge: no se apreciaba)
+const LUZ_FRONTAL = [["url(#gHaz)", "M150 55L222 30C232 44 232 66 224 84L150 60.500z"], ["url(#gHalo)", redondo(151, 57.7, 27)], ["#fffdf0", redondo(151, 57.7, 4.6)]];
 const CABEZA_W = [296.5, 70, 1]; // dónde queda y cuánto mide la cabeza en el dibujo con vela
 const trozos = d => d.match(/[MLCz]|-?[\d.]+/g).reduce((a, x) => (/[MLCz]/.test(x) ? a.push([x]) : a.at(-1).push(+x), a), []), TROZOS = {};
 for (const k in PEGA) TROZOS[k] = trozos(PEGA[k]);
 for (const k in PRENDAS_PEGA) PRENDAS_PEGA[k].forEach(([, d], i) => { TROZOS[k + i] = trozos(d); TROZOS[k + i + "W"] = TROZOS[k + i].map(c => c.map((v, j) => !j ? v : j % 2 ? CABEZA_W[0] + (v - 131) * CABEZA_W[2] : CABEZA_W[1] + (v - 62) * CABEZA_W[2])); });
+LUZ_FRONTAL.forEach(([, d], i) => { TROZOS["luz" + i] = trozos(d); TROZOS["luz" + i + "W"] = TROZOS["luz" + i].map(c => c.map((v, j) => !j ? v : j % 2 ? 151 + (v - 151) * 1.5 + CABEZA_W[0] - 131 : 57.7 + (v - 57.7) * 1.5 + CABEZA_W[1] - 62)); }); // navegando va a menor escala y la vela lo tapa: más grande
 const paso = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const doblez = (p, cx, cy, g) => { if (!g) return; const c = Math.cos(g), s = Math.sin(g), x = p[0] - cx, y = p[1] - cy; p[0] = cx + x * c - y * s; p[1] = cy + x * s + y * c; };
 const POSTURA = {
@@ -1457,15 +1460,16 @@ function pegatina(g, modo, puesto) {
   const cuerpo = [...(wing ? [["wingSil", "#fff3df"], ["wing", "#0c1f38"], ["tablaW", "#0c1f38"], ["vela", "#1b8a86"]] : [["surfSil", "#fff3df"], ["surf", "#0c1f38"]]), ...puesto.flatMap(k => PRENDAS_PEGA[k].map(([c], i) => [k + i + (wing ? "W" : ""), c]))];
   const pon = (padre, k, color, borde) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("fill", color); e.setAttribute("fill-rule", "evenodd"); if (borde) { e.setAttribute("stroke", color); e.setAttribute("stroke-width", 6.5); e.setAttribute("stroke-linejoin", "round"); } padre.append(e); piezas.push([k, e]); };
   const todo = (padre, l) => { l.forEach(([k]) => pon(padre, k, "#fff3df", true)); l.forEach(([k, c]) => pon(padre, k, c)); };
-  if (modo === "calma") { todo(capa("rotate(-84 118 130)"), cuerpo); todo(capa("translate(-32 -28) rotate(9.5 130 175)"), [["tablaS", "#0c1f38"]]); }
-  else todo(capa(), wing ? cuerpo : [["tablaS", "#0c1f38"], ...cuerpo]);
+  const luz = padre => { if (puesto.includes("linterna")) LUZ_FRONTAL.forEach(([c], i) => pon(padre, "luz" + i + (wing ? "W" : ""), c)); };
+  if (modo === "calma") { const c = capa("rotate(-84 118 130)"); todo(c, cuerpo); luz(c); todo(capa("translate(-32 -28) rotate(9.5 130 175)"), [["tablaS", "#0c1f38"]]); }
+  else { const c = capa(); todo(c, wing ? cuerpo : [["tablaS", "#0c1f38"], ...cuerpo]); luz(c); }
   return m => { for (const [k, e] of piezas) e.setAttribute("d", doblar(k, modo, m)); };
 }
 // El de 3D se pide una vez. Si el navegador no puede con él o se corta la conexión, sale la pegatina
 let suri = null, pidiendo3D = null;
 function pedir3D(modo, puesto) {
   if (suri?.perdido) suri = pidiendo3D = null;
-  pidiendo3D ??= import(CARPETA + "suricato.mjs?v=1").then(m => m.crear(CARPETA)).then(s => suri = s).catch(() => pidiendo3D = null);
+  pidiendo3D ??= import(CARPETA + "suricato.mjs?v=2").then(m => m.crear(CARPETA)).then(s => suri = s).catch(() => pidiendo3D = null);
   return Promise.resolve(pidiendo3D).then(s => s ? s.listo(modo, puesto).then(() => s) : null).catch(() => null);
 }
 // Si el móvil no llega a unas 22 imágenes por segundo, menos capas de pelo
@@ -1488,8 +1492,8 @@ function montarBicho() {
   if (!EN_3D) return dibujo();
   const real = s => {
     const w = s.W3[modo], al = w.u * 100, an = al * .8, fo = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject"), c = document.createElement("canvas"); c.width = Math.round(an * 2.2); c.height = Math.round(al * 2.2); c.style.cssText = "width:100%;height:100%;display:block";
-    for (const [k, v] of Object.entries({ width: an, height: al, x: -an / 2, y: -(al / 2 + (w.centro[1] - w.ag) * 100) })) fo.setAttribute(k, v); fo.append(c); g.replaceChildren(fo); b.escala = { wing: .74, surf: 1, calma: 1 }[modo]; b.pie = [0, modo === "surf" ? 5 : 0]; b.real = true;
-    b.mueve = m => { const v = { ...s.mueve3(modo, m.t, m.agacha, m.z), ...m.gesto }; if (modo === "wing") { v.aire = m.aire; v.vela = [v.vela[0], v.vela[1], v.vela[2] + .17 * m.tumba]; } if (m.gesto?.boca) v.guino = Math.max(v.guino || 0, m.gesto.boca); if (!s.pintar({ destino: c, pose: modo, ropa: puesto, ...w, alza: .05, capas: 12, t: m.t, mueve: v, ...m.luz })) { if (s.perdido) dibujo(); } else medir3D(performance.now()); }; bicho = b;
+    for (const [k, v] of Object.entries({ width: an, height: al, x: -an / 2, y: -(al / 2 + (w.centro[1] - w.ag) * 100) })) fo.setAttribute(k, v); fo.append(c); g.replaceChildren(fo); let luz = null; if (puesto.includes("linterna")) { luz = document.createElementNS("http://www.w3.org/2000/svg", "g"); luz.innerHTML = `<path fill="url(#gHaz)" d="M0 -2.5L62 -24C71 -12 71 12 62 24L0 2.5z"/><circle r="${modo === "wing" ? 32 : 25}" fill="url(#gHalo)"/><circle r="3.4" fill="#fffdf0"/>`; g.append(luz); } b.escala = { wing: .74, surf: 1, calma: 1 }[modo]; b.pie = [0, modo === "surf" ? 5 : 0]; b.real = true;
+    b.mueve = m => { const v = { ...s.mueve3(modo, m.t, m.agacha, m.z), ...m.gesto }; if (modo === "wing") { v.aire = m.aire; v.vela = [v.vela[0], v.vela[1], v.vela[2] + .17 * m.tumba]; } if (m.gesto?.boca) v.guino = Math.max(v.guino || 0, m.gesto.boca); if (!s.pintar({ destino: c, pose: modo, ropa: puesto, ...w, alza: .05, capas: 12, t: m.t, mueve: v, ...m.luz })) { if (s.perdido) dibujo(); } else { medir3D(performance.now()); if (luz && s.foco) { const [[x, y], [x2, y2]] = s.foco, dx = (x2 - x) * an, dy = (y2 - y) * al; luz.setAttribute("transform", `translate(${((x - .5) * an).toFixed(1)} ${(+fo.getAttribute("y") + y * al).toFixed(1)})`); luz.firstChild.setAttribute("transform", `rotate(${(Math.atan2(dy, dx) * 57.3).toFixed(1)}) scale(${Math.min(1.1, Math.hypot(dx, dy) / 45).toFixed(2)} 1)`); } } }; bicho = b;
   };
   if (bicho) bicho = { ...bicho, ropa: b.ropa }; else bicho = { ...b, mueve() {}, escala: 1, pie: [0, 0] };
   const turno = montarBicho.turno = {}, tope = setTimeout(() => { if (montarBicho.turno === turno && !g.firstChild) { dibujo(); moverMar(); } }, 6000);
@@ -1521,7 +1525,7 @@ function escenaDe(cam, d, modo) {
   const entra = llega(d, cam), m = Math.max(entra?.m || 0, Math.min(.35, (d.olas || .2) * .6)); // aunque a la orilla no llegue casi nada, el mar de fuera se nota un poco
   return { modo, alto: Math.min(15, 1.5 + 5.5 * m ** 1.6), espuma: Math.min(1, Math.max(0, (m - 1.4) / .8)), cada: Math.max(2.5, entra?.seg || d.periodo || 4), viento: d.viento || 0, lado: num(d.dir) ? Math.sin(d.dir * RAD) : 1, hondo: num(d.dir) ? Math.cos(d.dir * RAD) : 0 };
 }
-const MAR_SVG = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="lejos"></g><g class="blanca" fill="#f4fbfb"></g><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="brillo"></g><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
+const MAR_SVG = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="lejos"></g><g class="blanca" fill="#f4fbfb"></g><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><radialGradient id="gHalo"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".22" stop-color="#ffdf7a" stop-opacity=".62"/><stop offset=".55" stop-color="#ffcf57" stop-opacity=".2"/><stop offset="1" stop-color="#ffc845" stop-opacity="0"/></radialGradient><linearGradient id="gHaz"><stop offset="0" stop-color="#ffeaa0" stop-opacity=".75"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></linearGradient><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="brillo"></g><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
 function ponerEscena(nueva) {
   const mar = $("mar"), cambia = escena?.modo !== nueva.modo; escena = nueva;
   if (!mar.firstChild) mar.innerHTML = MAR_SVG;
