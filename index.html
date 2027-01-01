@@ -1607,14 +1607,14 @@ function pintarHoy() {
   escena = { modo: !p.n ? "calma" : p.s.viento ? "wing" : "surf", alto: Math.min(15, 1.5 + 5.5 * m ** 1.6), espuma: Math.min(1, Math.max(0, (m - 1.4) / .8)), cada: Math.max(2.5, entra?.seg || p.d.periodo || 4), viento: p.d.viento || 0, lado: num(p.d.dir) ? Math.sin(p.d.dir * RAD) : 1, hondo: num(p.d.dir) ? Math.cos(p.d.dir * RAD) : 0 };
   // lado: hacia dónde va el aire en la escena, que mira al sur (1, hacia la derecha: levante; -1, hacia la izquierda: poniente). hondo: se aleja (norte) o se acerca (sur)
   const mar = $("mar");
-  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="blanca" fill="#f4fbfb"></g><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
+  mar.innerHTML = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="lejos"></g><g class="blanca" fill="#f4fbfb"></g><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="brillo"></g><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
   if (escena.viento >= 7) mar.querySelector(".rachas").innerHTML = Array.from({ length: Math.min(12, Math.round(escena.viento / 2.2)) }, (_, i) => `<path data-y="${30 + i * 37 % 48}" data-x="${i * 97 % 400}" opacity="${.25 + i % 3 * .15}"/>`).join("");
   montarBicho(); moverMar(); pedirCielo();
 }
 /* El cielo de ahora mismo frente a Alicante: el sol y la luna se calculan aquí (fórmulas aproximadas, error de menos de un grado)
    y las nubes y la lluvia vienen de la previsión. De la dirección sale el sitio en la escena: este a la izquierda, oeste a la derecha */
 const ALICANTE = { lat: 38.36, lon: -.41 }, RAD = Math.PI / 180;
-let nubes = null, hayNubes = 0, diaTop = "", lunaMar = 0, lunaX = 0;
+let nubes = null, hayNubes = 0, diaTop = "", lunaMar = 0, lunaX = 0, solMar = 0, solX = 0, solBajo = 0;
 // Qué tiempo hace a esa hora: lluvia, bruma y tormenta, de 0 a 1. Bruma: niebla en la previsión o menos de 4 km de visibilidad
 function tiempoEn(ms) {
   const i = nubes ? nubes.time.findLastIndex(t => t * 1000 <= ms) : -1; if (i < 0 || ms / 1000 - nubes.time[i] > 7200) return { lluvia: 0, bruma: 0, tormenta: 0 };
@@ -1727,12 +1727,21 @@ function estelaMar(t, mar, donde, vuela, viento, fuerza) {
   if (vuela) d += brazo(-1.2, 40) + brazo(5.5, 34);
   return `<g opacity="${fuerza.toFixed(2)}">${d}</g>`;
 }
+// El camino de luz que dejan en el agua el sol o la luna, justo debajo de donde están. El del sol: naranja y ancho cuando está bajo, claro y corto a mediodía
+function reflejos(v0, n, salto, mar, t, ancho) {
+  let d = "";
+  for (const [fuerza, cx, color, ancha] of [[lunaMar * 1.1, lunaX, "#fff6da", 1], [solMar, solX, mezcla("#ffffff", "#ffd08a", solBajo), 1 + solBajo * .9]]) if (fuerza > .03) for (let i = 0; i < n; i++) {
+    const a = (3 + i * 1.7) * ancha * (.55 + .45 * Math.sin(t * 1.9 + i * 2.1)), x = cx * ancho + Math.sin(t * .8 + i * 1.7) * (1 + i * .7), yy = Math.max(v0 + i * salto, mar(x) + i * salto * .85);
+    d += `<path d="M${(x - a).toFixed(1)} ${yy.toFixed(1)}h${(a * 2).toFixed(1)}" stroke="${color}" stroke-width="1.5" stroke-linecap="round" opacity="${(Math.min(1, fuerza) * (.85 - i * .05)).toFixed(2)}"/>`;
+  }
+  return d;
+}
 function moverMar() {
   cancelAnimationFrame(ola);
   const mar = $("mar"), e = escena, ancho = mar.clientWidth;
   if (!e || vista !== "inicio" || !ancho) return;
   mar.setAttribute("viewBox", `0 0 ${ancho} 118`);
-  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), elBicho = mar.querySelector(".bicho"), salpica = mar.querySelector(".salpica"), surco = mar.querySelector(".surco"), blanca = mar.querySelector(".blanca"), rachas = [...mar.querySelectorAll(".rachas path")];
+  const [atras, medio, frente, espuma] = mar.querySelectorAll(":scope > path"), elBicho = mar.querySelector(".bicho"), salpica = mar.querySelector(".salpica"), surco = mar.querySelector(".surco"), blanca = mar.querySelector(".blanca"), brillo = mar.querySelector(".brillo"), lejos = mar.querySelector(".lejos"), rachas = [...mar.querySelectorAll(".rachas path")];
   const largo = 60 + e.cada * 16, donde = ancho * (e.modo === "wing" ? .68 : e.modo === "calma" ? .66 : .72), vuela = e.modo === "wing" ? 13 : 0;
   // Crestas algo más afiladas que los valles, como las de verdad
   const y = (x, t, a, l, base, fase) => { const q = (x / l - t / e.cada) * 2 * Math.PI + fase; return base - a * (Math.sin(q) - .22 * Math.cos(2 * q)) - pica * (Math.sin(x / 5.6 - t * 3.1 + fase) + .7 * Math.sin(x / 9.1 - t * 2.2 + fase * 2)); };
@@ -1772,7 +1781,7 @@ function moverMar() {
     if (fi) for (let i = 0; i < 7; i++) { const q = (t * .55 + i * .37) % 1, R = Math.sin(q * Math.PI) * (3 + i % 3 * 1.6) * fi, x = donde + Math.sin(i * 2.4 + Math.floor(t * .55 + i * .37) * 1.7) * 74, yy = 78 - i * 29 % 92 - q * 14; gotas += `<path fill="${["#ffd27a", "#c79bff", "#fff"][i % 3]}" d="M${x.toFixed(1)} ${(yy - R).toFixed(1)}l${(R * .3).toFixed(1)} ${(R * .7).toFixed(1)} ${(R * .7).toFixed(1)} ${(R * .3).toFixed(1)} ${(-R * .7).toFixed(1)} ${(R * .3).toFixed(1)} ${(-R * .3).toFixed(1)} ${(R * .7).toFixed(1)} ${(-R * .3).toFixed(1)} ${(-R * .7).toFixed(1)} ${(-R * .7).toFixed(1)} ${(-R * .3).toFixed(1)} ${(R * .7).toFixed(1)} ${(-R * .3).toFixed(1)}z"/>`; }
     if (calma && !quieto.matches) for (let i = 0; i < 3; i++) { const q = (t / 5 + i / 3) % 1; gotas += `<text x="${(donde - 52 - q * 16 + 4 * Math.sin(q * 9)).toFixed(1)}" y="${(alto - 34 - q * 44).toFixed(1)}" font-size="${(9 + q * 9).toFixed(1)}" font-weight="700" opacity="${(Math.sin(q * Math.PI) * .8).toFixed(2)}">z</text>`; }
     if (surco) surco.innerHTML = calma || quieto.matches || salto > 5 ? "" : estelaMar(t, x => y(x, t, e.alto, largo, 98, 0), vuela ? donde - (b.real ? 19 : 0) : donde, vuela, e.viento, 1 - salto / 5);
-    if (lunaMar > .03) for (let i = 0; i < 9; i++) { const v = 97 + i * 2.6, a = (3 + i * 1.7) * (.55 + .45 * Math.sin(t * 1.9 + i * 2.1)), x = lunaX * ancho + Math.sin(t * .8 + i * 1.7) * (1 + i * .7), y0 = Math.max(v, y(x, t, e.alto, largo, 98, 0) + 2 + i * 2.2); gotas += `<path d="M${(x - a).toFixed(1)} ${y0.toFixed(1)}h${(a * 2).toFixed(1)}" stroke="#fff6da" stroke-width="1.5" stroke-linecap="round" opacity="${(Math.min(1, lunaMar * 1.1) * (.85 - i * .05)).toFixed(2)}"/>`; }
+    if (brillo) { brillo.innerHTML = reflejos(97, 9, 2.6, x => y(x, t, e.alto, largo, 98, 0) + 2, t, ancho); lejos.innerHTML = reflejos(84, 4, 3.4, x => y(x, t * .7, e.alto * .7, largo * .7, 82, 1) + 1.5, t + 3, ancho); }
     salpica.innerHTML = gotas; const noche = b.ropa.includes("linterna");
     b.mueve({ t, z, agacha, gesto, luz: noche ? { luz: [1.05, 1.02, 1.15], cielo: [.26, .33, .48], mar: [.10, .16, .23] } : {}, flameo: .35 + Math.min(1.9, e.viento * .065), aire: .5 + Math.min(1.5, e.viento * .05), vela: e.modo === "wing" ? .05 * r * (.6 + e.viento * .035) + tiembla * .022 * Math.sin(t * 9.3) - .06 - z * .12 - .15 * tumba : 0, tumba, cabeza: calma ? .05 * Math.sin(t * .9) : .09 * Math.sin(t * 1.3) - giro / 57.3 * .5 * (1 - se) + fi * .14 * Math.sin(t * 8.4) + (.40 + .07 * toque) * se - .12 * mira, cola: .16 * Math.sin(t * (fi || se > .3 ? 8 : 2.3)) + (calma ? 0 : .05 * r), brazo: calma ? .42 + .05 * Math.sin(t * 1.1) : se ? -.28 * (1 - se) - (.62 - .22 * toque) * se : (-.28 + .24 * r * .6 - z * .7) * (1 - Math.max(k, fi)) - Math.max(k, fi) * (1.4 + .32 * Math.sin(t * 11)), atras: calma ? 0 : 2.5 + 2 * r * (1 - se) - 7 * se * (e.modo === "surf"), baja: calma ? .8 * Math.sin(t * 1.1) : 4 + 2.5 * Math.sin(t * 6.283 / e.cada) + Math.min(1, agacha) * 9 });
     b.modo === e.modo && elBicho.setAttribute("transform", `translate(${donde} ${((vuela ? 98 + (alto - 98) * .7 + (b.real ? -11 : 4) : alto - 1) - salto).toFixed(1)}) rotate(${((giro - 7 * tumba) * (1 - Math.min(1, salto / 12))).toFixed(1)}) rotate(${vuelta.toFixed(1)} 0 ${vuela ? -52 : -56}) scale(${b.escala}) translate(${-b.pie[0]} ${-b.pie[1]})`);
@@ -4146,6 +4155,7 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
     const nR = Math.floor(t / 10), sR = (nR * 73 % 101) / 101, kR = t - nR * 10 - sR * 5, chispa = e.tormenta && en && !quieto.matches && kR > 0 ? Math.exp(-kR * 6) + (kR > .4 ? .55 * Math.exp(-(kR - .4) * 5) : 0) : 0;
     gl.uniform1f(U.lluvia, en && !quieto.matches ? e.lluvia : 0); gl.uniform1f(U.bruma, en ? e.bruma : 0); gl.uniform1f(U.rayo, chispa); gl.uniform1f(U.rayoX, .08 + .55 * ((nR * 41 % 97) / 97)); gl.uniform1f(U.rayos, en ? e.rayos : 0);
     ["arriba", "medio", "abajo", "agua"].forEach((n, i) => gl.uniform3fv(U[n], rgb(e.c[i]))); gl.uniform3f(U.sol, s[0], s[1], !en ? 0 : Math.max(0, Math.min(1, (e.sol.alto + 5) / 6))); const hayLuna = en && e.luna.alto > 0 ? e.noche : 0; gl.uniform3f(U.luna, l[0], l[1], hayLuna); lunaMar = hayLuna * (1 - e.cub * .7) * (1 - Math.cos(2 * Math.PI * e.fase)) / 2; lunaX = l[0];
+    solBajo = Math.max(0, Math.min(1, 1 - (e.sol.alto - 3) / 17)); solX = s[0]; solMar = en ? Math.max(0, Math.min(1, (e.sol.alto + 1) / 3)) * (1 - e.cub * .9) * (.8 + .3 * solBajo) * (1 - e.bruma) : 0;
     // Estrellas fugaces: solo en las noches de Perseidas y Gemínidas, una cada pocos segundos
     const f = FECHA.format(ahora()).slice(5), nF = Math.floor(t / 5), kF = (t - nF * 5 - (nF * 37 % 23) / 10) / .75, F = en && e.noche > .7 && e.cub < .8 && !quieto.matches && (f >= "08-11" && f <= "08-14" || f >= "12-13" && f <= "12-14") && kF > 0 && kF < 1; gl.uniform4f(U.fugaz, .55 + .4 * ((nF * 61 % 89) / 89) - kF * .42, .02 + abajo / H * .42 * ((nF * 29 % 71) / 71) + kF * .24 / (H / W), F ? Math.sin(kF * Math.PI) * (1 - e.cub) : 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
