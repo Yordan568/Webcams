@@ -157,6 +157,11 @@
   @keyframes llover { to { transform:translate(-40px,150px); } }
   @media (prefers-reduced-motion:reduce) { .titila, .lluvia path { animation:none; } }
   article.aqui { outline:3px solid var(--accent); }
+  .mirar { order:1; flex-basis:100%; margin:2px 8px 4px 0; font-size:14px; line-height:1.35; } .mirar[hidden] { display:none; } .mirar::before { content:""; display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:50%; background:var(--c); }
+  .hayOlas { order:2; flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0; padding:0 8px 8px 0; font-size:13px; color:var(--soft); } .hayOlas[hidden] { display:none; }
+  .hayOlas button { min-height:40px; min-width:52px; padding:0 14px; border:1px solid var(--line); border-radius:20px; font-size:14px; } .hayOlas [aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#0d2530; font-weight:600; }
+  .dos .mirar, .dos .hayOlas { margin-left:8px; }
+  #queMirar { display:block; width:calc(100% - 24px); max-width:560px; margin:0 12px 12px; padding:10px 14px; text-align:left; font-size:14px; line-height:1.4; } #queMirar[hidden] { display:none; } #queMirar b, #queMirar span { display:block; } #queMirar b { font-size:15px; } #queMirar span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:50%; background:var(--c); }
   #vacio { margin:24px 20px; text-align:center; color:var(--soft); }
   .pestanas { display:flex; gap:8px; margin:10px 0 4px; }
   .pestanas button { flex:1; flex-direction:column; border:1px solid var(--line); line-height:1.25; }
@@ -398,6 +403,7 @@
 <div id="cercas" hidden></div>
 <button id="resumen" type="button" hidden><svg id="mar" viewBox="0 0 336 118" aria-hidden="true"></svg><span id="resumenTexto"></span><span id="solHoy"></span><span id="queSitio" aria-hidden="true"></span></button>
 <button id="proximoTop" class="panel" type="button" hidden></button>
+<button id="queMirar" class="panel" type="button" hidden></button>
 <div id="ahora" class="panel" hidden></div>
 <div id="medido" class="panel"></div>
 <div id="manana" class="panel" hidden></div>
@@ -814,7 +820,7 @@ const ICONO = {
 // Ajustes que recuerda este navegador
 const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 // Si el navegador se queda sin sitio, se tiran las previsiones guardadas, que se vuelven a pedir, para no perder nunca el diario
-const PREVISIONES = ["tiempo6", "spots3", "zonas2", "medi1"];
+const PREVISIONES = ["tiempo6", "spots3", "zonas2", "medi1", "mirar1"];
 const guardar = (k, v) => {
   const texto = JSON.stringify(v);
   try { localStorage.setItem(k, texto); } catch {
@@ -823,7 +829,7 @@ const guardar = (k, v) => {
   }
 };
 // Previsiones guardadas por versiones anteriores de la página, que ya no se usan
-try { Object.keys(localStorage).filter(k => /^(tiempo|spots|zonas|medi)\d*$/.test(k) && !PREVISIONES.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+try { Object.keys(localStorage).filter(k => /^(tiempo|spots|zonas|medi|mirar)\d*$/.test(k) && !PREVISIONES.includes(k)).forEach(k => localStorage.removeItem(k)); } catch {}
 
 /* ----- Vídeo en directo ----- */
 const directos = [];
@@ -919,7 +925,7 @@ function enlace(cam, texto, icono) {
 }
 const tarjetas = CAMARAS.map(cam => {
   const art = document.createElement("article");
-  art.innerHTML = `<div class="vista"></div><div class="pie"><div class="texto"><h2></h2><p class="tipo"></p></div><button class="mar" type="button" hidden></button><div class="acciones"></div></div>`;
+  art.innerHTML = `<div class="vista"></div><div class="pie"><div class="texto"><h2></h2><p class="tipo"></p></div><p class="mirar" hidden></p><button class="mar" type="button" hidden></button><div class="acciones"></div></div>`;
   const vista = art.querySelector(".vista"), acciones = art.querySelector(".acciones"), tipo = art.querySelector(".tipo");
   art.querySelector("h2").textContent = cam.nombre;
 
@@ -964,16 +970,16 @@ const tarjetas = CAMARAS.map(cam => {
   });
   acciones.append(olas, estrella);
   lista.append(art);
-  return { cam, art, vista, estrella, mar: art.querySelector(".mar") };
+  return { cam, art, vista, estrella, mar: art.querySelector(".mar"), aviso: art.querySelector(".mirar"), mirar: null };
 });
 
 /* ----- Filtros: Todas, Favoritas y una por provincia ----- */
 let filtro = leer("filtro", "todas");
-const pasa = (cam, f) => f === "todas" || (f === "favoritas" ? favoritas.includes(clave(cam)) : f === "provincia:" + cam.provincia);
+const pasa = (cam, f) => f === "todas" || (f === "mirar" && tarjetas[CAMARAS.indexOf(cam)].mirar?.tipo > 0) || (f === "favoritas" ? favoritas.includes(clave(cam)) : f === "provincia:" + cam.provincia);
 const favoritasVisibles = () => CAMARAS.some(c => pasa(c, "favoritas"));
 function filtrar() {
   const provincias = [...new Set(CAMARAS.map(c => c.provincia))];
-  const opciones = [["todas", "Todas"], ["favoritas", "Favoritas"], ...provincias.map(p => ["provincia:" + p, p])]
+  const opciones = [["todas", "Todas"], ["mirar", "Para mirar"], ["favoritas", "Favoritas"], ...provincias.map(p => ["provincia:" + p, p])]
     .map(([id, texto]) => ({ id, texto, n: CAMARAS.filter(c => pasa(c, id)).length })).filter(o => o.n || o.id === "favoritas");
   if (!opciones.some(o => o.id === filtro)) filtro = "todas";
   const x = filtros.scrollLeft;
@@ -983,7 +989,8 @@ function filtrar() {
     b.append(o.texto, ...(o.n ? [n] : []));
     b.setAttribute("aria-pressed", o.id === filtro);
     b.onclick = () => {
-      filtro = o.id; guardar("filtro", filtro); filtrar();
+      const antes = filtro; filtro = o.id; if (filtro !== "mirar") guardar("filtro", filtro); // "Para mirar" cambia cada día: no se recuerda
+      filtrar(); if (antes === "mirar" || filtro === "mirar") ordenar();
       const activo = filtros.querySelector("[aria-pressed=true]");
       activo.focus({ preventScroll: true });
       activo.scrollIntoView({ inline: "center", block: "nearest" });
@@ -1008,7 +1015,8 @@ let pedido = 0, hayDatos = false;
 let orden = $("orden").value = "costa";
 function ordenar() {
   const lugar = t => tarjetas.indexOf(t);
-  const lista2 = [...tarjetas].sort((a, b) => orden === "costa" ? lugar(a) - lugar(b) : (b[orden] ?? -1) - (a[orden] ?? -1) || lugar(a) - lugar(b));
+  const interes = t => t.mirar ? t.mirar.tipo * 10 + t.mirar.m : 0;
+  const lista2 = [...tarjetas].sort((a, b) => filtro === "mirar" ? interes(b) - interes(a) || lugar(a) - lugar(b) : orden === "costa" ? lugar(a) - lugar(b) : (b[orden] ?? -1) - (a[orden] ?? -1) || lugar(a) - lugar(b));
   lista.append(...lista2.map(t => t.art));
 }
 $("orden").onchange = e => { orden = e.target.value; ordenar(); scrollTo(0, 0); };
@@ -1177,7 +1185,7 @@ async function consultar() {
 // En algunos sitios sopla siempre algo más de lo previsto
 const conPlus = (d, cam) => cam?.mas && d.viento >= 3 ? { ...d, viento: d.viento + cam.mas, racha: num(d.racha) ? d.racha + cam.mas : d.racha } : d;
 async function tiempo() {
-  pedido = Date.now();
+  pedido = Date.now(); verMirar();
   // Las webcams usan una sola fuente; los spots, la media de los cuatro modelos con sus pesos, igual que la tabla por zonas
   const [{ cuando, viento, olas }, r] = await Promise.all([consultar(), pedirModelos([...SPOTS, ...RELLENO.map(t => t.cam)], "spots3", OCHO)]);
   if (!viento.length || !olas.length || !r.viento.some(v => v.length) || !r.olas.some(o => o.length)) pedido -= MEDIA_HORA - 300000; // si falta algo, se vuelve a pedir en 5 minutos
@@ -1216,6 +1224,83 @@ async function tiempo() {
   if (primera && orden !== "costa") ordenar();
   $("hora").textContent = hay ? `Viento y olas: previsión para la zona, consultada a las ${HORA.format(Math.min(cuando, r.cuando || cuando))}.` : "Viento y olas no disponibles ahora.";
 }
+
+/* ----- Qué webcams merece la pena mirar: las olas que llegan a cada playa según los cuatro modelos -----
+   Claras (2): la media llega al límite. Dudosas (1): la media no, pero algún modelo sí. Solo cuentan las horas de luz que quedan;
+   de noche, las de mañana. El límite es 0,5 m y cada playa lo mueve con lo que se apunta en "¿Hay olas ahora?".
+   Se pide cada tres horas y solo el primer modelo de cada fuente, para gastar poco cupo de Open-Meteo */
+const LIMITE_OLAS = .5, TRES_HORAS = 6 * MEDIA_HORA, AHORA_MISMO = 2 * 3600;
+const esApunte = o => !!o && typeof o.c === "string" && num(o.t) && typeof o.si === "boolean"; // { c: cámara, t, si: había olas, m: media prevista, x: el modelo más alto }
+const leerOlasVistas = () => { const l = leer("olasVistas", []); return Array.isArray(l) ? l.filter(esApunte) : []; };
+let olasVistas = leerOlasVistas(), previstas = null;
+// El límite con menos fallos en los últimos 30 apuntes de esa playa. Alejarse de 0,5 m cuesta: un apunte suelto apenas lo mueve
+function limiteDe(c) {
+  const l = olasVistas.filter(o => o.c === c && num(o.m) && num(o.x)).slice(-30);
+  let mejor = LIMITE_OLAS, coste = Infinity;
+  for (let n = 4; n <= 20 && l.length; n++) {
+    const u = n / 20, k = l.filter(o => o.si ? o.x < u : o.m >= u).length + 8 * Math.abs(u - LIMITE_OLAS);
+    if (k < coste - 1e-9 || Math.abs(k - coste) < 1e-9 && Math.abs(u - LIMITE_OLAS) < Math.abs(mejor - LIMITE_OLAS)) { mejor = u; coste = k; }
+  }
+  return mejor;
+}
+async function pedirPrevistas() {
+  const g = leer("mirar1", null);
+  if (g && g.sitios === sitios && Date.now() - g.cuando < TRES_HORAS) return g;
+  const modelos = (await Promise.all(FUENTES.map(f => pedir("marine-api.open-meteo.com/v1/marine", f.modelos[0].startsWith("ecmwf") ? SOLO_OLAS : Object.values(CAMPOS).join(), CAMARAS, "&forecast_days=3&cell_selection=sea&models=" + f.modelos[0])))).filter(m => m.length === CAMARAS.length);
+  if (modelos.length < 2) return null; // con un solo modelo no hay con qué comparar
+  const t = modelos.map(m => m.find(Boolean)?.time || []).reduce((a, b) => b.length > a.length ? b : a), red = v => Math.round(v * 100) / 100;
+  const playas = CAMARAS.map((cam, i) => t.map(h => {
+    const v = modelos.map(m => { const s = m[i], n = s ? s.time.indexOf(h) : -1; if (n < 0) return -1;
+      return olasQueLlegan(Object.fromEntries(Object.entries(CAMPOS).map(([c, campo]) => [c, s[campo]?.[n]])), cam); }).filter(x => x >= 0);
+    return v.length < 2 ? null : [red(v.reduce((a, b) => a + b) / v.length), red(Math.max(...v))];
+  }));
+  const r = { cuando: Date.now() - (modelos.length < FUENTES.length ? TRES_HORAS - MEDIA_HORA : 0), sitios, t, playas }; // si falta un modelo, se vuelve a pedir en media hora
+  guardar("mirar1", r);
+  return r;
+}
+async function verMirar() { const r = await pedirPrevistas(); if (r) previstas = r; pintarMirar(); }
+function pintarMirar() {
+  const ya = Date.now() / 1000, deDia = esLuz({ t: ya - 1800 });
+  let dia = diaDe(0);
+  if (previstas) {
+    const quedan = d => previstas.t.map((t, n) => ({ t, n })).filter(h => h.t > ya - 3600 && FECHA.format(h.t * 1000) === d && esLuz(h));
+    let horas = quedan(dia); if (!horas.length) horas = quedan(dia = diaDe(1));
+    tarjetas.forEach((t, i) => {
+      const u = limiteDe(clave(t.cam)), h = horas.map(({ t, n }) => ({ t, v: previstas.playas[i][n] })).filter(x => x.v);
+      if (!h.length) return t.mirar = null;
+      const m = h.reduce((a, b) => b.v[0] > a.v[0] ? b : a), x = h.reduce((a, b) => b.v[1] > a.v[1] ? b : a);
+      t.mirar = m.v[0] >= u ? { tipo: 2, m: m.v[0], t: m.t } : x.v[1] >= u ? { tipo: 1, m: x.v[1], t: x.t } : { tipo: 0, m: m.v[0], t: m.t };
+    });
+  } else tarjetas.forEach(t => t.mirar = null);
+  const cuando = dia === diaDe(0) ? "hoy" : "mañana";
+  for (const t of tarjetas) {
+    const a = t.mirar, hora = a && (a.t <= ya ? "ahora" : `${cuando === "hoy" ? "" : "mañana "}hacia las ${HORA.format(a.t * 1000)}`);
+    t.aviso.hidden = !(a?.tipo > 0); t.aviso.className = "mirar " + (a?.tipo === 2 ? "n2" : "n1");
+    t.aviso.textContent = !(a?.tipo > 0) ? "" : a.tipo === 2 ? `Mírala: unos ${metros(a.m)} ${hora}` : `Ojo, puede que haya: algún modelo da ${metros(a.m)} ${hora}`;
+    const mia = olasVistas.findLast(o => o.c === clave(t.cam) && ya - o.t < AHORA_MISMO);
+    t.hay.hidden = !deDia; t.hay.querySelectorAll("button").forEach((b, n) => b.setAttribute("aria-pressed", !!mia && mia.si === !n));
+  }
+  const b = $("queMirar"), de = n => tarjetas.filter(t => t.mirar?.tipo === n).sort((a, b) => b.mirar.m - a.mirar.m), linea = (l, clase, texto) => { const s = document.createElement("span"); s.className = clase; s.textContent = texto + l.slice(0, 4).map(t => `${t.cam.nombre} (${t.cam.zona})`).join(", ") + (l.length > 4 ? ` y ${l.length - 4} más` : ""); return s; };
+  const claras = de(2), dudas = de(1), n = claras.length + dudas.length, titulo = document.createElement("b");
+  b.hidden = !tarjetas.some(t => t.mirar); titulo.textContent = n ? `${n === 1 ? "Una webcam" : n + " webcams"} que mirar ${cuando} ›` : `${cuando === "hoy" ? "Hoy" : "Mañana"} no hace falta mirar webcams`;
+  b.replaceChildren(titulo, ...(claras.length ? [linea(claras, "n2", "Con olas: ")] : []), ...(dudas.length ? [linea(dudas, "n1", "Ojo, puede que haya: ")] : []), ...(n ? [] : ["Ningún modelo da olas suficientes en esas playas."]));
+  const eraMirar = filtro === "mirar"; filtrar(); if (eraMirar && filtro !== "mirar") ordenar();
+}
+// Lo que se ve en la webcam. Volver a tocar lo mismo lo borra; en dos horas solo cuenta el último
+function apuntarOlas(cam, si) {
+  const c = clave(cam), t = Date.now() / 1000, i = olasVistas.findLastIndex(o => o.c === c && t - o.t < AHORA_MISMO), antes = olasVistas[i];
+  const n = previstas ? previstas.t.findLastIndex(h => h <= t) : -1, v = n >= 0 && t - previstas.t[n] < 3600 ? previstas.playas[CAMARAS.indexOf(cam)][n] : null;
+  olasVistas = olasVistas.filter((_, k) => k !== i);
+  if (antes?.si !== si) olasVistas.push({ c, t: Math.round(t), si, ...(v ? { m: v[0], x: v[1] } : {}) });
+  olasVistas = olasVistas.slice(-2000); guardar("olasVistas", olasVistas); pintarMirar();
+}
+for (const t of tarjetas) {
+  const p = t.hay = document.createElement("div"); p.className = "hayOlas"; p.hidden = true; p.append("¿Hay olas ahora?");
+  for (const si of [true, false]) { const b = document.createElement("button"); b.type = "button"; b.textContent = si ? "Sí" : "No"; b.setAttribute("aria-label", `${si ? "Sí" : "No"} hay olas ahora en ${t.cam.nombre}`); b.onclick = () => apuntarOlas(t.cam, si); p.append(b); }
+  t.art.querySelector(".pie").append(p);
+}
+$("queMirar").onclick = () => { if (tarjetas.some(t => t.mirar?.tipo > 0)) { filtro = "mirar"; filtrar(); ordenar(); } ir("camaras"); scrollTo(0, 0); };
+addEventListener("storage", e => { if (e.key === "olasVistas") { olasVistas = leerOlasVistas(); pintarMirar(); } });
 
 /* ----- Dónde ir: las mejores playas para el deporte elegido, con el mapa. En la portada solo sale un resumen ----- */
 const diaDe = n => FECHA.format(Date.now() + n * 86400000);
@@ -3356,7 +3441,7 @@ $("dForma").onsubmit = async e => {
   decir(completa(diario.find(x => x.id === s.id) || {}) ? "Sesión guardada. Más abajo puedes decir si había más o menos de lo previsto." : "Sesión guardada. Faltan datos de esa hora y se pedirán otra vez solos.");
 };
 $("dCopiar").onclick = () => {
-  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify({ tipo: "diario-mis-webcams", sesiones: diario, favoritas, spots: misSpots }, null, 1)], { type: "application/json" }));
+  const a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify({ tipo: "diario-mis-webcams", sesiones: diario, favoritas, spots: misSpots, olasVistas }, null, 1)], { type: "application/json" }));
   a.href = url; a.download = `diario-webcams-${diaDe(0)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
   guardar("copia", { cuando: Date.now() / 1000, ids: diario.map(s => s.id) }); pintarDiario();
   $("dCopia").textContent = "Copia guardada en Descargas. Súbela a Drive o envíatela para tenerla fuera del móvil.";
@@ -3374,6 +3459,7 @@ $("dArchivo").onchange = async e => {
     const favs = (Array.isArray(x.favoritas) ? x.favoritas : []).filter(k => typeof k === "string" && !favoritas.includes(k));
     if (favs.length) { favoritas = [...favoritas, ...favs]; guardar("favoritas", favoritas); filtrar(); }
     const mas = (Array.isArray(x.spots) ? x.spots : []).filter(c => esMiSpot(c) && !SPOTS.some(y => y.nombre === c.nombre)); if (mas.length) { guardar("misSpots", [...misSpots, ...mas]); setTimeout(() => location.reload(), 2500); }
+    const vistas = (Array.isArray(x.olasVistas) ? x.olasVistas : []).filter(o => esApunte(o) && !olasVistas.some(y => y.c === o.c && y.t === o.t)); if (vistas.length) { olasVistas = [...olasVistas, ...vistas].sort((a, b) => a.t - b.t).slice(-2000); guardar("olasVistas", olasVistas); pintarMirar(); }
     cambioDiario();
     $("dCopia").textContent = mas.length ? `Recuperadas las sesiones y ${plural(mas.length, "spot tuyo", "spots tuyos")}. Recargando…` : nuevas.length ? `Recuperadas ${nuevas.length === 1 ? "1 sesión" : nuevas.length + " sesiones"}.` : "Esa copia no tiene sesiones nuevas.";
   } catch { $("dCopia").textContent = "Ese archivo no es una copia del diario."; }
