@@ -314,7 +314,7 @@
   @media (max-height:480px) { #aMini { display:none; } #aTexto p + p { display:none; } #aAbajo { padding-top:0; background:none; } #aAbajo > * { max-width:330px; margin-left:0; } }
   .enMapa #ficha { max-height:66dvh; } .enMapa #ficha::backdrop { background:#0004; }
   .mNombre, .mCifra, .mSpot span { font-size:12px; font-weight:600; white-space:nowrap; text-shadow:0 0 3px #0d2530, 0 0 3px #0d2530, 0 0 6px #0d2530; } .mNombre { padding-right:6px; color:#ffeccb; }
-  .mCifra { display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 4px; border-radius:11px; background:#0d2530b8; font-size:13px; text-shadow:none; } .mCifra svg { stroke:#f0f6f7; filter:drop-shadow(0 0 2px #0d2530); }
+  .mCifra { display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 4px; border-radius:11px; background:#0d2530b8; font-size:13px; text-shadow:none; } #mDato svg, .mCifra svg { transform:rotate(var(--rumbo,0deg)); } .mCifra svg { stroke:#f0f6f7; filter:drop-shadow(0 0 2px #0d2530); } .mCifra.swell svg { stroke:#8fe3f5; }
   .mSpot, .mCam { pointer-events:auto !important; padding:0; min-height:0; width:36px; height:36px; background:none; } .mSpot i { display:block; width:14px; height:14px; border-radius:50%; border:2px solid #0d2530; background:var(--c,var(--soft)); box-shadow:0 0 0 1px #ffffff66; }
   .mSpot span { position:absolute; left:28px; } .mSpot.izq span { left:auto; right:28px; } .deLejos .mSpot span { display:none; } .mSpot.sel i { width:18px; height:18px; border-color:#fff; } .mCam { color:#0d2530; } .mCam svg { width:24px; height:24px; padding:3px; border-radius:50%; background:#f0f6f7; }
   .oculta { visibility:hidden; pointer-events:none !important; }
@@ -2284,7 +2284,28 @@ function ponerCifras() {
       ocupado.push([...q, 1]); sitios.push([x, y]);
     }
   }
+  // De cerca, una sola etiqueta con el oleaje, en las dos capas: en el agua que hay delante, lo más centrada posible
+  const deCerca = z >= 12.6; let suyo = null;
+  if (deCerca) {
+    const e = elegido, cen = alMar(0, -.1, M); let mejor = 1e9;
+    for (const c of marcas) if (!c.el.classList.contains("oculta")) { const l = c.m.getLngLat(), q = enPantalla(mundoX(l.lng), mundoY(l.lat)); if (q) ocupado.push(q); }
+    if (cen && !e?.cam.laguna) { const i0 = Math.floor((cen[0] + rx) / lado), j0 = Math.floor((cen[1] + ry) / lado);
+      for (let j = j0 - 5; j <= j0 + 5; j++) for (let i = i0 - 5; i <= i0 + 5; i++) {
+        const x = (i + (j & 1 ? .75 : .25)) * lado, y = (j + .5) * lado, q = enPantalla(x, y); if (!q || q[0] < 74 || q[0] > W - 74 || q[1] < 190 || q[1] > H - 225 || q[0] > W - 140 && q[1] < 400) continue;
+        const k = Math.hypot(q[0] - W / 2, q[1] - H * .52); if (k >= mejor || ocupado.some(o => Math.abs(o[0] - q[0]) < 110 && Math.abs(o[1] - q[1]) < 30) || !esMar(x, y) || ![[-1, 0], [1, 0], [0, 1], [0, -1]].every(([a, b]) => esMar(x + a * lado * .3, y + b * lado * .3))) continue;
+        mejor = k; sitios[0] = [x, y];
+      } }
+    // Cerca del spot elegido, los mismos números que en su ficha
+    if (e && sitios[0] && lejos({ lat: latDe(sitios[0][1]), lon: lonDe(sitios[0][0]) }, e.cam) < 4) { const h = Math.round(horaMapa / 3600) * 3600; suyo = e.horas.find(d => d.t === h); }
+  }
+  $("vMapa").style.setProperty("--rumbo", -mapaGl.getBearing().toFixed(0) + "deg"); // las flechas giran con el mapa
   cifras.forEach((c, i) => {
+    if (deCerca) {
+      const p = sitios[i], v = p && (suyo || enReja(...p)), si = !!v && num(v.olas) && num(v.periodo); c.el.classList.toggle("oculta", !si); if (!si) return; c.m.setLngLat([lonDe(p[0]), latDe(p[1])]);
+      const de = suyo ? suyo.dirOlas : (Math.atan2(v.uy, v.ux) / RAD + 270) % 360, k = `${coma(v.olas)} m · ${Math.round(v.periodo)} s${num(de) ? " · " + punto((de + 360) % 360) : ""}`; if (c.k === k + Math.round(de)) return; c.k = k + Math.round(de);
+      c.el.classList.add("swell"); c.el.innerHTML = flechaDe(de) + k; return;
+    }
+    c.el.classList.remove("swell");
     const p = sitios[i], v = p && enReja(...p); if (v && capa === "viento") v.viento *= abrigoEn(...p); const si = v && (capa === "olas" || reja.hayViento); c.el.classList.toggle("oculta", !si); if (!si) return; c.m.setLngLat([lonDe(p[0]), latDe(p[1])]); const olas = capa === "olas";
     const g = Math.round(Math.atan2(olas ? v.uy : v.vy, olas ? v.ux : v.vx) / RAD + 90), texto = olas ? `${coma(v.olas)} m · ${Math.round(v.periodo)} s` : Math.round(v.viento) + " kn", k = g + texto; if (c.k === k) return; c.k = k;
     c.el.innerHTML = `<svg viewBox="-8 -8 16 16"><path transform="rotate(${g})" d="M0 6V-6M-4 -2L0 -6.500L4 -2"/></svg>${texto}`;
