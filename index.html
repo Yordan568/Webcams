@@ -747,6 +747,7 @@ const CAMARAS = [
    ideal: vientos con los que ese sitio es el preferido; con olas, "día top". resguardo: parte de la ola que llega (surf y SUP foil).
    flojo: vientos que allí entran con menos fuerza de la prevista; no pasan de "justo".
    olaIdeal y surfCon: dirección de ola y viento con los que mejor funciona para surf y SUP foil.
+   pide: fuerza mínima (metros x segundos) donde la ola rompe pegada a la roca si es pequeña; con 6, 1 m cada 6 s o 0,6 m cada 10 s de ola que llega allí. Desde 0,5 m.
    racheado: allí el viento que sirve viene de tierra, a rachas; hacen falta unos nudos más.
    mas: nudos que suma el sitio a lo previsto. Lo de los spots propios lo contó Jorge (diciembre de 2026).
    La situación es aproximada; vale para la previsión, no para llegar */
@@ -762,7 +763,10 @@ const SPOTS = [
   { nombre: "Santa Pola", zona: "Playa Lisa", lat: 38.1889, lon: -.5878, mira: 180, sinOlas: 1, deportes: { Wingfoil: [50, 310] }, sabe: "Vale todo menos el norte, y nunca hay olas. Para cuando cerca del cabo no sopla." },
   { nombre: "La Marina", zona: "Elche", lat: 38.1309, lon: -.6383, mira: 95, deportes: { Wingfoil: [45, 225] }, ideal: [150, 225], sabe: "Con sur se forma algo más de ola que en Santa Pola. Con levante puede haber rompiente fuerte en la orilla." },
   { nombre: "Calpe", zona: "Arenal-Bol", lat: 38.6415, lon: .051, mira: 170, abre: 60, deportes: { Wingfoil: [100, 260], Surf: 1, "SUP foil": 1 }, ideal: [150, 230], olaIdeal: [150, 230], sabe: "Con componente sur: wing, y surf si hay mar de fondo." },
-  { nombre: "Playa Torres", zona: "Villajoyosa", lat: 38.51503, lon: -.19722, mira: 163, deportes: { Wingfoil: [90, 235], Surf: 1, "SUP foil": 1 }, olaIdeal: [150, 230], sabe: "Más de surf, con mar de fondo del sur o suroeste; también wing. La punta del este la resguarda del levante." },
+  { nombre: "Playa Torres", zona: "Villajoyosa", lat: 38.51503, lon: -.19722, mira: 163, deportes: { Wingfoil: [90, 235], Surf: 1, "SUP foil": 1 }, olaIdeal: [150, 230], sabe: "Más de surf, con mar de fondo del sur o suroeste; también wing. La punta del este la resguarda del levante. Arena y roca, con erizos." },
+  { nombre: "La Placa y La Punta", zona: "Cabo de las Huertas", lat: 38.3535, lon: -.403, mira: 60, pide: 6, deportes: { Surf: 1 }, olaIdeal: [25, 75], sabe: "Dos olas juntas sobre roca, bajo el faro. Con mar del noreste y tamaño o mucho periodo: si no, rompen pegadas a la roca. Funciona pocos días al año." },
+  { nombre: "El Centro", zona: "Villajoyosa", lat: 38.5015, lon: -.2333, mira: 160, deportes: { Surf: 1 }, olaIdeal: [150, 230], nuevo: 1, sabe: "Según las guías: izquierda larga sobre roca, a la salida del río, con mar del sur o suroeste. Nivel medio o avanzado." },
+  { nombre: "L'Ampolla", zona: "Moraira", lat: 38.6868, lon: .1301, mira: 160, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [110, 180], nuevo: 1, sabe: "Según las guías: arena y roca, con mar del sureste y viento noroeste. Rocas en el pico." },
   { nombre: "La Mata", zona: "Torrevieja", lat: 38.0235, lon: -.6526, mira: 95, deportes: { Wingfoil: [30, 170], Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe en una barra de arena. Con levante, viento cruzado de mar." },
   { nombre: "La Zenia", zona: "Orihuela Costa", lat: 37.9238, lon: -.722, mira: 105, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [65, 135], nuevo: 1, sabe: "Playa pequeña, arena y roca. La izquierda, junto a la punta norte." },
   { nombre: "Cullera", zona: "El Dosel, junto al Faro", lat: 39.1885, lon: -.2222, mira: 65, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [35, 100], nuevo: 1, sabe: "Para olas de levante y noreste." },
@@ -773,7 +777,7 @@ const SPOTS = [
   { nombre: "Playa de Altea", zona: "Altea", lat: 38.6028, lon: -.0419, mira: 115, deportes: { Wingfoil: [45, 150] }, nuevo: 1, sabe: "Levante de lado. Playa de piedra." },
   { nombre: "Playa Paraíso", zona: "Villajoyosa", lat: 38.4952, lon: -.2609, mira: 145, deportes: { Wingfoil: [60, 215] }, nuevo: 1, sabe: "Levante o sur de lado. Para surf no: el fondo cae de golpe y la ola rompe en la misma orilla." },
   { nombre: "El Carabassí", zona: "Elche", lat: 38.2251, lon: -.5104, mira: 90, deportes: { Wingfoil: [30, 210] }, nuevo: 1, sabe: "Levante, o sur de tarde en verano. Hay que andar hasta el agua." },
-  { nombre: "Guardamar", zona: "Guardamar", lat: 38.0906, lon: -.6459, mira: 90, deportes: { Wingfoil: [45, 200] }, nuevo: 1, sabe: "Sur térmico o levante. Con levante fuerte, corriente hacia el sur." },
+  { nombre: "Guardamar", zona: "Guardamar", lat: 38.0906, lon: -.6459, mira: 90, deportes: { Wingfoil: [45, 200], Surf: 1, "SUP foil": 1 }, olaIdeal: [50, 120], nuevo: 1, sabe: "Arena. Para wing, sur térmico o levante. Para olas, levante; mejor cuando después entra poniente. Con levante fuerte, corriente hacia el sur." },
   { nombre: "Los Narejos", zona: "Mar Menor", lat: 37.7527, lon: -.8398, mira: 100, laguna: 1, deportes: { Wingfoil: [0, 225] }, nuevo: 1, sabe: "Agua plana y casi todo el año. Con poniente o noroeste, no." },
 ];
 const DEPORTES = [
@@ -1115,6 +1119,9 @@ const LLEGADA = {
   "La Marina|Elche": [14,25,40,58,75,88,96,98,95,88,76,62,45,29,15,6,2,0,0,0,0,1,3,7],
   "Calpe|Arenal-Bol": [0,0,1,2,7,18,34,54,73,87,96,100,98,92,79,61,41,23,10,4,1,0,0,0],
   "Playa Torres|Villajoyosa": [0,1,4,11,24,40,57,73,85,94,99,100,98,92,81,66,49,32,17,7,2,0,0,0],
+  "La Placa y La Punta|Cabo de las Huertas": [36,50,66,80,90,94,92,84,72,56,39,24,12,4,1,0,0,0,0,1,3,8,14,24],
+  "El Centro|Villajoyosa": [0,1,6,14,28,44,61,76,88,95,99,100,97,89,78,62,44,27,14,6,2,0,0,0],
+  "L'Ampolla|Moraira": [0,0,1,3,8,20,37,58,77,91,98,100,96,88,73,55,36,19,8,2,0,0,0,0],
   "La Zenia|Orihuela Costa": [16,31,49,67,82,92,98,100,98,93,83,69,52,34,18,7,2,0,0,0,0,0,2,6],
   "Cullera|El Dosel, junto al Faro": [67,80,90,97,100,99,95,87,74,58,40,23,10,3,0,0,0,0,0,3,8,19,33,50],
   "Cabo de Palos|Playa de Levante": [78,90,97,98,93,80,60,39,20,8,3,1,0,0,0,0,0,0,1,5,12,25,42,61],
@@ -1154,7 +1161,7 @@ function nota(s, d, cam) {
   } else {
     if (!num(d.olas) || !num(d.periodo)) return null;
     const zona = ZONAS.includes(cam), l = zona ? { m: d.olas, seg: d.periodo } : llega(d, cam); // en una zona entera cuentan las de mar abierto: puede haber una playa que mire a ellas
-    n = Math.round(l.m * 100) / 100 < s.olas ? 0 : nivel(Math.round(l.m * l.seg * 10) / 10, s.fuerza);
+    n = Math.round(l.m * 100) / 100 < (cam.pide ? .5 : s.olas) ? 0 : nivel(Math.round(l.m * l.seg * 10) / 10, cam.pide ? { justo: Math.max(cam.pide, s.fuerza.justo), bien: Math.max(cam.pide * 1.35, s.fuerza.bien) } : s.fuerza);
     if (l.m > s.olasMax || zona && entrada(d, cam) === 0) n = Math.min(n, 1); // demasiado grandes, o del lado de tierra
   }
   // En una zona entera el viento de tierra no resta para el wingfoil: se busca una playa cercana que mire a otro lado
@@ -3612,6 +3619,9 @@ const HORIZONTES = {
   "Calblanque": ["calblanque",[37.59569,-0.75881],[]],
   "Playa Paraíso": ["playa-paraiso",[38.49336,-0.25925],[["Puig Campana",24.4,5.83,13],["Cabeçó d'Or",288.2,5.36,12],["Aitana",357.8,5.27,17],["Bèrnia",43.1,2.34,26],["Serra Gelada",71.2,1.18,17]]],
   "Playa Torres": ["playa-torres",[38.51288,-0.19638],[["Puig Campana",358.2,7.91,9],["Aitana",338.0,5.33,16]]],
+  "La Placa y La Punta": ["la-placa-y-la-punta",[38.35462,-0.40052],[["Puig Campana",33.1,2.19,32],["Cabeçó d'Or",1.4,3.42,19],["Aitana",19.6,2.41,35],["Bèrnia",41.2,1.16,46],["Serra Gelada",53.9,0.47,36],["Maigmó",309.2,2.67,26],["Serra d'Oltà",47.7,0.4,50]]],
+  "El Centro": ["el-centro",[38.49939,-0.23232],[["Puig Campana",14.8,6.59,11],["Cabeçó d'Or",282.8,4.58,15],["Aitana",349.8,5.28,17],["Bèrnia",40.0,2.55,24],["Serra Gelada",70.8,1.4,15],["Serra d'Oltà",51.8,0.93,28]]],
+  "L'Ampolla": ["l-ampolla",[38.68469,0.13108],[["Bèrnia",261.9,3.65,16],["Peñón de Ifach",220.4,1.77,7],["Serra Gelada",228.0,0.85,23],["Montgó",359.3,3.15,13],["Serra d'Oltà",251.2,2.83,10]]],
   "Rincón de la Zofra": ["rincon-de-la-zofra",[38.41228,-0.39242],[["Puig Campana",39.4,2.7,26],["Cabeçó d'Or",359.0,5.17,13],["Aitana",22.6,2.99,29],["Bèrnia",46.4,1.35,41],["Serra Gelada",62.5,0.57,32],["Serra d'Oltà",53.1,0.47,45]]],
   "Santa Pola": ["santa-pola",[38.18665,-0.5878],[["Maigmó",353.9,1.9,35],["Serra de Crevillent",293.3,1.72,26]]],
   "La Zenia": ["la-zenia",[37.92322,-0.71925],[["Puig Campana",31.4,0.51,88],["Cabeçó d'Or",22.9,0.64,73],["Maigmó",6.9,0.86,65]]],
