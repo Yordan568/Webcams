@@ -507,11 +507,11 @@
   <div id="paLista" class="panel" hidden></div>
   <div id="paModelos" class="panel" hidden></div>
   <div class="panel"><h2>De dónde sale cada dato</h2>
-    <p><span class="paDe">Previsto</span> Lo que los cuatro modelos daban el día antes, desde febrero de 2024, mezclados con tus ajustes.</p>
+    <p><span class="paDe">Previsto</span> Lo que los cuatro modelos daban el día antes, desde febrero de 2024, mezclados con tus ajustes. Del francés solo hay viento desde agosto de 2026.</p>
     <p><span class="paDe deMedido">Medido</span> <span id="paEstacion"></span></p>
-    <p><span class="paDe deCalculado">Calculado</span> Lo que los modelos dieron por bueno después. No lo midió nadie. Se usa si falta el medido, y siempre en las olas.</p>
+    <p><span class="paDe deCalculado">Calculado</span> Lo que los modelos dieron por bueno después. No lo midió nadie, así que no sirve para saber si la previsión acertó. Así son siempre las olas.</p>
     <p><span class="paDe deDiario">Tu diario</span> El viento que apuntas tú. Si lo hay, manda sobre los demás.</p>
-    <p>Cada día se añaden solos los días nuevos al abrir esta sección; el viento medido llega con unos días de retraso. Es orientativo: días parecidos no son días iguales. Viento medido: NOAA (GHCNh). Previsiones: Open-Meteo.</p></div>
+    <p>Cada día se añaden solos los días nuevos al abrir esta sección; el viento medido llega con unos días de retraso. Es orientativo: días parecidos no son días iguales. En la prueba con 650 días de San Juan, el viento medido cayó dentro del margen 6 de cada 10 veces. Viento medido: NOAA (GHCNh). Previsiones: Open-Meteo.</p></div>
 </section>
 <section id="vModelos" hidden>
   <div class="panel"><h2>Cuánto cuenta cada modelo</h2><p>La previsión de viento es una media de cuatro modelos. Aquí eliges cuánto pesa cada uno según el viento que haga.</p>
@@ -4064,8 +4064,10 @@ async function paCargar(k) {
   const r = await fetch(CARPETA + `historico/${k}.json`); if (!r.ok) throw new Error("histórico");
   const j = await r.json(), dias = {}; j.dias.forEach((l, i) => { if (l) dias[paSuma(j.desde, i)] = l; });
   const hasta = paSuma(j.desde, j.dias.length - 1), faltan = Object.keys(dias).filter(d => d > paSuma(hasta, -21) && [0, 1, 2].some(n => !num(dias[d][n * PA_N + 13])));
-  const mas = await paAlimentar(k, { hasta, faltan, dias }).catch(() => ({}));
-  return paDatos[k] = { ...dias, ...mas };
+  // Se enseña ya lo que hay; los días nuevos se suman cuando lleguen y se vuelve a pintar
+  paDatos[k] = { ...dias, ...leer("dias|" + k, null)?.dias };
+  const antes = Object.keys(paDatos[k]).length; paAlimentar(k, { hasta, faltan, dias }).then(mas => { paDatos[k] = { ...dias, ...mas }; if (Object.keys(paDatos[k]).length !== antes && vista === "dias" && paZona === k) pintarDias(); }).catch(() => {});
+  return paDatos[k];
 }
 // Lo previsto para hoy, mañana y pasado, con las mismas variables
 async function paPrever(k) {
@@ -4112,9 +4114,9 @@ function paFila(c, n) {
   e.append(crear("b", paFecha(c.d.dia)), crear("span", c.lejos < .5 ? "Muy parecido" : c.lejos < .75 ? "Parecido" : "Algo parecido", "soft"));
   linea(paChapa("Previsto"), paPrevisto(x));
   if (c.paso.diario) linea(paChapa("Tu diario", "deDiario"), `${aire(c.paso.diario)}; ${paNota(c.paso.diario.s.r)} en ${c.paso.diario.s.cam.nombre}`);
-  if (c.paso.medido) linea(paChapa("Medido", "deMedido"), aire(c.paso.medido)); else if (c.paso.calculado) linea(paChapa("Calculado", "deCalculado"), aire(c.paso.calculado));
+  if (c.paso.medido) linea(paChapa("Medido", "deMedido"), aire(c.paso.medido) + " en la estación"); else if (c.paso.calculado) linea(paChapa("Calculado", "deCalculado"), aire(c.paso.calculado));
   if (num(x.olas)) linea(paChapa("Calculado", "deCalculado"), "olas de " + oleaje(x.olas, x.periodo, x.dirOlas));
-  const v = crear("span", ["Sopló menos de lo habitual", "Sopló lo habitual", "Sopló más de lo habitual"][c.clase + 1] + " con esa previsión", "paClaves"); v.replaceChildren(crear("span", v.textContent, ["paMenos", "paIgual", "paMas"][c.clase + 1])); e.append(v);
+  if (c.paso.diario || c.paso.medido) { const v = crear("span", ["Sopló menos de lo habitual", "Sopló lo habitual", "Sopló más de lo habitual"][c.clase + 1] + " con esa previsión", "paClaves"); v.replaceChildren(crear("span", v.textContent, ["paMenos", "paIgual", "paMas"][c.clase + 1])); e.append(v); }
   f.append(e); return f;
 }
 function paPintar(hoy, todos) {
@@ -4122,13 +4124,14 @@ function paPintar(hoy, todos) {
   $("paHoy").replaceChildren(paChapa("Previsto"), ` ${cuando[0].toUpperCase() + cuando.slice(1)}, ${PA_MOMENTO[r.n]}: ${paPrevisto(x)}${num(x.olas) ? `. Olas: ${oleaje(x.olas, x.periodo, x.dirOlas)}` : ""}.`);
   const titulo = crear("h2", "Lo que suele pasar");
   if (N < 5) res.replaceChildren(titulo, p(N ? `Solo hay ${N === 1 ? "un día parecido" : N + " días parecidos"} desde 2024.` : "No hay días parecidos desde 2024.", "grande"), p("Es una previsión poco vista: el histórico no da para decir si se cumplirá."));
+  else if (!z.estacion) res.replaceChildren(titulo, p(`Hay ${N} días parecidos`, "grande"), p("En esta zona no hay viento medido que se pueda usar, así que no se puede saber si la previsión se cumplió. Abajo ves esos días con lo que los modelos calcularon después, y tus sesiones si las hay.")); // comparar modelos con modelos siempre sale bien: no dice nada
   else {
     const cu = [-1, 0, 1].map(k => el.filter(c => c.clase === k).length), dif = el.map(c => c.dif).sort((a, b) => a - b), q = f => dif[Math.round((N - 1) * f)], lo = Math.max(0, Math.round(x.viento + q(.2))), hi = Math.max(0, Math.round(x.viento + q(.8)));
     const frase = cu[1] >= N * .6 ? "Suele cumplirse" : cu[0] >= N * .5 ? "Suele quedarse corto" : cu[2] >= N * .5 ? "Suele soplar más" : cu[1] >= cu[0] && cu[1] >= cu[2] ? "Se cumple a medias" : "Muy variable";
     const barra = crear("div", "", "paBarra"), claves = crear("p", "", "paClaves"); barra.setAttribute("aria-hidden", "true");
     [["paMenos", "menos"], ["paIgual", "lo habitual"], ["paMas", "más"]].forEach(([c, t], i) => { if (!cu[i]) return; const b = crear("i", "", c); b.style.setProperty("--n", cu[i]); barra.append(b); claves.append(crear("span", `${cu[i]} ${t}`, c)); });
     res.replaceChildren(titulo, p(`${frase}: ${lo === hi ? "unos " + nudos(lo) : `entre ${lo} y ${nudos(hi)}`}`, "grande"), barra, claves,
-      p(`Son ${N} días con una previsión parecida. ${z.estacion ? `El viento lo midió ${z.estacion.nombre}, a unos ${Math.round(lejos(z, z.estacion.id === ALICANTE_EST.id ? { lat: 38.3667, lon: -.5 } : { lat: 37.775, lon: -.8124 }))} km: allí marca distinto que en la playa, y eso ya va descontado.` : "En esta zona no hay viento medido que se pueda usar: se compara con lo calculado después, así que dice menos."}`), p("El margen en nudos es una estimación.", "soft"));
+      p(`Son ${N} días con una previsión parecida. El viento lo midió ${z.estacion.nombre}, a unos ${Math.round(lejos(z, z.estacion.id === ALICANTE_EST.id ? { lat: 38.3667, lon: -.5 } : { lat: 37.775, lon: -.8124 }))} km: allí marca distinto que en la playa, y eso ya va descontado.`), p("El margen en nudos es una estimación.", "soft"));
   }
   const nFilas = el.slice(0, 3).map(c => paFila(c, r.n)), lista = $("paLista"); lista.hidden = !N;
   if (N) { lista.replaceChildren(crear("h2", N === 1 ? "El más parecido" : "Los más parecidos"), ...nFilas); if (N > 3) { const d = document.createElement("details"); d.append(crear("summary", N === 4 ? "Ver el otro" : `Ver los otros ${N - 3}`), ...el.slice(3).map(c => paFila(c, r.n))); lista.append(d); } }
@@ -4138,9 +4141,9 @@ function paPintar(hoy, todos) {
   caja.replaceChildren(crear("h2", "En tu diario"), ...(pare.length ? pare.slice(0, 4).map(({ s, lejos: l }) => { const f = crear("div", "", "sesion"), e = document.createElement("div"), a = vientoRealTxt(vientoReal(s)); e.append(crear("b", `${fechaCorta(s.t)}, ${s.cam.nombre}`), crear("span", `${s.deporte}: ${paNota(s.r)}${a ? ". Había " + a : ""}`), crear("span", l < .5 ? "Muy parecido" : l < .75 ? "Parecido" : "Algo parecido", "soft")); f.append(e); return f; })
     : [p(sesiones.length ? `Tienes ${sesiones.length === 1 ? "una sesión apuntada" : sesiones.length + " sesiones apuntadas"} en esta zona, y ninguna fue un día parecido.` : "Aún no tienes sesiones en esta zona.")]),
     ...(sesiones.length < 10 ? [p("Con pocas sesiones esto orienta poco. Cada vez que apuntes el viento que había, contará aquí.", "soft")] : []), b);
-  const mo = $("paModelos"), l = r.modelos || []; mo.hidden = l.length < 2;
-  if (l.length > 1) { const t = document.createElement("table"); t.className = "fuentes"; t.innerHTML = "<tr><th>Modelo</th><th>Fallo medio, en nudos</th></tr>"; for (const m of l) { const f = t.insertRow(), c = crear("th", m.nombre); c.scope = "row"; f.append(c); f.insertCell().textContent = coma(m.error); }
-    mo.replaceChildren(crear("h2", "Qué modelo acertó más en días así"), p(l[1].error - l[0].error < .4 ? `${l[0].nombre} y ${l[1].nombre}, muy igualados.` : `${l[0].nombre}, de momento.`), t, p(`Con ${l[0].n} días, es una pista. ${z.estacion ? "Comparado con el viento medido." : "Comparado con lo calculado después, no con una medición."} No cambia tus ajustes.`, "soft")); }
+  const mo = $("paModelos"), l = r.modelos || []; mo.hidden = !z.estacion || l.length < 2;
+  if (!mo.hidden) { const t = document.createElement("table"); t.className = "fuentes"; t.innerHTML = "<tr><th>Modelo</th><th>Fallo medio, en nudos</th></tr>"; for (const m of l) { const f = t.insertRow(), c = crear("th", m.nombre); c.scope = "row"; f.append(c); f.insertCell().textContent = coma(m.error); }
+    mo.replaceChildren(crear("h2", "Qué modelo acertó más en días así"), p(l[1].error - l[0].error < .4 ? `${l[0].nombre} y ${l[1].nombre}, muy igualados.` : `${l[0].nombre}, de momento.`), t, p(`Con ${l[0].n} días, es una pista. Comparado con el viento medido. No cambia tus ajustes.${l.some(m => m.nombre === "AROME") ? "" : " El francés aún no tiene bastantes días guardados."}`, "soft")); }
 }
 async function pintarDias() {
   const turno = ++paTurno, cual = $("paCual"); $("paZona").value = paZona;
@@ -4149,7 +4152,7 @@ async function pintarDias() {
   const limpio = t => { $("paRes").replaceChildren(crear("p", t)); $("paHoy").textContent = ""; for (const c of ["paLista", "paDiario", "paModelos"]) $(c).hidden = true; };
   if (!paDatos[paZona] || !paHoyDe[paZona]) limpio("Cargando el histórico…");
   try {
-    const [datos, dias] = await Promise.all([paCargar(paZona), paPrever(paZona)]); if (turno !== paTurno || vista !== "dias") return;
+    const [datos, dias] = await Promise.all([paCargar(paZona), Promise.race([paPrever(paZona), new Promise(ok => setTimeout(ok, 30000, null))])]); if (turno !== paTurno || vista !== "dias") return;
     const hoy = dias && paLeer(diaDe(paCual), dias[paCual]); if (!hoy?.m.every(Boolean)) return limpio("Ahora mismo no llega la previsión. Prueba dentro de un rato.");
     paPintar(hoy, Object.entries(datos).map(([d, l]) => paLeer(d, l)));
   } catch (err) { console.warn(err); if (turno === paTurno) limpio("No se ha podido cargar el histórico. Prueba dentro de un rato."); }
@@ -4159,7 +4162,7 @@ $("paZona").onchange = () => { paZona = $("paZona").value; guardar("paZona", paZ
 $("aParecidos").onclick = () => ir("dias");
 
 /* ----- Menú y apartados. La página se abre en las cámaras; el botón de atrás del móvil vuelve al apartado anterior ----- */
-const VISTAS = { inicio: ["vInicio", "Página principal", "Suricast", "inicio"], semana: ["vSemana", "Mi semana", "Mi semana", "semana"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], mar3d: ["vMar3d", "El mar en 3D", "Mar en 3D", "mar3d"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"], dias: ["vDias", "Días parecidos", "Días parecidos", "dias"], modelos: ["vModelos", "Ajustes de la previsión", "Ajustes", "ajustes"] };
+const VISTAS = { inicio: ["vInicio", "Página principal", "Suricast", "inicio"], semana: ["vSemana", "Mi semana", "Mi semana", "semana"], mapa: ["vMapa", "Mapa", "Mapa", "mapa"], mar3d: ["vMar3d", "El mar en 3D", "Mar en 3D", "mar3d"], spots: ["vSpots", "Spots", "Spots", "estrella"], comparar: ["vComparar", "Comparar spots", "Comparar", "comparar"], camaras: ["vCamaras", "Webcams", "Webcams", "camara"], olas: ["vOlas", "Previsión de olas y viento", "Previsión", "olas"], diario: ["vDiario", "Diario de sesiones", "Diario", "diario"], dias: ["vDias", "Días parecidos", "Parecidos", "dias"], modelos: ["vModelos", "Ajustes de la previsión", "Ajustes", "ajustes"] };
 let vista = "", bajada = 0; // bajada: por dónde ibas en la lista de cámaras
 function mostrar(v) {
   if (!VISTAS[v]) v = "inicio";
