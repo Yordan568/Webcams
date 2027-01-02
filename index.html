@@ -335,7 +335,9 @@
   /* Lo más cercano a la Playa de San Juan: para navegar y para coger olas */
   #cercas { margin:6px 12px 0; max-width:560px; border-radius:24px; background:var(--card); border:1px solid #ffffff2e; box-shadow:inset 0 1px 0 #ffffff4d, 0 8px 24px #00142833; -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5); }
   #cercas button { width:100%; justify-content:flex-start; gap:13px; min-height:74px; padding:10px 16px; border-radius:24px; text-align:left; line-height:1.3; } #cercas button + button { border-top:1px solid #ffffff24; border-radius:0 0 24px 24px; } #cercas svg { flex:none; width:26px; height:26px; color:var(--accent); } #cercas button + button svg { color:#8fe3f5; }
-  #cercas p { margin:0; padding:14px 16px; font-size:14px; } #cercas span { flex:1; min-width:0; } #cercas small { display:block; font-size:13px; color:var(--soft); } #cercas b { display:block; font-size:17px; font-weight:600; } #cercas b i { font-style:normal; font-weight:400; font-size:14px; color:var(--soft); white-space:nowrap; } #cercas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); }
+  #cercas p { margin:0; padding:14px 16px; font-size:14px; } #cercas span { flex:1; min-width:0; } #cercas small { display:block; font-size:13px; color:var(--soft); } #cercas b { display:block; font-size:17px; font-weight:600; } #cercas b i { font-style:normal; font-weight:400; font-size:14px; color:var(--soft); white-space:nowrap; } #cercas .pide { display:flex; align-items:center; justify-content:space-between; gap:6px; } #cercas em { flex:none; font-style:normal; font-size:10.5px; font-weight:700; letter-spacing:.3px; line-height:15px; padding:0 7px; border-radius:9px; text-transform:uppercase; box-shadow:inset 0 0 0 1px #ffffff59; color:#f0f6f7; } #cercas .hoy { background:#fff3df; color:#0d2530; box-shadow:none; } #cercas .mañana { background:#3a3f9e; color:#fff; box-shadow:inset 0 0 0 1px #a9b4ff; }
+  @media (max-width:345px) { #cercas button { gap:9px; padding:10px 12px; } #cercas .pide, #cercas small { font-size:12px; } #cercas em { font-size:9.5px; padding:0 5px; } }
+  #cercas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); }
   /* Qué sitio y qué hora dibuja la escena, y el icono que pasa al otro sitio */
   #pieEscena { position:relative; display:flex; align-items:center; justify-content:center; gap:2px; height:28px; margin:-28px 12px 0; } #queSitio { min-width:0; font-size:13px; line-height:1.3; color:#eef7f9; text-shadow:0 1px 3px #0d2530; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #otroSitio { position:relative; flex:none; min-width:30px; min-height:28px; color:var(--accent); } #otroSitio::after { content:""; position:absolute; inset:-8px; } #otroSitio svg { width:17px; height:17px; filter:drop-shadow(0 1px 2px #0d2530); }
@@ -349,7 +351,7 @@
   #cdPlay::before { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 14px 3px #ffd27a99, 0 0 0 5px #ffd27a33; animation:llama 2.4s ease-in-out infinite; } #cdPlay.va::before { animation:none; opacity:0; } @keyframes llama { 0%,100% { opacity:.35; transform:scale(.97); } 50% { opacity:1; transform:scale(1.09); } }
   #cdOla { flex:1; min-width:0; height:46px; touch-action:pan-y; cursor:ew-resize; -webkit-user-select:none; user-select:none; } #cdOla svg { display:block; width:100%; height:100%; stroke:none; overflow:visible; }
   #cdDatos { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; } #cdDatos div { min-width:0; } #cdDatos b { display:block; font-size:32px; font-weight:300; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; white-space:nowrap; } #ahora #cdDatos b small { display:inline; color:inherit; font-size:15px; font-weight:500; letter-spacing:0; margin-left:4px; } #cdDatos span { display:block; margin-top:4px; font-size:13px; color:var(--soft); }
-  #ahora #cdMas { margin:8px 16px 0; font-size:13px; color:var(--soft); }
+  #ahora #cdPega { margin:8px 16px 0; font-size:13px; line-height:1.35; color:var(--accent); } #ahora #cdMas { margin:8px 16px 0; font-size:13px; color:var(--soft); }
   @media (max-width:399px) { #cdArriba { gap:8px; } #ahora #cdArriba h2, #cdCuando { font-size:14px; } #cdAhora { padding:0 8px; } }
   @media (prefers-reduced-motion:reduce) { #cdPlay::before { animation:none; } }
   /* Accesos de arriba: el del apartado en el que ya estás se esconde */
@@ -1450,10 +1452,13 @@ const PRENDAS_PEGA = {
   gafas: [["#0d2530", "M116 61L127 57L127 61L117 65z"], ["#ff9d3c", "M125.500 57.500C131 56 138 56.500 143.500 58.500C144 65 139 69 133 68.500C128 68 125 64 125.500 57.500z"], ["#ffd9a0", "M129 60C131 59 134 59 136 59.500C134 61 132 63 131 65C129.500 64 129 62 129 60z"]],
   linterna: [["#ffa53d", "M116 63C124 56 137 54 147 56.500L147 61C137 58.500 126 60.500 118 68z"], ["#0d2530", "M142 53L149 53.500L149.500 62L142 61.500z"], ["#fff6cf", redondo(150, 57.7, 3.6)]],
 };
+// La luz del frontal: haz, resplandor y punto de luz. Va suelta, sin borde de pegatina, y se mueve con la cabeza (pedido por Jorge: no se apreciaba)
+const LUZ_FRONTAL = [["url(#gHaz)", "M150 55L222 30C232 44 232 66 224 84L150 60.500z"], ["url(#gHalo)", redondo(151, 57.7, 27)], ["#fffdf0", redondo(151, 57.7, 4.6)]];
 const CABEZA_W = [296.5, 70, 1]; // dónde queda y cuánto mide la cabeza en el dibujo con vela
 const trozos = d => d.match(/[MLCz]|-?[\d.]+/g).reduce((a, x) => (/[MLCz]/.test(x) ? a.push([x]) : a.at(-1).push(+x), a), []), TROZOS = {};
 for (const k in PEGA) TROZOS[k] = trozos(PEGA[k]);
 for (const k in PRENDAS_PEGA) PRENDAS_PEGA[k].forEach(([, d], i) => { TROZOS[k + i] = trozos(d); TROZOS[k + i + "W"] = TROZOS[k + i].map(c => c.map((v, j) => !j ? v : j % 2 ? CABEZA_W[0] + (v - 131) * CABEZA_W[2] : CABEZA_W[1] + (v - 62) * CABEZA_W[2])); });
+LUZ_FRONTAL.forEach(([, d], i) => { TROZOS["luz" + i] = trozos(d); TROZOS["luz" + i + "W"] = TROZOS["luz" + i].map(c => c.map((v, j) => !j ? v : j % 2 ? 151 + (v - 151) * 1.5 + CABEZA_W[0] - 131 : 57.7 + (v - 57.7) * 1.5 + CABEZA_W[1] - 62)); }); // navegando va a menor escala y la vela lo tapa: más grande
 const paso = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const doblez = (p, cx, cy, g) => { if (!g) return; const c = Math.cos(g), s = Math.sin(g), x = p[0] - cx, y = p[1] - cy; p[0] = cx + x * c - y * s; p[1] = cy + x * s + y * c; };
 const POSTURA = {
@@ -1481,15 +1486,16 @@ function pegatina(g, modo, puesto) {
   const cuerpo = [...(wing ? [["wingSil", "#fff3df"], ["wing", "#0c1f38"], ["tablaW", "#0c1f38"], ["vela", "#1b8a86"]] : [["surfSil", "#fff3df"], ["surf", "#0c1f38"]]), ...puesto.flatMap(k => PRENDAS_PEGA[k].map(([c], i) => [k + i + (wing ? "W" : ""), c]))];
   const pon = (padre, k, color, borde) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("fill", color); e.setAttribute("fill-rule", "evenodd"); if (borde) { e.setAttribute("stroke", color); e.setAttribute("stroke-width", 6.5); e.setAttribute("stroke-linejoin", "round"); } padre.append(e); piezas.push([k, e]); };
   const todo = (padre, l) => { l.forEach(([k]) => pon(padre, k, "#fff3df", true)); l.forEach(([k, c]) => pon(padre, k, c)); };
-  if (modo === "calma") { todo(capa("rotate(-84 118 130)"), cuerpo); todo(capa("translate(-32 -28) rotate(9.5 130 175)"), [["tablaS", "#0c1f38"]]); }
-  else todo(capa(), wing ? cuerpo : [["tablaS", "#0c1f38"], ...cuerpo]);
+  const luz = padre => { if (puesto.includes("linterna")) LUZ_FRONTAL.forEach(([c], i) => pon(padre, "luz" + i + (wing ? "W" : ""), c)); };
+  if (modo === "calma") { const c = capa("rotate(-84 118 130)"); todo(c, cuerpo); luz(c); todo(capa("translate(-32 -28) rotate(9.5 130 175)"), [["tablaS", "#0c1f38"]]); }
+  else { const c = capa(); todo(c, wing ? cuerpo : [["tablaS", "#0c1f38"], ...cuerpo]); luz(c); }
   return m => { for (const [k, e] of piezas) e.setAttribute("d", doblar(k, modo, m)); };
 }
 // El de 3D se pide una vez. Si el navegador no puede con él o se corta la conexión, sale la pegatina
 let suri = null, pidiendo3D = null;
 function pedir3D(modo, puesto) {
   if (suri?.perdido) suri = pidiendo3D = null;
-  pidiendo3D ??= import(CARPETA + "suricato.mjs?v=1").then(m => m.crear(CARPETA)).then(s => suri = s).catch(() => pidiendo3D = null);
+  pidiendo3D ??= import(CARPETA + "suricato.mjs?v=2").then(m => m.crear(CARPETA)).then(s => suri = s).catch(() => pidiendo3D = null);
   return Promise.resolve(pidiendo3D).then(s => s ? s.listo(modo, puesto).then(() => s) : null).catch(() => null);
 }
 // Si el móvil no llega a unas 22 imágenes por segundo, menos capas de pelo
@@ -1512,8 +1518,8 @@ function montarBicho() {
   if (!EN_3D) return dibujo();
   const real = s => {
     const w = s.W3[modo], al = w.u * 100, an = al * .8, fo = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject"), c = document.createElement("canvas"); c.width = Math.round(an * 2.2); c.height = Math.round(al * 2.2); c.style.cssText = "width:100%;height:100%;display:block";
-    for (const [k, v] of Object.entries({ width: an, height: al, x: -an / 2, y: -(al / 2 + (w.centro[1] - w.ag) * 100) })) fo.setAttribute(k, v); fo.append(c); g.replaceChildren(fo); b.escala = { wing: .74, surf: 1, calma: 1 }[modo]; b.pie = [0, modo === "surf" ? 5 : 0]; b.real = true;
-    b.mueve = m => { const v = { ...s.mueve3(modo, m.t, m.agacha, m.z), ...m.gesto }; if (modo === "wing") { v.aire = m.aire; v.vela = [v.vela[0], v.vela[1], v.vela[2] + .17 * m.tumba]; } if (m.gesto?.boca) v.guino = Math.max(v.guino || 0, m.gesto.boca); if (!s.pintar({ destino: c, pose: modo, ropa: puesto, ...w, alza: .05, capas: 12, t: m.t, mueve: v, ...m.luz })) { if (s.perdido) dibujo(); } else medir3D(performance.now()); }; bicho = b;
+    for (const [k, v] of Object.entries({ width: an, height: al, x: -an / 2, y: -(al / 2 + (w.centro[1] - w.ag) * 100) })) fo.setAttribute(k, v); fo.append(c); g.replaceChildren(fo); let luz = null; if (puesto.includes("linterna")) { luz = document.createElementNS("http://www.w3.org/2000/svg", "g"); luz.innerHTML = `<path fill="url(#gHaz)" d="M0 -2.5L62 -24C71 -12 71 12 62 24L0 2.5z"/><circle r="${modo === "wing" ? 32 : 25}" fill="url(#gHalo)"/><circle r="3.4" fill="#fffdf0"/>`; g.append(luz); } b.escala = { wing: .74, surf: 1, calma: 1 }[modo]; b.pie = [0, modo === "surf" ? 5 : 0]; b.real = true;
+    b.mueve = m => { const v = { ...s.mueve3(modo, m.t, m.agacha, m.z), ...m.gesto }; if (modo === "wing") { v.aire = m.aire; v.vela = [v.vela[0], v.vela[1], v.vela[2] + .17 * m.tumba]; } if (m.gesto?.boca) v.guino = Math.max(v.guino || 0, m.gesto.boca); if (!s.pintar({ destino: c, pose: modo, ropa: puesto, ...w, alza: .05, capas: 12, t: m.t, mueve: v, ...m.luz })) { if (s.perdido) dibujo(); } else { medir3D(performance.now()); if (luz && s.foco) { const [[x, y], [x2, y2]] = s.foco, dx = (x2 - x) * an, dy = (y2 - y) * al; luz.setAttribute("transform", `translate(${((x - .5) * an).toFixed(1)} ${(+fo.getAttribute("y") + y * al).toFixed(1)})`); luz.firstChild.setAttribute("transform", `rotate(${(Math.atan2(dy, dx) * 57.3).toFixed(1)}) scale(${Math.min(1.1, Math.hypot(dx, dy) / 45).toFixed(2)} 1)`); } } }; bicho = b;
   };
   if (bicho) bicho = { ...bicho, ropa: b.ropa }; else bicho = { ...b, mueve() {}, escala: 1, pie: [0, 0] };
   const turno = montarBicho.turno = {}, tope = setTimeout(() => { if (montarBicho.turno === turno && !g.firstChild) { dibujo(); moverMar(); } }, 6000);
@@ -1545,7 +1551,7 @@ function escenaDe(cam, d, modo) {
   const entra = llega(d, cam), m = Math.max(entra?.m || 0, Math.min(.35, (d.olas || .2) * .6)); // aunque a la orilla no llegue casi nada, el mar de fuera se nota un poco
   return { modo, alto: Math.min(15, 1.5 + 5.5 * m ** 1.6), espuma: Math.min(1, Math.max(0, (m - 1.4) / .8)), cada: Math.max(2.5, entra?.seg || d.periodo || 4), viento: d.viento || 0, lado: num(d.dir) ? Math.sin(d.dir * RAD) : 1, hondo: num(d.dir) ? Math.cos(d.dir * RAD) : 0 };
 }
-const MAR_SVG = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="lejos"></g><g class="blanca" fill="#f4fbfb"></g><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="brillo"></g><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
+const MAR_SVG = `<g class="cielo"></g><g class="nubes"></g><g class="fuegos" fill="none" stroke-linecap="round"></g><g class="hogueras"></g><g class="rachas" stroke="#f0f6f7" stroke-width="1.5" stroke-linecap="round"></g><path/><path/><g class="lejos"></g><g class="blanca" fill="#f4fbfb"></g><g class="delfines"></g><g class="bicho"></g><path/><path fill="none" stroke="#d9f3f8" stroke-width="1.6"/><defs><radialGradient id="gHalo"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".22" stop-color="#ffdf7a" stop-opacity=".62"/><stop offset=".55" stop-color="#ffcf57" stop-opacity=".2"/><stop offset="1" stop-color="#ffc845" stop-opacity="0"/></radialGradient><linearGradient id="gHaz"><stop offset="0" stop-color="#ffeaa0" stop-opacity=".75"/><stop offset=".45" stop-color="#ffe08a" stop-opacity=".3"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></linearGradient><linearGradient id="gEstela"><stop offset="0" stop-color="#e6fbfa" stop-opacity="0"/><stop offset=".55" stop-color="#e6fbfa" stop-opacity=".3"/><stop offset="1" stop-color="#f2fffe" stop-opacity=".85"/></linearGradient></defs><g class="brillo"></g><g class="surco" fill="url(#gEstela)"></g><g class="salpica" fill="#f0f6f7"></g>`;
 function ponerEscena(nueva) {
   const mar = $("mar"), cambia = escena?.modo !== nueva.modo; escena = nueva;
   if (!mar.firstChild) mar.innerHTML = MAR_SVG;
@@ -4334,22 +4340,38 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
     const caja = $("cercas"), hay = SITIOS.some(t => t.horas.length); caja.hidden = !hay; if (!hay) return [];
     const l = CERCAS.map(masCerca); caja.replaceChildren(...CERCAS.map((c, i) => {
       const f = l[i], b = crear("button"), x = crear("span"); b.type = "button"; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icono}</svg>`; const falta = !SITIOS.some(t => t.horas.some(d => num(i ? d.olas : d.viento)));
-      x.append(crear("small", `Lo más cerca para ${c.para}`)); if (!f) { x.append(crear("b", falta ? i ? "Faltan las olas" : "Falta el viento" : "Nada en siete días")); b.append(x); b.disabled = true; return b; }
+      const pide = crear("small", "", "pide"); pide.append(crear("span", `Más cerca para ${c.para}`)); x.append(pide); if (!f) { x.append(crear("b", falta ? i ? "Faltan las olas" : "Falta el viento" : "Nada en siete días")); b.append(x); b.disabled = true; return b; }
       const nombre = crear("b", f.t.cam.nombre + " "), h = t => +hora(t).slice(0, 2), dia = ["hoy", "mañana"][f.dia] || "el " + DIA.format(Date.now() + f.dia * 86400000), ola = llega(f.d, f.t.cam);
-      nombre.append(crear("i", f.km < 1 ? "aquí mismo" : `a ${Math.round(f.km)} km`)); const cuando = dia[0].toUpperCase() + dia.slice(1) + `, de ${h(f.desde)} a ${h(f.hasta)} h: `;
+      nombre.append(crear("i", f.km < 1 ? "aquí mismo" : `a ${Math.round(f.km)} km`)); pide.append(crear("em", dia.replace("el ", ""), dia)); // de un vistazo, hoy o mañana (pedido por Jorge)
+      const cuando = `De ${h(f.desde)} a ${h(f.hasta)} h: `;
       x.append(nombre, crear("small", cuando + (i ? `hasta ${coma(ola.m)} m cada ${Math.round(ola.seg)} s, ${punto(ola.dir)}` : `hasta ${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}`))); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, f.dia, f.d.t); return b;
     })); return l;
   }
-  /* La escena: siempre la Playa de San Juan, a la hora de la línea de tiempo. El icono de debajo pasa a lo más cercano de otro sitio
-     (para navegar y, si no, para coger olas) de hoy o mañana, a su mejor hora; escena, recuadro y línea de tiempo van juntos. Al volver a abrir, San Juan */
+  /* La escena: lo de al lado de casa, a la hora de la línea de tiempo. Por defecto la Playa de San Juan, y la Zofra o La Calita cuando a esa hora van
+     mejor: la Zofra con levante y La Calita con poniente (pedido por Jorge). El icono de debajo pasa a lo más cercano de otro sitio
+     (para navegar y, si no, para coger olas) de hoy o mañana, a su mejor hora; escena, recuadro y línea de tiempo van juntos. Al volver a abrir, casa */
   let otro = false, propuesto = null, horas = 24;
-  const sitio = () => otro && propuesto ? propuesto.t : SITIOS[0], deCasa = t => t === SITIOS[0] ? t.cam.zona : t.cam.nombre;
+  const CASA = ["Rincón de la Zofra", "La Calita"].map(n => SITIOS.find(t => t.cam.nombre === n)).filter(Boolean); CASA.unshift(SITIOS[0]);
+  // De los tres, el que mejor va a esa hora: navegar cuenta más que surfear, y más si es su viento ideal. A igualdad, San Juan
+  function enCasaA(h) {
+    const vale = t => { const d = horaDe3(t, h + desfaseH(t)); return !d ? 0 : CERCAS[0].va(d, t.cam) ? 2 + esIdeal(d, t.cam) : CERCAS[1].va(d, t.cam) ? 1 : 0; };
+    return CASA.map(t => ({ t, v: vale(t) })).reduce((a, b) => b.v > a.v ? b : a).t;
+  }
+  const sitio = () => otro && propuesto ? propuesto.t : enCasaA(adelanto), deCasa = t => t === SITIOS[0] ? t.cam.zona : t.cam.nombre;
   const inicial = () => otro && propuesto ? Math.max(0, (propuesto.d.t * 1000 - Date.now()) / 3600e3) : 0; // la hora a la que se abre ese sitio
   const enInicial = () => Math.abs(adelanto - inicial()) < .1;
   const queDia = ms => ["hoy", "mañana", "pasado"][[0, 1, 2].findIndex(n => diaDe(n) === FECHA.format(ms))] || DIA.format(ms);
   horaEscena = () => ahora();
-  // Navega si el viento sirve allí, surfea si entran olas y, si no hay nada, se tumba en la tabla
+  // Navega si el viento sirve allí (con poniente, en San Juan no se puede: confirmado por Jorge), surfea si entran olas y, si no hay nada, se tumba en la tabla
+  const AIRE = CERCAS[0].s.viento.justo, soplaBien = (d, cam) => num(d.viento) && Math.round(d.viento) >= AIRE + (num(d.dir) && racheado(d, cam) ? RACHEADO : 0);
   const modoDe = (d, cam) => CERCAS[0].va(d, cam) ? "wing" : CERCAS[1].va(d, cam) || DEPORTES.some(s => !s.viento && nota(s, d, cam) > 0) ? "surf" : "calma";
+  // Si el viento no entra bien en ese sitio, se dice, con el spot más cercano donde sí sirve a esa hora
+  function pegaAire(d, t) {
+    if (!num(d?.viento) || Math.round(d.viento) < AIRE || CERCAS[0].va(d, t.cam)) return "";
+    const arco = t.cam.deportes?.Wingfoil; if (Array.isArray(arco) && num(d.dir) && enArco(d.dir, arco) && !soplaBien(d, t.cam)) return `Viento racheado: aquí harían falta ${AIRE + RACHEADO} nudos.`;
+    const [m] = SITIOS.filter(x => x !== t && x.horas.length).map(x => ({ x, km: lejos(x.cam, t.cam) })).filter(({ x, km }) => km <= 40 && CERCAS[0].va(horaDe3(x, adelanto + desfaseH(x)) || {}, x.cam)).sort((a, b) => a.km - b.km);
+    return `${tipoViento(d, t.cam) === "de tierra" ? "Viento de tierra: aquí no se navega" : "Con esa dirección aquí no se navega"}${m ? `. Mejor en ${m.x.cam.nombre}, a ${Math.max(1, Math.round(m.km))} km` : ""}.`;
+  }
   function dibujarEscena() {
     const t = sitio(), d = datos(adelanto), hay = !!d && (num(d.viento) || num(d.olas)); $("resumen").hidden = $("pieEscena").hidden = !hay; if (!hay) return;
     const modo = modoDe(d, t.cam), h = new Date(ahora()), cuando = !adelanto ? "ahora" : enInicial() ? `${queDia(h)} a ${+hora(propuesto.d.t).slice(0, 2) === 1 ? "la" : "las"} ${+hora(propuesto.d.t).slice(0, 2)} h` : `${queDia(h)}, ${HORA.format(h)}`;
@@ -4358,8 +4380,8 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
     $("resumenTexto").textContent = `${txt}: ${{ wing: "se puede navegar", surf: "hay olas", calma: "sin viento ni olas que sirvan" }[modo]}. Ver en el mapa`;
   }
   pintarHoy = () => {
-    const l = pintarCercas(); propuesto = l.find(f => f && f.dia < 2 && f.t !== SITIOS[0]) || null; if (otro && !propuesto) cambiarSitio(false);
-    const b = $("otroSitio"); b.hidden = !propuesto; if (propuesto) { const txt = otro ? "Volver a la Playa de San Juan" : `Ver ${propuesto.t.cam.nombre}, ${queDia(propuesto.d.t * 1000)} a las ${hora(propuesto.d.t)}`; b.title = txt; b.setAttribute("aria-label", txt); b.innerHTML = otro ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.500-3.500M20 16H5l3.500 3.500"/></svg>'; }
+    const l = pintarCercas(); propuesto = l.find(f => f && f.dia < 2 && !CASA.includes(f.t)) || null; if (otro && !propuesto) cambiarSitio(false);
+    const b = $("otroSitio"); b.hidden = !propuesto; if (propuesto) { const txt = otro ? "Volver cerca de casa" : `Ver ${propuesto.t.cam.nombre}, ${queDia(propuesto.d.t * 1000)} a las ${hora(propuesto.d.t)}`; b.title = txt; b.setAttribute("aria-label", txt); b.innerHTML = otro ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.500-3.500M20 16H5l3.500 3.500"/></svg>'; }
     dibujarEscena(); pedirCielo();
   };
   function cambiarSitio(si) { otro = si; pararDia(); adelanto = inicial(); horas = adelanto > 22 ? 48 : 24; }
@@ -4385,13 +4407,13 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
   let cajaDia = null;
   pintarAhora = () => {
     const t = sitio(), caja = $("ahora"); caja.hidden = !t.horas[0]; if (caja.hidden) return; if (!cajaDia?.isConnected) {
-      caja.innerHTML = `<div id="cdArriba"><h2></h2><span id="cdCuando" aria-live="off"></span><button id="cdAhora" type="button" hidden>Ahora</button></div><div id="cdFila"><button id="cdPlay" type="button"></button><div id="cdOla" role="slider" tabindex="0" aria-label="Hora" aria-valuemin="0"></div></div><div id="cdDatos"></div><p id="cdMas"></p>`; cajaDia = $("cdOla");
+      caja.innerHTML = `<div id="cdArriba"><h2></h2><span id="cdCuando" aria-live="off"></span><button id="cdAhora" type="button" hidden>Ahora</button></div><div id="cdFila"><button id="cdPlay" type="button"></button><div id="cdOla" role="slider" tabindex="0" aria-label="Hora" aria-valuemin="0"></div></div><div id="cdDatos"></div><p id="cdPega" hidden></p><p id="cdMas"></p>`; cajaDia = $("cdOla");
       let dedo = null; const aqui = ev => { const r = cajaDia.getBoundingClientRect(); pararDia(); adelanto = Math.max(0, Math.min(horas, (ev.clientX - r.left - 10) / (r.width - 20) * horas)); if (adelanto < horas / 96) adelanto = 0; poner(); };
       cajaDia.onpointerdown = ev => { dedo = ev.pointerId; cajaDia.setPointerCapture(dedo); aqui(ev); }; cajaDia.onpointermove = ev => { if (ev.pointerId === dedo) aqui(ev); }; cajaDia.onpointerup = cajaDia.onpointercancel = () => dedo = null;
       cajaDia.onkeydown = ev => { const g = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (g) { ev.preventDefault(); pararDia(); adelanto = Math.max(0, Math.min(horas, adelanto + g)); poner(); } };
       $("cdPlay").onclick = () => { if (corre) return pararDia(); if (adelanto > horas - 1) adelanto = 0; corre = {}; $("cdPlay").innerHTML = ICONO.pausa; $("cdPlay").classList.add("va"); $("cdPlay").setAttribute("aria-label", "Parar"); }; $("cdAhora").onclick = () => { pararDia(); adelanto = 0; poner(); }; pararDia();
     }
-    $("cdArriba").querySelector("h2").textContent = deCasa(t); cajaDia.setAttribute("aria-valuemax", horas); dibujarDia(); poner();
+    cajaDia.setAttribute("aria-valuemax", horas); dibujarDia(); poner();
   };
   // Pasado un minuto sin tocarla, o al volver a la página, la hora es otra vez la de partida
   let descanso = 0; const volverAhora = () => { if (!enInicial() && !corre) { adelanto = inicial(); poner(); } }; document.addEventListener("visibilitychange", () => { if (document.hidden) { pararDia(); volverAhora(); } });
@@ -4409,6 +4431,7 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
     if (deprisa && performance.now() - puesto < 60) return; puesto = performance.now(); $("cdCuando").textContent = adelanto ? `${enMayuscula(queDia(ms))} ${HORA.format(ms)}` : "Previsto ahora"; dibujarEscena(); $("cdAhora").hidden = !adelanto; cajaDia.setAttribute("aria-valuenow", adelanto.toFixed(1)); cajaDia.setAttribute("aria-valuetext", HORA.format(ms));
     const dato = (v, u, x) => { const c = document.createElement("div"), b = crear("b", v); if (u) b.append(crear("small", u)); c.append(b, crear("span", x)); return c; };
     $("cdDatos").replaceChildren(num(d?.viento) ? dato(Math.round(d.viento), "nudos", `Viento ${num(d.dir) ? punto(d.dir) : ""}${num(d.racha) ? `, racha ${Math.round(d.racha)}` : ""}`) : dato("–", "", "Falta el viento"), num(d?.olas) ? dato(d.olas.toFixed(1).replace(".", ","), "m", `Olas cada ${Math.round(d.periodo)} s${num(d.dirOlas) ? ", " + punto(d.dirOlas) : ""}`) : dato("–", "", "Faltan las olas"));
+    const t = sitio(), pega = !otro && t !== SITIOS[0] ? `A esta hora, mejor ${modoDe(d, t.cam) === "wing" ? "viento" : "ola"} aquí que en la Playa de San Juan.` : pegaAire(d, t); $("cdArriba").querySelector("h2").textContent = deCasa(t); $("cdPega").hidden = !pega; $("cdPega").textContent = pega;
     const [sale, pone] = solDe(FECHA.format(ms)); $("cdMas").textContent = `${num(d?.agua) ? `Agua a ${Math.round(d.agua)} °C · ` : ""}Amanece ${sale} · Anochece ${pone}`; pintarCielo();
   }
   addEventListener("resize", () => { if (cajaDia && vista === "inicio") { dibujarDia(); poner(); } }); colocar(); tenir(ahora()); if (SITIOS[0].horas[0]) { pintarAhora(); pintarHoy(); } pintarCielo();
