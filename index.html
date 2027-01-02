@@ -336,7 +336,14 @@
   #cercas { margin:6px 12px 0; max-width:560px; border-radius:24px; background:var(--card); border:1px solid #ffffff2e; box-shadow:inset 0 1px 0 #ffffff4d, 0 8px 24px #00142833; -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5); }
   #cercas button { width:100%; justify-content:flex-start; gap:13px; min-height:74px; padding:10px 16px; border-radius:24px; text-align:left; line-height:1.3; } #cercas button + button { border-top:1px solid #ffffff24; border-radius:0 0 24px 24px; } #cercas svg { flex:none; width:26px; height:26px; color:var(--accent); } #cercas button + button svg { color:#8fe3f5; }
   #cercas p { margin:0; padding:14px 16px; font-size:14px; } #cercas span { flex:1; min-width:0; } #cercas small { display:block; font-size:13px; color:var(--soft); } #cercas b { display:block; font-size:17px; font-weight:600; } #cercas b i { font-style:normal; font-weight:400; font-size:14px; color:var(--soft); white-space:nowrap; } #cercas .pide { display:flex; align-items:center; justify-content:space-between; gap:6px; } #cercas em { flex:none; font-style:normal; font-size:10.5px; font-weight:700; letter-spacing:.3px; line-height:15px; padding:0 7px; border-radius:9px; text-transform:uppercase; box-shadow:inset 0 0 0 1px #ffffff59; color:#f0f6f7; } #cercas .hoy { background:#fff3df; color:#0d2530; box-shadow:none; } #cercas .mañana { background:#3a3f9e; color:#fff; box-shadow:inset 0 0 0 1px #a9b4ff; }
-  @media (max-width:345px) { #cercas button { gap:9px; padding:10px 12px; } #cercas .pide, #cercas small { font-size:12px; } #cercas em { font-size:9.5px; padding:0 5px; } }
+  @media (max-width:345px) { #cercas button { gap:9px; padding:10px 12px; } #cercas .lugar b { font-size:16px; } #cercas .pide, #cercas small { font-size:12px; } #cercas em { font-size:9.5px; padding:0 5px; } }
+  /* Estado del agua: se distingue por el color y por el corte. Liso, rizado o a picos */
+  .agua { display:inline-block; flex:none; font-style:normal; font-size:11px; font-weight:700; line-height:17px; letter-spacing:.1px; padding:0 8px; color:#0d2530; white-space:nowrap; text-transform:none; }
+  .agua.glassy { border-radius:9px; background:linear-gradient(#f2feff 0 45%,#8fe6f4 52%,#b9f3fb); }
+  .agua.textured { border-radius:5px; background:repeating-linear-gradient(115deg,#f1dcb0 0 4px,#e5ca93 4px 7px); outline:1.5px dashed #f1dcb0; outline-offset:1px; }
+  .agua.choppy { line-height:21px; background:#ff9c8a; clip-path:polygon(0% 0%,7% 17%,14% 0%,21% 17%,29% 0%,36% 17%,43% 0%,50% 17%,57% 0%,64% 17%,71% 0%,79% 17%,86% 0%,93% 17%,100% 0%,100% 83%,93% 100%,86% 83%,79% 100%,71% 83%,64% 100%,57% 83%,50% 100%,43% 83%,36% 100%,29% 83%,21% 100%,14% 83%,7% 100%,0% 83%); }
+  #cercas .lugar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 6px; } #cercas .agua { font-size:10.5px; line-height:16px; padding:0 7px; margin-right:1px; letter-spacing:.1px; text-transform:none; box-shadow:none; color:#0d2530; } #cercas .agua.glassy { border-radius:9px; } #cercas .agua.textured { border-radius:5px; line-height:14px; } #cercas .agua.choppy { border-radius:0; line-height:20px; margin-block:-1px; }
+  .seOtro .agua { margin-left:6px; vertical-align:1px; }
   #cercas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); }
   /* Qué sitio y qué hora dibuja la escena, y el icono que pasa al otro sitio */
   #pieEscena { position:relative; display:flex; align-items:center; justify-content:center; gap:2px; height:28px; margin:-28px 12px 0; } #queSitio { min-width:0; font-size:13px; line-height:1.3; color:#eef7f9; text-shadow:0 1px 3px #0d2530; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -770,7 +777,7 @@ const SPOTS = [
   { nombre: "Cabo Huertas (Sidi)", zona: "Playa de San Juan", lat: 38.3719, lon: -.4091, mira: 90, mas: 1, deportes: { Wingfoil: [20, 237], Surf: 1, "SUP foil": 1 }, ideal: [158, 215], flojo: [113, 157], sabe: "Con sur y mar de fondo, día top. Con suroeste, racheado y con poco viento en la orilla. El sureste rara vez entra fuerte: ala grande. En la esquina del cabo el viento se encañona: ya va sumado un nudo." },
   { nombre: "La Calita", zona: "Cabo de Huertas, cara sur", lat: 38.35493, lon: -.42662, mira: 195, deportes: { Wingfoil: [225, 292] }, sabe: "Para poniente; si se va al noroeste, mejor Gran Bahía. Racheado: mejor desde 11 o 12 nudos. Rocas y poco fondo." },
   { nombre: "Gran Bahía", zona: "Arenales del Sol", lat: 38.2598, lon: -.5165, mira: 82, racheado: 1, deportes: { Wingfoil: [293, 350] }, sabe: "Para noroeste, cuando La Calita se queda muy offshore. Junto al restaurante Gran Bahía. El viento viene de tierra: racheado y te saca hacia fuera." },
-  { nombre: "Champis", zona: "El Campello", lat: 38.4159, lon: -.3904, mira: 115, deportes: { Wingfoil: [10, 200], Surf: 1, "SUP foil": 1 }, ideal: [10, 44], olaIdeal: [35, 110], sabe: "Más para olas, de levante o noreste. Para viento, cuando el noreste viene muy del norte y la Zofra se queda sin él. Entrada de piedra con erizos." },
+  { nombre: "Champis", zona: "El Campello", lat: 38.41369, lon: -.39371, mira: 115, deportes: { Wingfoil: [10, 200], Surf: 1, "SUP foil": 1 }, ideal: [10, 44], olaIdeal: [35, 110], sabe: "Más para olas, de levante o noreste. Para viento, cuando el noreste viene muy del norte y la Zofra se queda sin él. Entrada de piedra con erizos." },
   { nombre: "Rincón de la Zofra", zona: "El Campello", lat: 38.4134, lon: -.3949, mira: 120, resguardo: .4, deportes: { Wingfoil: [45, 135], Surf: 1, "SUP foil": 1 }, ideal: [45, 110], sabe: "Resguardada: se entra sin pasar mucha rompiente. La mejor con levante y olas. Para surf, solo algún día al año." },
   { nombre: "Les Deveses", zona: "Dénia", lat: 38.8832, lon: -.0328, mira: 35, deportes: { Wingfoil: [300, 160] }, sabe: "En verano, térmicos que pueden soplar más de lo previsto. En invierno entra bien el noroeste." },
   { nombre: "Paquebote", zona: "Dénia", lat: 38.8645, lon: .0236, mira: 35, deportes: { Surf: 1, "SUP foil": 1 }, olaIdeal: [20, 75], surfCon: [150, 235], sabe: "En Les Marines, junto al espigón. Para olas del noreste; el garbí las deja limpias." },
@@ -787,7 +794,7 @@ const SPOTS = [
   { nombre: "Punta dels Molins", zona: "Dénia", lat: 38.8608, lon: .0464, mira: 30, deportes: { Wingfoil: [265, 45] }, nuevo: 1, sabe: "Para poniente y noroeste de invierno." },
   { nombre: "El Arenal de Xàbia", zona: "Xàbia", lat: 38.7719, lon: .1919, mira: 95, deportes: { Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Rompe bien con olas del este." },
   { nombre: "Playa de Altea", zona: "Altea", lat: 38.6028, lon: -.0419, mira: 115, deportes: { Wingfoil: [45, 150] }, nuevo: 1, sabe: "Levante de lado. Playa de piedra." },
-  { nombre: "Playa Paraíso", zona: "Villajoyosa", lat: 38.4952, lon: -.2609, mira: 145, deportes: { Wingfoil: [60, 215], Surf: 1, "SUP foil": 1 }, nuevo: 1, sabe: "Levante o sur de lado; olas con sur." },
+  { nombre: "Playa Paraíso", zona: "Villajoyosa", lat: 38.4952, lon: -.2609, mira: 145, deportes: { Wingfoil: [60, 215] }, nuevo: 1, sabe: "Levante o sur de lado. Para surf no: el fondo cae de golpe y la ola rompe en la misma orilla." },
   { nombre: "El Carabassí", zona: "Elche", lat: 38.2251, lon: -.5104, mira: 90, deportes: { Wingfoil: [30, 210] }, nuevo: 1, sabe: "Levante, o sur de tarde en verano. Hay que andar hasta el agua." },
   { nombre: "Guardamar", zona: "Guardamar", lat: 38.0906, lon: -.6459, mira: 90, deportes: { Wingfoil: [45, 200] }, nuevo: 1, sabe: "Sur térmico o levante. Con levante fuerte, corriente hacia el sur." },
   { nombre: "Los Narejos", zona: "Mar Menor", lat: 37.7527, lon: -.8398, mira: 100, laguna: 1, deportes: { Wingfoil: [0, 225] }, nuevo: 1, sabe: "Agua plana y casi todo el año. Con poniente o noroeste, no." },
@@ -1534,6 +1541,18 @@ let pintarAhora = () => {}, pintarHoy = () => {}; // van al final, con la línea
 // Con olas, el viento también cuenta: de tierra las deja limpias y de mar las desordena
 const onshore = (d, cam) => d.viento > 6 && tipoViento(d, cam) === "de mar", pocoPeriodo = (d, cam) => (llega(d, cam)?.seg ?? d.periodo) < 5;
 const pegaOlas = (d, cam) => onshore(d, cam) ? `Hay olas, pero con onshore${pocoPeriodo(d, cam) ? " y poco periodo" : ": saldrán desordenadas"}` : pocoPeriodo(d, cam) ? "Poco periodo: olas seguidas y con poca fuerza" : "";
+// Estado del agua en tres niveles, con las palabras que eligió Jorge. Glassy: viento flojo o de tierra. Textured: un poco de onshore, o de lado algo más fuerte.
+// Choppy: onshore de verdad. Hasta 6 nudos de mar cuenta como limpio, igual que en el día top. Los demás cortes (11 de mar, 9 y 17 de lado, 18 de tierra) son estimación
+const AGUA = ["Glassy", "Textured", "Choppy"], CORTES = { "de mar": [6, 11], lateral: [9, 17], "de tierra": [18, 99] };
+function aguaEn(d, cam) {
+  if (!num(d.viento)) return -1; if (d.viento < 3) return 0;
+  const c = CORTES[tipoViento(d, cam)], v = Math.round(d.viento); return !c ? -1 : v <= c[0] ? 0 : v <= c[1] ? 1 : 2;
+}
+// Lo que más se repite en las horas del plan, no solo a la mejor: si el viento entra pronto, que se sepa antes de coger el coche. Empate: lo peor
+function pildoraAgua(f) {
+  const n = [0, 0, 0]; for (const d of f.t.horas) if (d.t >= f.desde && d.t < f.hasta && esLuz(d)) { const a = aguaEn(d, f.t.cam); if (a >= 0) n[a]++; }
+  if (!Math.max(...n)) return ""; const e = AGUA[n.lastIndexOf(Math.max(...n))], x = crear("em", e, "agua " + e.toLowerCase()); x.title = `Estado del agua: ${e}`; return x;
+}
 const aireTxt = (f, s) => s.viento || !num(f.d.viento) ? "" : `, con ${nudos(f.d.viento)}${tipoViento(f.d, f.t.cam) ? " " + (tipoViento(f.d, f.t.cam) === "lateral" ? "de lado" : tipoViento(f.d, f.t.cam) === "de mar" ? "onshore" : "de tierra") : ""}`;
 // El primer día top de la semana, solo si lo hay, y para qué deporte. Si hay más de uno ese día, manda el orden de DEPORTES
 function pintarTop() {
@@ -3814,7 +3833,7 @@ function enCasa(d) {
   const x = da ? l.find(y => y.t === da.t) : l[0], minimo = Math.min(...DEPORTES.filter(s => !s.viento).map(s => s.olas)), fuera = Math.max(...l.map(y => y.h.olas));
   const que = da ? "también da" : x.m >= minimo * .75 ? "puede que entre algo" : x.m >= minimo * .4 || fuera >= 1 ? "poco probable" : "no se espera nada", b = crear("button", "", "seOtro"), txt = crear("span"); b.type = "button";
   const los = l.filter(y => y.t.cam.nombre !== "Rincón de la Zofra" || y === x).slice(0, 2).map(y => `${coma(y.m)} m en ${y.t.cam.nombre}`).join(" y ");
-  txt.append(crear("b", `Al lado de casa, ${que}: `), da ? `${da.t.cam.nombre}, ${enHoras(da)}, ${queHay(da, da.s)}` : `entrarían unos ${los}. Mar adentro, ${coma(fuera)} m del ${punto(x.h.dirOlas)}.`);
+  txt.append(crear("b", `Al lado de casa, ${que}: `), da ? `${da.t.cam.nombre}, ${enHoras(da)}, ${queHay(da, da.s)}` : `entrarían unos ${los}. Mar adentro, ${coma(fuera)} m del ${punto(x.h.dirOlas)}.`, da ? pildoraAgua(da) : "");
   b.append(txt, crear("u", "›")); b.onclick = () => abrirPrevision(x.t, d.n, (da ? da.d : x.h).t); return b;
 }
 // El plan de un día: el recomendado y, si lo hay, otro que avisar
@@ -3851,7 +3870,7 @@ function filaPlan(m, n, wing) {
   x.append(nombre, crear("p", enMayuscula(enHoras(m)) + ": " + datoTxt(m, wing))); if (para) x.append(crear("p", para));
   const pega = wing ? (num(m.d.dir) && racheado(m.d, m.t.cam) ? "Viento de tierra: vendrá racheado" : "") : pegaOlas(m.d, m.t.cam); if (pega) x.append(crear("p", pega, "pega"));
   const barras = crear("div", "", "seBarras"); for (const [q, v] of [...partesDe(wing, m.d, m.t.cam), ["Cerca", entre01(1 - Math.max(0, m.km - 5) / 110)]]) { const c = crear("div"), i = crear("i"); i.style.setProperty("--v", Math.round(v * 100) + "%"); c.append(i, q); barras.append(c); }
-  x.append(barras); const lado = crear("span", "", "seLado"); lado.append(gota(m, wing, true), aireDe(m.d)); b.append(lado, x); b.onclick = () => abrirPrevision(m.t, n, m.d.t);
+  x.append(barras); const lado = crear("span", "", "seLado"); lado.append(gota(m, wing, true), aireDe(m.d), wing ? "" : pildoraAgua(m)); b.append(lado, x); b.onclick = () => abrirPrevision(m.t, n, m.d.t);
   return b;
 }
 // La webcam más cercana a un spot, si la hay a menos de 8 km. Al volver atrás se vuelve a la misma ventana
@@ -3888,7 +3907,7 @@ function pintarSemana() {
     if (m) caja.append(filaPlan(m, d.n, wing));
     else caja.append(crear("p", otro ? `A menos de ${CERCA} km no llega nada.` : "A descansar: ningún spot llega."));
     const casa = !wing && enCasa(d); if (casa) caja.append(casa);
-    if (otro) { const b = crear("button", "", "seOtro"), x = crear("span"); b.type = "button"; x.append(crear("b", `${otro.que}: `), `${otro.x.t.cam.nombre}, ${kmTxt(otro.x.km)}. ${enMayuscula(enHoras(otro.x))}, ${datoTxt(otro.x, wing)}`); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(otro.x.t, d.n, otro.x.d.t); caja.append(b); }
+    if (otro) { const b = crear("button", "", "seOtro"), x = crear("span"); b.type = "button"; x.append(crear("b", `${otro.que}: `), `${otro.x.t.cam.nombre}, ${kmTxt(otro.x.km)}. ${enMayuscula(enHoras(otro.x))}, ${datoTxt(otro.x, wing)}`, wing ? "" : pildoraAgua(otro.x)); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(otro.x.t, d.n, otro.x.d.t); caja.append(b); }
     const pie = crear("div", "", "sePie"), cam = m && verCam(m.t, true); if (cam) pie.append(cam);
     if (d.todas.length > 1) { const v = crear("button", `Ver las ${d.todas.length} opciones`, "seVer"); v.type = "button"; v.onclick = () => abrirOpciones(d.i); pie.append(v); }
     if (pie.childNodes.length) caja.append(pie);
@@ -4342,9 +4361,10 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
       const f = l[i], b = crear("button"), x = crear("span"); b.type = "button"; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${c.icono}</svg>`; const falta = !SITIOS.some(t => t.horas.some(d => num(i ? d.olas : d.viento)));
       const pide = crear("small", "", "pide"); pide.append(crear("span", `Más cerca para ${c.para}`)); x.append(pide); if (!f) { x.append(crear("b", falta ? i ? "Faltan las olas" : "Falta el viento" : "Nada en siete días")); b.append(x); b.disabled = true; return b; }
       const nombre = crear("b", f.t.cam.nombre + " "), h = t => +hora(t).slice(0, 2), dia = ["hoy", "mañana"][f.dia] || "el " + DIA.format(Date.now() + f.dia * 86400000), ola = llega(f.d, f.t.cam);
-      nombre.append(crear("i", f.km < 1 ? "aquí mismo" : `a ${Math.round(f.km)} km`)); pide.append(crear("em", dia.replace("el ", ""), dia)); // de un vistazo, hoy o mañana (pedido por Jorge)
+      if (!i || f.km >= 1) nombre.append(crear("i", f.km < 1 ? "aquí mismo" : `a ${Math.round(f.km)} km`)); pide.append(crear("em", dia.replace("el ", ""), dia)); // de un vistazo, hoy o mañana (pedido por Jorge)
       const cuando = `De ${h(f.desde)} a ${h(f.hasta)} h: `;
-      x.append(nombre, crear("small", cuando + (i ? `hasta ${coma(ola.m)} m cada ${Math.round(ola.seg)} s, ${punto(ola.dir)}` : `hasta ${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}`))); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, f.dia, f.d.t); return b;
+      const lugar = crear("span", "", "lugar"); lugar.append(nombre, i ? pildoraAgua(planEn(f.t, diaDe(f.dia), false) || f) : ""); // las mismas horas que en Mi semana, para que digan lo mismo
+      x.append(lugar, crear("small", cuando + (i ? `hasta ${coma(ola.m)} m cada ${Math.round(ola.seg)} s, ${punto(ola.dir)}` : `hasta ${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}`))); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, f.dia, f.d.t); return b;
     })); return l;
   }
   /* La escena: lo de al lado de casa, a la hora de la línea de tiempo. Por defecto la Playa de San Juan, y la Zofra o La Calita cuando a esa hora van
