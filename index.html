@@ -389,12 +389,17 @@
   #meCaja { position:relative; margin-top:12px; border-radius:16px; overflow:hidden; background:#ffffff14; } #meCaja iframe { display:block; border:0; transform-origin:0 0; } #meCaja a.link { width:100%; min-height:64px; color:var(--accent); }
   @supports not (background:color-mix(in srgb,red 50%,blue)) { body:not(.portada) #aguaFondo { background:var(--fondo); opacity:.75; } }
   /* Días parecidos */
-  .paDe { display:inline-block; margin-right:4px; padding:1px 8px; border-radius:10px; background:#ffffff1f; color:var(--text); font-size:12px; font-weight:600; white-space:nowrap; }
-  .sesion .paDe { display:inline-block; } .deMedido { background:#5fe0a0; color:#0d2530; } .deCalculado { background:#a9c4ca; color:#0d2530; } .deDiario { background:#ffd27a; color:#0d2530; }
-  #vDias .soft { color:var(--soft); } #paRes .grande { margin-top:4px; font-size:20px; font-weight:700; line-height:1.3; }
-  .paBarra { display:flex; gap:3px; height:12px; margin:12px 0 4px; } .paBarra i { flex:var(--n) 0 0; border-radius:6px; background:var(--c); }
-  .paClaves { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; } .paClaves span::before { content:""; display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:50%; background:var(--c); }
-  .paMenos { --c:#f0a76c; } .paIgual { --c:#5fe0a0; } .paMas { --c:#7cc4ff; }
+  .paDe { display:inline-block; margin-right:4px; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; white-space:nowrap; } .deDiario { background:#ffd27a; color:#0d2530; }
+  #vDias .soft { color:var(--soft); } #paRes .grande { margin:0 0 4px; font-size:22px; font-weight:700; line-height:1.2; }
+  .paDan { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:15px; } .paDan b { font-size:40px; line-height:1; } .paDan i { width:28px; height:28px; } .paDan svg { width:28px; height:28px; fill:#7cc4ff; stroke:none; }
+  .paVoto { display:flex; align-items:center; gap:14px; } .paVoto > div { flex:1; min-width:0; } .paBicho { flex:none; width:96px; height:96px; fill:none; stroke:none; }
+  .paMenos { --c:#f0a76c; } .paIgual { --c:#5fe0a0; } .paMas { --c:#7cc4ff; } .paSolo { --c:#a9c4ca; }
+  .paPuntos { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:14px; } .paPuntos.una { grid-template-columns:1fr; } .paPuntos > div { display:flex; flex-direction:column; justify-content:flex-end; }
+  .paPila { display:flex; flex-wrap:wrap-reverse; justify-content:center; align-content:flex-start; max-width:108px; margin:0 auto; } .una .paPila { max-width:none; }
+  .paPila button { width:36px; min-width:0; height:36px; min-height:0; padding:0; background:none; } .paPila button::before { content:""; width:var(--t); height:var(--t); border-radius:50%; background:var(--c); } .paPila .mio::before { box-shadow:0 0 0 2px #0d2530, 0 0 0 4px #ffd27a; } .paPila [aria-pressed=true]::before { outline:2px solid #fff; outline-offset:3px; }
+  #vDias .paPuntos p { margin:4px 0 0; padding-top:6px; border-top:3px solid var(--c); text-align:center; font-size:13px; } .paPuntos p b { font-size:16px; }
+  #vDias .paGuia { font-size:13px; text-align:center; } .paFicha { margin-top:10px; padding:10px 12px 12px; border-radius:16px; background:#ffffff12; } .paFicha .cifras [class] { box-shadow:inset 0 0 0 2px var(--c); } .paFicha .cifras [class=""] { box-shadow:none; }
+  .paAviso { margin-top:12px; font-size:14px; line-height:1.45; }
 </style>
 <style>
   /* Pantalla de carga de la portada. Si algo fallara en el código, se quita sola a los 14 segundos */
@@ -501,19 +506,18 @@
   <p class="nota">En color lleno, el mejor de cada hora. Con borde, también sirve: verde es bien y amarillo, justo. En gris no llega, o el viento o la ola no entran bien allí. Para navegar, a igual color gana el que tenga olas. Las flechas apuntan hacia donde va el viento o la ola.</p>
 </section>
 <section id="vDias" hidden>
-  <div class="panel"><h2>¿Qué pasó en días como este?</h2><p>Busca en el histórico los días con una previsión parecida y mira qué viento hizo después.</p>
+  <div class="panel"><h2>¿Me puedo fiar de la previsión?</h2><p>Mira qué pasó en los días que se parecían a este.</p>
     <div class="campos"><label>Zona<select id="paZona"></select></label></div>
-    <div id="paCual" class="deportes"></div><p id="paHoy"></p></div>
+    <div id="paCual" class="deportes"></div><div id="paHoy"></div></div>
   <div id="paRes" class="panel" aria-live="polite"><p>Cargando el histórico…</p></div>
   <div id="paDiario" class="panel" hidden></div>
-  <div id="paLista" class="panel" hidden></div>
   <div id="paModelos" class="panel" hidden></div>
-  <div class="panel"><h2>De dónde sale cada dato</h2>
-    <p><span class="paDe">Previsto</span> Lo que los cuatro modelos daban el día antes, desde febrero de 2024, mezclados con tus ajustes. Del francés solo hay viento desde agosto de 2026. El alemán, por ahora, solo está en la zona de San Juan.</p>
-    <p><span class="paDe deMedido">Medido</span> <span id="paEstacion"></span></p>
-    <p><span class="paDe deCalculado">Calculado</span> Lo que los modelos dieron por bueno después. No lo midió nadie, así que no sirve para saber si la previsión acertó. Así son siempre las olas.</p>
-    <p><span class="paDe deDiario">Tu diario</span> El viento que apuntas tú. Si lo hay, manda sobre los demás.</p>
-    <p>Cada día se añaden solos los días nuevos al abrir esta sección; el viento medido llega con unos días de retraso. Es orientativo: días parecidos no son días iguales. En la prueba con 650 días de San Juan, el viento medido cayó dentro del margen 6 de cada 10 veces. Viento medido: NOAA (GHCNh). Previsiones: Open-Meteo.</p></div>
+  <div class="panel"><details><summary>De dónde salen los datos</summary>
+    <p><b>Lo que daban.</b> La previsión del día antes, desde febrero de 2024, con tus ajustes de los modelos. Del francés solo hay viento desde agosto de 2026. El alemán, por ahora, solo está en la zona de San Juan.</p>
+    <p><b>Lo que pasó.</b> <span id="paEstacion"></span></p>
+    <p><b>Calculado.</b> Lo que los modelos dieron por bueno después. No lo midió nadie, así que no dice si la previsión acertó. Así son siempre las olas.</p>
+    <p><b>Parecidos.</b> Se miran el viento, la presión, la temperatura, la humedad, las nubes y la época del año.</p>
+    <p>Los días nuevos se añaden solos al abrir esta sección; el viento medido llega con unos días de retraso. Es orientativo: días parecidos no son días iguales. Viento medido: NOAA (GHCNh). Previsiones: Open-Meteo.</p></details></div>
 </section>
 <section id="vModelos" hidden>
   <div class="panel"><h2>Cuánto cuenta cada modelo</h2><p>La previsión de viento es una media de cuatro modelos. Aquí eliges cuánto pesa cada uno según el viento que haga.</p>
@@ -3974,7 +3978,7 @@ $("aModelos").onclick = () => ir("modelos");
    Los días posteriores al archivo los pide el propio navegador y los guarda en "dias|<zona>": no hay que volver a generar el archivo.
    Cada momento son PA_N números: viento y dirección de cada modelo (orden de FUENTES), racha, temperatura, humedad, presión, nubes,
    viento y dirección medidos, viento y dirección calculados después, y altura, periodo y dirección de las olas (calculadas) */
-const ALICANTE_EST = { id: "SPM00008359", nombre: "la estación de Alicante ciudad", bytes: 24 * 720 }, SAN_JAVIER = { id: "SPI0000LELC", nombre: "el aeropuerto de San Javier", bytes: 48 * 760 };
+const ALICANTE_EST = { id: "SPM00008359", nombre: "la estación de Alicante ciudad", bytes: 24 * 720 }, SAN_JAVIER = { id: "SPI0000LELC", nombre: "el aeropuerto de San Javier", sobra: 1, bytes: 48 * 760 };
 const PA_ZONAS = {
   sanjuan: { nombre: "San Juan, el Cabo y Campello", lat: 38.3719, lon: -.4091, estacion: ALICANTE_EST },
   santapola: { nombre: "Arenales, Santa Pola y La Marina", lat: 38.1889, lon: -.5878, estacion: ALICANTE_EST },
@@ -4097,76 +4101,86 @@ async function paPrever(k) {
 }
 const paSesiones = k => diario.filter(s => { const c = Object.entries(PA_ZONAS).map(([id, z]) => [id, lejos(z, s.cam)]).sort((a, b) => a[1] - b[1])[0]; return c[0] === k && c[1] < 60; });
 const paGiro = (a, b) => num(a) && num(b) ? desvio(a, b) : 180;
-// Qué hizo de verdad en ese momento del día: tu diario, lo medido o lo calculado, por ese orden
-function paPaso(d, n, sesiones) {
-  const s = sesiones.find(s => FECHA.format(s.t * 1000) === d.dia && num(vientoReal(s).viento)), x = d.m[n];
-  return { diario: s && { ...vientoReal(s), s }, medido: x.medido, calculado: x.calculado };
-}
-function paComparar(hoy, todos, conMedido, sesiones) {
+// La estación no marca lo mismo que hay en el mar: "lo normal" es lo que ha marcado otras veces con una previsión igual de fuerte y del mismo lado.
+// Solo se compara estación con estación. Cuánto sopla en la playa no lo mide nadie: no se convierte a nudos de mar
+function paComparar(hoy, todos, conMedido) {
   const n = [0, 1, 2].reduce((a, b) => hoy.m[b].viento > hoy.m[a].viento + .5 ? b : a, 0), x = hoy.m[n], fuente = conMedido ? "medido" : "calculado";
   const validos = todos.filter(d => d.dia < hoy.dia && d.m.every(Boolean) && d.m[n][fuente]);
-  const cerca = validos.map(d => ({ d, lejos: paLejos(hoy, d) })).sort((a, b) => a.lejos - b.lejos), elegidos = cerca.filter(c => c.lejos <= PA_TOPE).slice(0, PA_CUANTOS);
-  // Lo normal con viento de ese lado; si hay pocos días, con cualquiera
-  const lado = validos.filter(d => paGiro(d.m[n].dir, x.dir) <= 50), grupo = lado.length >= 40 ? lado : validos;
-  const recta = paRecta(grupo.map(d => [d.m[n].viento, d.m[n][fuente].viento])); if (!recta) return { n, elegidos: [], cerca };
-  for (const c of elegidos) {
-    const p = paPaso(c.d, n, sesiones), pre = c.d.m[n].viento;
-    // En nudos de mar: cuánto sopló de más o de menos respecto a lo que suele marcar la estación con esa previsión
-    c.dif = p.diario ? p.diario.viento - pre : (p[fuente].viento - recta.a - recta.b * pre) / recta.b; c.paso = p;
-    c.clase = Math.abs(c.dif) <= Math.max(2.5, pre * .2) ? 0 : Math.sign(c.dif);
-  }
+  const elegidos = validos.map(d => ({ d, lejos: paLejos(hoy, d) })).sort((a, b) => a.lejos - b.lejos).filter(c => c.lejos <= PA_TOPE).slice(0, PA_CUANTOS);
+  // Viento de ese lado; si hay pocos días, de cualquiera
+  const lado = validos.filter(d => paGiro(d.m[n].dir, x.dir) <= 50), grupo = lado.length >= 40 ? lado : validos, recta = paRecta(grupo.map(d => [d.m[n].viento, d.m[n][fuente].viento]));
+  if (!conMedido || !recta) return { n, elegidos, modelos: [] };
+  const normal = v => Math.max(0, recta.a + recta.b * v), sobra = d => d.m[n].medido.viento - normal(d.m[n].viento);
+  // Entre qué valores cae seis de cada diez veces con un viento previsto de esa fuerza; al menos nudo y medio a cada lado
+  const r = [...grupo].sort((a, b) => Math.abs(a.m[n].viento - x.viento) - Math.abs(b.m[n].viento - x.viento)).slice(0, 60).map(sobra).sort((a, b) => a - b), bajo = Math.min(-1.5, r[Math.round((r.length - 1) * .2)]), alto = Math.max(1.5, r[Math.round((r.length - 1) * .8)]);
+  for (const c of elegidos) { const q = sobra(c.d); c.normal = normal(c.d.m[n].viento); c.clase = q < bajo ? 0 : q > alto ? 2 : 1; }
   const modelos = FUENTES.map((f, i) => {
-    const v = d => d.m[n].vientos.find(y => y.n === i)?.viento, r = paRecta(grupo.filter(d => num(v(d))).map(d => [v(d), d.m[n][fuente].viento])), l = r ? elegidos.filter(c => num(v(c.d))).map(c => Math.abs(c.d.m[n][fuente].viento - r.a - r.b * v(c.d)) / r.b) : [];
+    const v = d => d.m[n].vientos.find(y => y.n === i)?.viento, q = paRecta(grupo.filter(d => num(v(d))).map(d => [v(d), d.m[n].medido.viento])), l = q ? elegidos.filter(c => num(v(c.d))).map(c => Math.abs(c.d.m[n].medido.viento - q.a - q.b * v(c.d))) : [];
     return { nombre: f.aire.split(" (")[0], error: media(l), n: l.length };
   }).filter(m => m.n >= 8).sort((a, b) => a.error - b.error);
-  return { n, elegidos, cerca, recta, modelos, fuente };
+  const cu = [0, 1, 2].map(k => elegidos.filter(c => c.clase === k).length), N = elegidos.length;
+  // Probado hacia atrás: con "flojea", el viento se quedó corto entre 1,3 y 5 veces más que con "normal". "Sobra" solo se cumplió en San Javier
+  const voto = N < 5 ? null : cu[1] < N * .6 && cu[0] >= N * .4 && cu[0] > cu[2] ? "flojea" : conMedido.sobra && cu[1] < N * .6 && cu[2] >= N * .4 && cu[2] > cu[0] ? "sobra" : cu[1] >= N * .6 ? "normal" : "repartido";
+  return { n, elegidos, modelos, cu, voto, normal: normal(x.viento) };
 }
 const paCielo = v => !num(v) ? "" : v < 25 ? "despejado" : v < 60 ? "nubes y claros" : v < 85 ? "bastante nublado" : "cubierto";
 const paPrevisto = x => [`${nudos(x.viento)}${num(x.dir) ? " del " + punto(x.dir) : ""}`, num(x.temp) && Math.round(x.temp) + " °C", num(x.pres) && Math.round(x.pres) + " hPa", num(x.hum) && `humedad ${Math.round(x.hum)} %`, paCielo(x.nubes)].filter(Boolean).join(", ");
 const paChapa = (texto, clase = "") => crear("span", texto, "paDe " + clase);
 const paFecha = dia => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(dia + "T12:00Z"));
-const paNota = r => ["mal", "justo", "bien"][r];
-function paFila(c, n) {
-  const f = crear("div", "", "sesion"), e = document.createElement("div"), x = c.d.m[n], linea = (chapa, texto) => { const s = crear("span"); s.append(chapa, " " + texto); e.append(s); }, aire = a => nudos(a.viento) + (num(a.dir) ? " del " + punto(a.dir) : "");
-  e.append(crear("b", paFecha(c.d.dia)), crear("span", c.lejos < .5 ? "Muy parecido" : c.lejos < .75 ? "Parecido" : "Algo parecido", "soft"));
-  linea(paChapa("Previsto"), paPrevisto(x));
-  if (c.paso.diario) linea(paChapa("Tu diario", "deDiario"), `${aire(c.paso.diario)}; ${paNota(c.paso.diario.s.r)} en ${c.paso.diario.s.cam.nombre}`);
-  if (c.paso.medido) linea(paChapa("Medido", "deMedido"), aire(c.paso.medido) + " en la estación"); else if (c.paso.calculado) linea(paChapa("Calculado", "deCalculado"), aire(c.paso.calculado));
-  if (num(x.olas)) linea(paChapa("Calculado", "deCalculado"), "olas de " + oleaje(x.olas, x.periodo, x.dirOlas));
-  if (c.paso.diario || c.paso.medido) { const v = crear("span", ["Sopló menos de lo habitual", "Sopló lo habitual", "Sopló más de lo habitual"][c.clase + 1] + " con esa previsión", "paClaves"); v.replaceChildren(crear("span", v.textContent, ["paMenos", "paIgual", "paMas"][c.clase + 1])); e.append(v); }
-  f.append(e); return f;
+const paNota = r => ["mal", "justo", "bien"][r], paParecido = l => l < .5 ? "Muy parecido" : l < .75 ? "Parecido" : "Algo parecido";
+const PA_CLASE = [["paMenos", "Flojeó", "menos de lo normal"], ["paIgual", "Lo normal", "lo normal"], ["paMas", "Sopló más", "más de lo normal"]];
+const PA_VOTO = { normal: ["surf", "Sin sorpresas", "Lo que dan suele salir como siempre."], flojea: ["calma", "Puede flojear", "En días así, el viento suele quedarse más corto que otras veces."], sobra: ["wing", "Puede soplar más", "En días así, el viento suele pasarse más que otras veces."], repartido: ["surf", "Sin un patrón claro", "Esos días hubo de todo: no dicen más que la propia previsión."], nada: ["calma", "Difícil de decir", ""] };
+// El suricato según el veredicto: en la tabla, tumbado o con la vela. Quieto, para no gastar
+function paBicho(voto) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), g = document.createElementNS("http://www.w3.org/2000/svg", "g"), modo = PA_VOTO[voto][0]; s.classList.add("paBicho"); s.setAttribute("aria-hidden", "true"); s.append(g);
+  pegatina(g, modo, ropa())({ t: 0, flameo: 0, vela: 0, cabeza: 0, cola: 0, brazo: modo === "surf" ? -.28 : .42, atras: 2, baja: 3 });
+  requestAnimationFrame(() => { const b = g.getBBox(); if (b.width) s.setAttribute("viewBox", [b.x - 4, b.y - 4, b.width + 8, b.height + 8].map(Math.round).join(" ")); });
+  return s;
+}
+const paAire = a => nudos(a.viento) + (num(a.dir) ? " del " + punto(a.dir) : "");
+// Un día: qué daban, qué marcó la estación y qué marca normalmente con esa previsión
+function paFicha(c, n, estacion, sesiones) {
+  const e = crear("div", "", "paFicha"), x = c.d.m[n], cab = crear("p"), real = x.medido || x.calculado, celdas = crear("div", "", "cifras"); cab.append(crear("b", paFecha(c.d.dia)), crear("span", " " + paParecido(c.lejos).toLowerCase(), "soft"));
+  for (const [a, b, k] of [["Daban", x.viento, ""], estacion ? ["Marcó la estación", real?.viento, PA_CLASE[c.clase][0]] : ["Calculado después", real?.viento, ""], ...(estacion ? [["Normal allí", c.normal, ""]] : [["Racha prevista", x.racha, ""]])]) { const d = crear("div", "", k); d.append(crear("b", num(b) ? Math.round(b) : "–"), a); celdas.append(d); }
+  e.append(cab, celdas, crear("p", `Daban ${paPrevisto(x)}.${num(x.olas) ? ` Olas calculadas: ${oleaje(x.olas, x.periodo, x.dirOlas)}.` : ""}`, "soft"));
+  for (const s of sesiones.filter(s => FECHA.format(s.t * 1000) === c.d.dia)) { const p = crear("p"), a = vientoRealTxt(vientoReal(s)); p.append(paChapa("Tu diario", "deDiario"), ` ${s.cam.nombre}, ${paNota(s.r)}${a ? ". Había " + a : ""}.`); e.append(p); }
+  return e;
+}
+// Un punto por día, en su columna; al tocar uno se ve ese día
+function paPuntos(r, estacion, sesiones, ficha) {
+  const caja = crear("div", "", estacion ? "paPuntos" : "paPuntos una"), ver = (c, b) => { for (const o of caja.querySelectorAll("button")) o.setAttribute("aria-pressed", o === b); ficha.replaceChildren(paFicha(c, r.n, estacion, sesiones)); };
+  for (const [k, [clase, nombre]] of (estacion ? PA_CLASE : [["paSolo", ""]]).entries()) {
+    const col = crear("div", "", clase), pila = crear("div", "", "paPila"), suyos = r.elegidos.filter(c => !estacion || c.clase === k);
+    for (const c of suyos) { const b = crear("button"); b.type = "button"; b.style.setProperty("--t", `${c.lejos < .5 ? 26 : c.lejos < .75 ? 21 : 16}px`); b.setAttribute("aria-label", `${paFecha(c.d.dia)}${nombre ? ", " + nombre.toLowerCase() : ""}`); if (sesiones.some(s => FECHA.format(s.t * 1000) === c.d.dia)) b.classList.add("mio"); b.onclick = () => ver(c, b); c.boton = b; pila.append(b); }
+    col.append(pila); if (estacion) { const t = crear("p"); t.append(crear("b", suyos.length), " " + nombre); col.append(t); } caja.append(col);
+  }
+  ver(r.elegidos[0], r.elegidos[0].boton); return caja;
 }
 function paPintar(hoy, todos) {
-  const z = PA_ZONAS[paZona], sesiones = paSesiones(paZona), r = paComparar(hoy, todos, !!z.estacion, sesiones), x = hoy.m[r.n], cuando = ["hoy", "mañana", "pasado mañana"][paCual], res = $("paRes"), el = r.elegidos, N = el.length, p = (t, c) => crear("p", t, c);
-  $("paHoy").replaceChildren(paChapa("Previsto"), ` ${cuando[0].toUpperCase() + cuando.slice(1)}, ${PA_MOMENTO[r.n]}: ${paPrevisto(x)}${num(x.olas) ? `. Olas: ${oleaje(x.olas, x.periodo, x.dirOlas)}` : ""}.`);
-  const titulo = crear("h2", "Lo que suele pasar");
-  if (N < 5) res.replaceChildren(titulo, p(N ? `Solo hay ${N === 1 ? "un día parecido" : N + " días parecidos"} desde 2024.` : "No hay días parecidos desde 2024.", "grande"), p("Es una previsión poco vista: el histórico no da para decir si se cumplirá."));
-  else if (!z.estacion) res.replaceChildren(titulo, p(`Hay ${N} días parecidos`, "grande"), p("En esta zona no hay viento medido que se pueda usar, así que no se puede saber si la previsión se cumplió. Abajo ves esos días con lo que los modelos calcularon después, y tus sesiones si las hay.")); // comparar modelos con modelos siempre sale bien: no dice nada
-  else {
-    const cu = [-1, 0, 1].map(k => el.filter(c => c.clase === k).length), dif = el.map(c => c.dif).sort((a, b) => a - b), q = f => dif[Math.round((N - 1) * f)], lo = Math.max(0, Math.round(x.viento + q(.2))), hi = Math.max(0, Math.round(x.viento + q(.8)));
-    const frase = cu[1] >= N * .6 ? "Suele cumplirse" : cu[0] >= N * .5 ? "Suele quedarse corto" : cu[2] >= N * .5 ? "Suele soplar más" : cu[1] >= cu[0] && cu[1] >= cu[2] ? "Se cumple a medias" : "Muy variable";
-    const barra = crear("div", "", "paBarra"), claves = crear("p", "", "paClaves"); barra.setAttribute("aria-hidden", "true");
-    [["paMenos", "menos"], ["paIgual", "lo habitual"], ["paMas", "más"]].forEach(([c, t], i) => { if (!cu[i]) return; const b = crear("i", "", c); b.style.setProperty("--n", cu[i]); barra.append(b); claves.append(crear("span", `${cu[i]} ${t}`, c)); });
-    res.replaceChildren(titulo, p(`${frase}: ${lo === hi ? "unos " + nudos(lo) : `entre ${lo} y ${nudos(hi)}`}`, "grande"), barra, claves,
-      p(`Son ${N} días con una previsión parecida. El viento lo midió ${z.estacion.nombre}, a unos ${Math.round(lejos(z, z.estacion.id === ALICANTE_EST.id ? { lat: 38.3667, lon: -.5 } : { lat: 37.775, lon: -.8124 }))} km: allí marca distinto que en la playa, y eso ya va descontado.`), p("El margen en nudos es una estimación.", "soft"));
-  }
-  const nFilas = el.slice(0, 3).map(c => paFila(c, r.n)), lista = $("paLista"); lista.hidden = !N;
-  if (N) { lista.replaceChildren(crear("h2", N === 1 ? "El más parecido" : "Los más parecidos"), ...nFilas); if (N > 3) { const d = document.createElement("details"); d.append(crear("summary", N === 4 ? "Ver el otro" : `Ver los otros ${N - 3}`), ...el.slice(3).map(c => paFila(c, r.n))); lista.append(d); } }
-  // Tu diario: todas tus sesiones de la zona, las más parecidas a ese día primero
+  const z = PA_ZONAS[paZona], sesiones = paSesiones(paZona), r = paComparar(hoy, todos, z.estacion), x = hoy.m[r.n], el = r.elegidos, N = el.length, p = (t, c) => crear("p", t, c), res = $("paRes"), dias = n => n === 1 ? "1 día" : n + " días";
+  const cab = crear("div", "", "paDan"), cifra = crear("b", Math.round(x.viento)), pie = crear("span", `${Math.round(x.viento) === 1 ? "nudo" : "nudos"}${num(x.dir) ? " del " + punto(x.dir) : ""}, ${PA_MOMENTO[r.n]}`), fl = crear("i"); fl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6 9h-4v11h-4V11H6z"/></svg>'; fl.style.transform = `rotate(${(x.dir || 0) + 180}deg)`;
+  cab.append(crear("span", "Dan"), cifra, ...(num(x.dir) ? [fl] : []), pie); $("paHoy").replaceChildren(cab, p(paPrevisto(x).split(", ").slice(1).join(", ") + (num(x.olas) ? `. Olas: ${oleaje(x.olas, x.periodo, x.dirOlas)}` : "") + ".", "soft"));
+  const voto = r.voto || "nada", [, frase, sub] = PA_VOTO[voto], alto = crear("div", "", "paVoto"), texto = crear("div"), ficha = crear("div"), partes = [];
+  if (!z.estacion) texto.append(p("Aquí no se puede saber", "grande"), p("En esta zona no hay viento medido para comprobar si la previsión se cumplió."));
+  else if (!r.voto) texto.append(p(frase, "grande"), p(N ? `Solo hay ${N === 1 ? "un día parecido" : N + " días parecidos"} desde 2024.` : "No hay días parecidos desde 2024: es una previsión poco vista."));
+  else { const otros = [0, 2].filter(k => r.cu[k]).map(k => `en ${r.cu[k]}, ${PA_CLASE[k][2]}`); texto.append(p(frase, "grande"), p(`De ${dias(N)} parecidos, en ${r.cu[1]} sopló lo normal${otros.length ? "; " + otros.join("; ") : ""}.`), ...(voto === "normal" ? [] : [p(sub, "soft")])); }
+  alto.append(paBicho(z.estacion ? voto : "nada"), texto); partes.push(alto);
+  if (N) partes.push(paPuntos(r, !!z.estacion, sesiones, ficha), p(`Cada punto es un día${el.some(c => c.boton?.classList.contains("mio")) ? "; con borde amarillo, los que saliste" : ""}. Más grande, más parecido. Tócalos.`, "soft paGuia"), ficha);
+  if (z.estacion && N) { const e = crear("div", "", "paAviso"), m = Math.round(r.normal); e.append(crear("b", "¿Qué es «lo normal»?"), ` Con ${nudos(x.viento)} previstos${num(x.dir) ? " del " + punto(x.dir) : ""}, ${z.estacion.nombre} suele marcar unos ${m}.${r.normal < x.viento * .8 ? " Allí se mide menos que lo previsto para el mar, y no es que falle la previsión." : ""} No es el viento de la playa: ese solo lo sabemos cuando lo apuntas tú.`); partes.push(e); }
+  res.replaceChildren(...partes);
+  // Tus sesiones en días parecidos, aunque no estén entre los puntos
   const de = new Map(todos.map(d => [d.dia, d])), mias = sesiones.map(s => ({ s, d: de.get(FECHA.format(s.t * 1000)) })).map(m => ({ ...m, lejos: m.d && m.d.m.every(Boolean) ? paLejos(hoy, m.d) : Infinity })).sort((a, b) => a.lejos - b.lejos), pare = mias.filter(m => m.lejos <= PA_TOPE), caja = $("paDiario"); caja.hidden = false;
   const b = crear("button", sesiones.length ? "Abrir el diario" : "Apuntar una sesión", "borde"); b.type = "button"; b.style.marginTop = "12px"; b.onclick = () => ir("diario");
-  caja.replaceChildren(crear("h2", "En tu diario"), ...(pare.length ? pare.slice(0, 4).map(({ s, lejos: l }) => { const f = crear("div", "", "sesion"), e = document.createElement("div"), a = vientoRealTxt(vientoReal(s)); e.append(crear("b", `${fechaCorta(s.t)}, ${s.cam.nombre}`), crear("span", `${s.deporte}: ${paNota(s.r)}${a ? ". Había " + a : ""}`), crear("span", l < .5 ? "Muy parecido" : l < .75 ? "Parecido" : "Algo parecido", "soft")); f.append(e); return f; })
-    : [p(sesiones.length ? `Tienes ${sesiones.length === 1 ? "una sesión apuntada" : sesiones.length + " sesiones apuntadas"} en esta zona, y ninguna fue un día parecido.` : "Aún no tienes sesiones en esta zona.")]),
-    ...(sesiones.length < 10 ? [p("Con pocas sesiones esto orienta poco. Cada vez que apuntes el viento que había, contará aquí.", "soft")] : []), b);
-  const mo = $("paModelos"), l = r.modelos || []; mo.hidden = !z.estacion || l.length < 2;
-  if (!mo.hidden) { const t = document.createElement("table"); t.className = "fuentes"; t.innerHTML = "<tr><th>Modelo</th><th>Fallo medio, en nudos</th></tr>"; for (const m of l) { const f = t.insertRow(), c = crear("th", m.nombre); c.scope = "row"; f.append(c); f.insertCell().textContent = coma(m.error); }
-    mo.replaceChildren(crear("h2", "Qué modelo acertó más en días así"), p(l[1].error - l[0].error < .4 ? `${l[0].nombre} y ${l[1].nombre}, muy igualados.` : `${l[0].nombre}, de momento.`), t, p(`Con ${l[0].n} días, es una pista. Comparado con el viento medido. No cambia tus ajustes.${l.some(m => m.nombre === "AROME") ? "" : " El francés aún no tiene bastantes días guardados."}`, "soft")); }
+  caja.replaceChildren(crear("h2", "Cuando saliste tú"), ...(pare.length ? pare.slice(0, 4).map(({ s, d, lejos: l }) => { const f = crear("div", "", "sesion"), e = document.createElement("div"), a = vientoRealTxt(vientoReal(s)); e.append(crear("b", `${fechaCorta(s.t)}, ${s.cam.nombre}: ${paNota(s.r)}`), crear("span", `Daban ${nudos(d.m[r.n].viento)}${a ? " y tuviste " + a : ""}.`), crear("span", paParecido(l), "soft")); f.append(e); return f; })
+    : [p(sesiones.length ? `Tienes ${sesiones.length === 1 ? "una sesión apuntada" : sesiones.length + " sesiones apuntadas"} en esta zona, y ninguna fue un día parecido.` : "Aún no tienes sesiones en esta zona.")]), p("Tu diario es el único dato de la playa: cuantas más veces apuntes el viento que había, más dirá.", "soft"), b);
+  const mo = $("paModelos"), l = r.modelos; mo.hidden = l.length < 2;
+  if (!mo.hidden) mo.replaceChildren(crear("h2", "Qué modelo acertó más en días así"), p(l[1].error - l[0].error < .3 ? `${l[0].nombre} y ${l[1].nombre}, muy igualados.` : `${l[0].nombre}, de momento.`), p(`Con ${l[0].n} días, es solo una pista. No cambia tus ajustes.${l.some(m => m.nombre === "AROME") ? "" : " El francés aún no tiene bastantes días guardados."}`, "soft"));
 }
 async function pintarDias() {
   const turno = ++paTurno, cual = $("paCual"); $("paZona").value = paZona;
   cual.replaceChildren(...["Hoy", "Mañana", "Pasado"].map((t, i) => { const b = crear("button", t); b.type = "button"; b.setAttribute("aria-pressed", i === paCual); b.onclick = () => { paCual = i; pintarDias(); }; return b; }));
   const e = PA_ZONAS[paZona].estacion; $("paEstacion").textContent = e ? `Viento registrado por ${e.nombre}.` : "En esta zona no hay ninguna estación con histórico abierto.";
-  const limpio = t => { $("paRes").replaceChildren(crear("p", t)); $("paHoy").textContent = ""; for (const c of ["paLista", "paDiario", "paModelos"]) $(c).hidden = true; };
+  const limpio = t => { $("paRes").replaceChildren(crear("p", t)); $("paHoy").textContent = ""; for (const c of ["paDiario", "paModelos"]) $(c).hidden = true; };
   if (!paDatos[paZona] || !paHoyDe[paZona]) limpio("Cargando el histórico…");
   try {
     const [datos, dias] = await Promise.all([paCargar(paZona), Promise.race([paPrever(paZona), new Promise(ok => setTimeout(ok, 30000, null))])]); if (turno !== paTurno || vista !== "dias") return;
