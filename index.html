@@ -374,6 +374,16 @@
   #vSemana .n1, #alternativas .n1 { --c:#ffa552; }
   .gota svg { position:absolute; left:0; top:0; width:200%; height:100%; stroke:none; fill:var(--c); opacity:.5; animation:gota var(--ola,5s) linear infinite; } .gota svg + svg { opacity:.42; animation-duration:calc(var(--ola,5s) * 1.6); } @keyframes gota { to { transform:translateX(-50%); } } 
   .gota.n3 { box-shadow:inset 0 0 0 1.5px var(--c), 0 0 14px #b99cff80; } .gota.n3::after { content:""; position:absolute; inset:-20%; background:linear-gradient(115deg,#fff0 42%,#ffffff59 50%,#fff0 58%); transform:translateX(-100%); animation:brillo 7s ease-in-out infinite; } @keyframes brillo { 0%,55% { transform:translateX(-100%); } 85%,100% { transform:translateX(100%); } }
+  /* La semana por horas: un día por renglón, o todo en una fila */
+  #seHoras, #vSemana.porHoras > :not(#seModos, #seHoras) { display:none; } #vSemana.porHoras > #seHoras { display:block; }
+  #shMando { display:flex; gap:8px; margin:10px 12px 0; } #shSpot { flex:1; min-width:0; min-height:44px; padding:0 10px; border:1px solid #ffffff33; border-radius:22px; background:var(--card); color:var(--text); font:inherit; font-size:15px; font-weight:600; text-overflow:ellipsis; } #shSpot option, #shSpot optgroup { background:#0d2530; }
+  #shForma { flex:none; padding:0 14px; border:1px solid #ffffff33; border-radius:22px; }
+  #shCaja { margin:10px 12px 0; padding:8px 6px; } #shCaja.seguida { padding:0 0 8px; overflow-x:auto; overscroll-behavior-x:contain; background:var(--hondo); border-radius:18px; }
+  #shCaja table { border-spacing:2px 0; font-variant-numeric:tabular-nums; text-align:center; } #shCaja th { padding:0; font-size:12px; font-weight:400; color:var(--soft); } #shCaja [data-t] { cursor:pointer; } #shCaja .flecha { margin:0; font-size:12px; color:inherit; }
+  #shCaja .n1, #shCaja .n2, #shCaja .n3 { background:var(--c); color:#0d2530; } #shCaja .n0 { background:#ffffff14; } #shCaja .noche { opacity:.45; }
+  #shCaja table.vistazo { width:100%; table-layout:fixed; border-spacing:2px; } #shCaja .vistazo th:first-child { width:38px; } #shCaja .vistazo th button { flex-direction:column; width:100%; min-width:0; min-height:48px; font-size:13px; line-height:1.2; } #shCaja .vistazo th b { font-size:16px; } #shCaja .vistazo td { padding:0; }
+  .vistazo td span { display:block; height:25px; line-height:25px; font-size:15px; font-weight:600; white-space:nowrap; } .vistazo td span:first-child { border-radius:7px 7px 0 0; } .vistazo td span + span { margin-top:1px; border-radius:0 0 7px 7px; font-size:13px; } .vistazo small { margin-left:3px; font-size:11px; font-weight:400; } .muchas td span { font-size:14px; } .muchas td span + span { font-size:12px; letter-spacing:-.02em; } .muchas small { margin-left:1px; font-size:10px; }
+  #shCaja .enFila td { min-width:33px; height:28px; padding:0; font-size:13px; } #shCaja .enFila td.fuerte { font-size:15px; font-weight:600; border-radius:6px; } #shCaja .enFila tr > th:first-child { position:sticky; left:0; z-index:1; min-width:70px; padding:0 4px 0 12px; background:var(--hondo); text-align:left; line-height:1.15; } #shCaja .enFila .dia { height:32px; text-align:left; font-size:14px; font-weight:600; color:var(--text); } #shCaja .enFila .dia span { position:sticky; left:78px; padding-right:8px; white-space:nowrap; } #shCaja .enFila .corte { border-left:2px solid #ffffff4d; } #shCaja .enFila .fuerte.corte { border-radius:0 6px 6px 0; }
   .seLado { flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; } .aire { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--soft); white-space:nowrap; } .soplo { display:inline-block; width:18px; height:18px; overflow:hidden; } .mar .soplo { margin:-3px 0 -3px 5px; vertical-align:-1px; } .soplo svg { display:block; width:18px; height:18px; stroke:#fff; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; animation:soplo var(--soplo,2s) ease-in-out infinite; } @keyframes soplo { 0% { transform:translateY(5px); opacity:0; } 35%,65% { opacity:1; } 100% { transform:translateY(-5px); opacity:0; } }
   @media (prefers-reduced-motion:reduce) { .gota svg, .gota.n3::after, .soplo svg { animation:none; } }
   .gota b { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:21px; font-weight:600; line-height:1; color:#fff; text-shadow:0 1px 4px #0d2530, 0 0 2px #0d2530; } .gota b small { margin-top:3px; font-size:11px; font-weight:600; } #seTira .gota b { font-size:14px; }
@@ -449,7 +459,8 @@
 <main id="lista"></main>
 </div>
 <section id="vSemana" hidden>
-  <div id="seModos" class="deportes"><button type="button" data-m="wing">Wingfoil</button><button type="button" data-m="olas">Olas</button></div>
+  <div id="seModos" class="deportes"><button type="button" data-m="wing">Wingfoil</button><button type="button" data-m="olas">Olas</button><button type="button" data-m="horas">Por horas</button></div>
+  <div id="seHoras"></div>
   <nav id="seTira" aria-label="Los siete días"></nav>
   <div id="seDias"></div>
   <div id="cinta" class="panel" hidden></div>
@@ -3939,7 +3950,51 @@ function pintarOpciones(i) {
 const abrirOpciones = i => { pintarOpciones(i); if (!alternativas.open) alternativas.showModal(); alternativas.scrollTop = 0; };
 $("opAntes").onclick = () => abrirOpciones(enOpciones - 1); $("opDespues").onclick = () => abrirOpciones(enOpciones + 1);
 alternativas.querySelector(".cerrar").onclick = () => alternativas.close(); alternativas.onclick = e => { if (e.target === alternativas) alternativas.close(); };
+/* La semana por horas, al estilo de Windguru: viento y olas de un spot cada dos horas, los siete días a la vez.
+   "vistazo" es un día por renglón, para que quepa entera en el móvil; "fila", todos los días seguidos. Solo las horas con luz */
+let enHorasSe = !!leer("porHoras", 0), formaHoras = leer("formaHoras", "") === "fila" ? "fila" : "vistazo", spotHoras = leer("spotHoras", "");
+const notaViento = (d, cam) => { const n = nota(WINGFOIL, d, cam) || 0; return esTop(WINGFOIL, d, cam, n) ? 3 : n; };
+const notaOlas = (d, cam) => Math.max(0, ...DEPORTES.filter(s => !s.viento).map(s => { const n = nota(s, d, cam) || 0; return esTop(s, d, cam, n) ? 3 : n; }));
+function pintarHoras() {
+  const caja = $("seHoras"), t = SITIOS.find(x => x.cam.nombre === spotHoras) || SITIOS[0], cam = t.cam, rueda = $("shCaja")?.scrollLeft || 0;
+  const mando = crear("div"), elige = crear("select"), forma = crear("button", formaHoras === "fila" ? "De un vistazo" : "En fila"); mando.id = "shMando"; elige.id = "shSpot"; forma.id = "shForma"; forma.type = "button"; elige.setAttribute("aria-label", "Spot");
+  for (const [titulo, l] of [["Cerca de casa", SITIOS.filter(x => kmDe(x.cam) <= CERCA).sort((a, b) => kmDe(a.cam) - kmDe(b.cam))], ["Más lejos", enCosta.filter(x => kmDe(x.cam) > CERCA)]]) { const g = crear("optgroup"); g.label = titulo; g.append(...l.map(x => new Option(x.cam.nombre + (x.cam.zona && x.cam.zona !== x.cam.nombre ? ", " + x.cam.zona : ""), x.cam.nombre))); if (l.length) elige.append(g); }
+  elige.value = cam.nombre; elige.onchange = () => { spotHoras = elige.value; guardar("spotHoras", spotHoras); pintarHoras(); $("shSpot").focus({ preventScroll: true }); };
+  forma.onclick = () => { formaHoras = formaHoras === "fila" ? "vistazo" : "fila"; guardar("formaHoras", formaHoras); pintarHoras(); $("shForma").focus({ preventScroll: true }); };
+  mando.append(elige, forma);
+  if (!t.horas.some(d => num(d.viento) || num(d.olas))) return caja.replaceChildren(mando, crear("p", hayDatos ? "Falta la previsión de este spot. Se volverá a pedir sola." : "Cargando viento y olas…", "nota"));
+  const primero = quedaLuz() ? 0 : 1, laHora = d => +hora(d.t).slice(0, 2);
+  const dias = Array.from({ length: 7 }, (_, i) => { const n = primero + i, dia = diaDe(n), t0 = Date.parse(dia + "T12:00Z"), horas = new Map(delDia(t, dia).filter(d => laHora(d) % 2 === 0).map(d => [laHora(d), d])); return { n, dia, horas, corto: DIA_CORTO.format(t0).replace(".", ""), largo: DIA.format(t0), num: +dia.slice(8) }; });
+  const columnas = [...new Set(dias.flatMap(d => [...d.horas].filter(([, x]) => esLuz(x)).map(([h]) => h)))].sort((a, b) => a - b);
+  const celda = (txt, clase, d, n) => { const e = crear("td", txt, clase); if (d) { e.dataset.t = d.t; e.dataset.n = n; } return e; };
+  const ola = d => cam.laguna ? null : llega(d, cam), tabla = crear("table", "", formaHoras === "fila" ? "enFila" : "vistazo" + (columnas.length > 6 ? " muchas" : "")), marco = crear("div", "", "panel" + (formaHoras === "fila" ? " seguida" : "")); marco.id = "shCaja";
+  const dice = d => `${hora(d.t)}: viento ${vientoTxt(d, cam)}${ola(d) ? `; en la playa, olas de ${metros(ola(d).m)}` : ""}`;
+  if (formaHoras === "vistazo") {
+    const cab = crear("tr"); cab.append(crear("th"), ...columnas.map(h => crear("th", h + " h"))); tabla.append(cab);
+    for (const x of dias) {
+      const f = crear("tr"), th = crear("th"), b = crear("button", x.corto); b.type = "button"; b.append(crear("b", String(x.num))); b.setAttribute("aria-label", `${x.largo} ${x.num}, ver hora a hora`); b.onclick = () => abrirPrevision(t, x.n); th.append(b);
+      f.append(th, ...columnas.map(h => {
+        const d = x.horas.get(h); if (!d) return crear("td");
+        const c = celda("", esLuz(d) ? "" : "noche", d, x.n), v = crear("span", num(d.viento) ? String(Math.round(d.viento)) : "–", "n" + notaViento(d, cam)), o = ola(d), e = crear("span", o ? coma(o.m) : "–", "n" + notaOlas(d, cam));
+        if (num(d.viento) && num(d.dir)) v.append(" ", flecha(d.dir)); if (o && o.m >= .05 && num(o.seg)) e.append(crear("small", Math.round(o.seg) + "s"));
+        c.setAttribute("aria-label", dice(d)); c.append(v, e); return c;
+      })); tabla.append(f);
+    }
+  } else {
+    const l = dias.flatMap(x => [...x.horas].filter(([, d]) => esLuz(d)).map(([h, d], i) => ({ h, d, n: x.n, corte: i || x.n === primero ? "" : " corte" })));
+    const cab = crear("tr"); cab.append(crear("th"), ...dias.map(x => { const k = l.filter(y => y.n === x.n).length, th = crear("th", "", "dia" + (x.n === primero ? "" : " corte")); th.colSpan = k; th.append(crear("span", `${x.corto} ${x.num}`)); return k ? th : ""; }));
+    const fila = (titulo, que, clase = () => "") => { const f = crear("tr"), th = crear("th", titulo); th.scope = "row"; f.append(th, ...l.map(({ h, d, n, corte }) => { const c = celda("", clase(d) + corte, d, n), v = que(d, h); c.append(v ?? "–"); return c; })); return f; };
+    const v1 = v => num(v) ? coma(v) : null, v0 = v => num(v) ? String(Math.round(v)) : null, va = g => num(g) ? flecha(g) : null;
+    tabla.append(cab, fila("Hora", (d, h) => String(h)), fila("Viento, nudos", d => v0(d.viento), d => "fuerte n" + notaViento(d, cam)), fila("Racha", d => v0(d.racha)), fila("Hacia", d => va(d.dir)),
+      ...(cam.laguna ? [] : [fila("En la playa, m", d => v1(ola(d)?.m), d => "fuerte n" + notaOlas(d, cam)), fila("Cada, s", d => v0(ola(d)?.seg)), fila("Mar adentro, m", d => v1(d.olas)), fila("Hacia", d => va(d.dirOlas))]));
+  }
+  marco.append(tabla); marco.onclick = e => { const c = e.target.closest("[data-t]"); if (c) abrirPrevision(t, +c.dataset.n, +c.dataset.t); };
+  caja.replaceChildren(mando, marco, crear("p", `${formaHoras === "vistazo" ? `Arriba, el viento en nudos; abajo, las olas ${cam.laguna ? "(aquí no hay)" : "que llegan a la playa, en metros, y cada cuántos segundos"}. ` : "Desliza hacia el lado para ver los demás días. "}Naranja, justo; verde, bien; morado, día top; sin color, no llega o esa dirección no sirve aquí. Las flechas van hacia donde va el viento${formaHoras === "fila" && !cam.laguna ? " o la ola" : ""}. Toca una hora para ver el día entero. Desde el cuarto día es orientativo.`, "nota"));
+  marco.scrollLeft = rueda;
+}
 function pintarSemana() {
+  $("vSemana").classList.toggle("porHoras", enHorasSe);
+  if (enHorasSe) { for (const b of $("seModos").children) b.setAttribute("aria-pressed", b.dataset.m === "horas"); return pintarHoras(); }
   pintarCinta();
   const wing = modoSemana === "wing", tira = $("seTira"), lista = $("seDias");
   for (const b of $("seModos").children) b.setAttribute("aria-pressed", b.dataset.m === modoSemana);
@@ -3962,7 +4017,7 @@ function pintarSemana() {
   diasSemana = dias; lista.replaceChildren(...cajas); if (alternativas.open) pintarOpciones(Math.min(enOpciones, 6));
   tira.replaceChildren(...dias.map(d => { const b = crear("button"); b.type = "button"; b.append(gota(d.m, wing), d.corto); b.setAttribute("aria-label", `${d.largo}: ${d.m ? `${d.m.t.cam.nombre}, plan ${NIVEL(d.m.total)}` : "nada cerca"}`); b.onclick = () => abrirOpciones(d.i); return b; }));
 }
-for (const b of $("seModos").children) b.onclick = () => { modoSemana = b.dataset.m; guardar("modoSemana", modoSemana); pintarSemana(); };
+for (const b of $("seModos").children) b.onclick = () => { enHorasSe = b.dataset.m === "horas"; guardar("porHoras", enHorasSe ? 1 : 0); if (!enHorasSe) { modoSemana = b.dataset.m; guardar("modoSemana", modoSemana); } pintarSemana(); };
 
 /* ----- Ajustes de la previsión: cuánto cuenta cada modelo en el viento ----- */
 let tipoModelos = "general", rehacer = 0;
