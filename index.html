@@ -343,6 +343,7 @@
   .agua.textured { border-radius:5px; background:repeating-linear-gradient(115deg,#f1dcb0 0 4px,#e5ca93 4px 7px); outline:1.5px dashed #f1dcb0; outline-offset:1px; }
   .agua.choppy { line-height:21px; background:#ff9c8a; clip-path:polygon(0% 0%,7% 17%,14% 0%,21% 17%,29% 0%,36% 17%,43% 0%,50% 17%,57% 0%,64% 17%,71% 0%,79% 17%,86% 0%,93% 17%,100% 0%,100% 83%,93% 100%,86% 83%,79% 100%,71% 83%,64% 100%,57% 83%,50% 100%,43% 83%,36% 100%,29% 83%,21% 100%,14% 83%,7% 100%,0% 83%); }
   #cercas .lugar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 6px; } #cercas .agua { font-size:10.5px; line-height:16px; padding:0 7px; margin-right:1px; letter-spacing:.1px; text-transform:none; box-shadow:none; color:#0d2530; } #cercas .agua.glassy { border-radius:9px; } #cercas .agua.textured { border-radius:5px; line-height:14px; } #cercas .agua.choppy { border-radius:0; line-height:20px; margin-block:-1px; }
+  .cifra { font-weight:700; color:#fff3c9; white-space:nowrap; }
   .topLado { flex:none; display:flex; flex-direction:column; align-items:center; gap:7px; } #proximoTop .topLado + span .agua { margin-left:6px; vertical-align:1px; }
   .seOtro .agua { margin-left:6px; vertical-align:1px; }
   #cercas u { flex:none; text-decoration:none; font-size:20px; color:var(--soft); }
@@ -1561,6 +1562,8 @@ function pildoraAgua(f) {
   const n = [0, 0, 0]; for (const d of f.t.horas) if (d.t >= f.desde && d.t < f.hasta && esLuz(d)) { const a = aguaEn(d, f.t.cam); if (a >= 0) n[a]++; }
   if (!Math.max(...n)) return ""; const e = AGUA[n.lastIndexOf(Math.max(...n))], x = crear("em", e, "agua " + e.toLowerCase()); x.title = `Estado del agua: ${e}`; return x;
 }
+// La altura de la ola y el periodo, resaltados: es lo que se busca primero (pedido por Jorge)
+const conCifras = txt => { const m = /(\d+,\d m) cada (\d+ s)/.exec(txt); return !m ? [txt] : [txt.slice(0, m.index), crear("strong", m[1], "cifra"), " cada ", crear("strong", m[2], "cifra"), txt.slice(m.index + m[0].length)]; };
 const aireTxt = (f, s) => s.viento || !num(f.d.viento) ? "" : `, con ${nudos(f.d.viento)}${tipoViento(f.d, f.t.cam) ? " " + (tipoViento(f.d, f.t.cam) === "lateral" ? "de lado" : tipoViento(f.d, f.t.cam) === "de mar" ? "onshore" : "de tierra") : ""}`;
 // El primer día top de la semana, solo si lo hay, y para qué deporte. Si hay más de uno ese día, manda el orden de DEPORTES
 function pintarTop() {
@@ -1568,11 +1571,11 @@ function pintarTop() {
   while (++dia < 7 && !l.length) l = DEPORTES.map(s => SITIOS.map(t => franja(s, t, diaDe(dia))).filter(f => f && esTop(s, f.d, f.t.cam, f.n)).map(f => ({ ...f, s, dia })).sort((a, b) => conviene(b, s) - conviene(a, s))[0]).filter(Boolean);
   b.hidden = !l.length; diaTop = l.length ? diaDe(dia - 1) : ""; if (!l.length) return;
   const [m, ...mas] = l, cuando = ["Hoy", "Mañana"][m.dia] || "El " + DIA.format(Date.now() + m.dia * 86400000), igual = mas.filter(f => f.t === m.t && !m.s.viento), otros = mas.filter(f => !igual.includes(f)), y = x => x.join(" y ");
-  // El estado del agua, con las mismas horas que Mi semana: bajo la etiqueta si es para olas y, si va en el «También», detrás de cada sitio
+  // El estado del agua, con las mismas horas que Mi semana: una sola píldora (pedido por Jorge), bajo la etiqueta si es para olas o, si es para navegar, detrás del primer sitio de olas
   const agua = f => f.s.viento ? "" : pildoraAgua(planEn(f.t, diaDe(f.dia), false) || f), chapa = crear("span", "", "topLado"), frase = crear("span"); chapa.append(crear("span", "día top", "chapa n3"), agua(m));
-  frase.append(`${cuando}, ${y([m, ...igual].map(f => enFrase(f.s.nombre)))} en ${m.t.cam.nombre}, de ${+hora(m.desde).slice(0, 2)} a ${+hora(m.hasta).slice(0, 2)} h: ${queHay(m, m.s)}${aireTxt(m, m.s)}`);
-  [...new Set(otros.map(f => f.t))].forEach((t, i) => { const l = otros.filter(f => f.t === t); frase.append(`${i ? " y " : ". También "}${y(l.map(f => enFrase(f.s.nombre)))} en ${t.cam.nombre}`, agua(l.find(f => !f.s.viento) || l[0])); });
-  b.replaceChildren(chapa, frase); b.onclick = () => abrirPrevision(m.t, m.dia, m.d.t);
+  b.replaceChildren(chapa, frase); frase.append(...conCifras(`${cuando}, ${y([m, ...igual].map(f => enFrase(f.s.nombre)))} en ${m.t.cam.nombre}, de ${+hora(m.desde).slice(0, 2)} a ${+hora(m.hasta).slice(0, 2)} h: ${queHay(m, m.s)}${aireTxt(m, m.s)}`));
+  [...new Set(otros.map(f => f.t))].forEach((t, i) => { const l = otros.filter(f => f.t === t), p = agua(l.find(f => !f.s.viento) || l[0]); frase.append(`${i ? " y " : ". También "}${y(l.map(f => enFrase(f.s.nombre)))} en ${t.cam.nombre}`, b.querySelector(".agua") ? "" : p); });
+  b.onclick = () => abrirPrevision(m.t, m.dia, m.d.t);
 }
 // El mar es el previsto en un sitio a una hora: la ola que entra en la playa según de dónde viene, y una cada tantos segundos como marca el periodo.
 // Con medio metro, una ondulación ligera; desde 1 m se mueve de verdad, y desde 1,5 m sale algo de espuma (pedido por Jorge).
@@ -4381,7 +4384,7 @@ void main() { vec2 u = gl_FragCoord.xy / res; u.y = 1. - u.y; float h = (horiz -
       if (!i || f.km >= 1) nombre.append(crear("i", f.km < 1 ? "aquí mismo" : `a ${Math.round(f.km)} km`)); pide.append(crear("em", dia.replace("el ", ""), dia)); // de un vistazo, hoy o mañana (pedido por Jorge)
       const cuando = `De ${h(f.desde)} a ${h(f.hasta)} h: `;
       const lugar = crear("span", "", "lugar"); lugar.append(nombre, i ? pildoraAgua(planEn(f.t, diaDe(f.dia), false) || f) : ""); // las mismas horas que en Mi semana, para que digan lo mismo
-      x.append(lugar, crear("small", cuando + (i ? `hasta ${coma(ola.m)} m cada ${Math.round(ola.seg)} s, ${punto(ola.dir)}` : `hasta ${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}`))); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, f.dia, f.d.t); return b;
+      const datos = crear("small"); datos.append(...conCifras(cuando + (i ? `hasta ${coma(ola.m)} m cada ${Math.round(ola.seg)} s, ${punto(ola.dir)}` : `hasta ${nudos(f.d.viento)}${num(f.d.dir) ? " " + punto(f.d.dir) : ""}`))); x.append(lugar, datos); b.append(x, crear("u", "›")); b.onclick = () => abrirPrevision(f.t, f.dia, f.d.t); return b;
     })); return l;
   }
   /* La escena: lo de al lado de casa, a la hora de la línea de tiempo. Por defecto la Playa de San Juan, y la Zofra o La Calita cuando a esa hora van
